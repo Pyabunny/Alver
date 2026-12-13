@@ -347,14 +347,14 @@ def test_docker_hub_stable_sync_tags_the_copied_docker_hub_image():
     run_text = _job_run_text(sync)
 
     assert (
-        'crane copy "$SOURCE" "docker.io/${IMAGE_NAME}:v${{ inputs.version }}"'
+        'crane copy "$SOURCE" "docker.io/${DOCKERHUB_IMAGE_NAME}:v${{ inputs.version }}"'
         in run_text
     )
     assert (
-        'crane tag "docker.io/${IMAGE_NAME}:v${{ inputs.version }}" latest' in run_text
+        'crane tag "docker.io/${DOCKERHUB_IMAGE_NAME}:v${{ inputs.version }}" latest' in run_text
     )
     assert 'crane tag "$SOURCE" latest' not in run_text
-    assert 'crane copy "$SOURCE" "docker.io/${IMAGE_NAME}:edge"' in run_text
+    assert 'crane copy "$SOURCE" "docker.io/${DOCKERHUB_IMAGE_NAME}:edge"' in run_text
 
 
 def test_development_web_and_sandbox_tags_share_the_full_revision_identity():

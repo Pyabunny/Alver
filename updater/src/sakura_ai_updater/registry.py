@@ -15,9 +15,13 @@ from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
-from sakura_ai_updater.contract import parse_deployment_manifest
+from sakura_ai_updater.contract import (
+    REPOSITORIES,
+    WEB_REPOSITORIES,
+    parse_deployment_manifest,
+)
 
-REPOSITORY = "ghcr.io/sakura520222/sakura-ai"
+REPOSITORY = REPOSITORIES["web"]
 SANDBOXD_REPOSITORY = "ghcr.io/sakura520222/sakura-ai-sandboxd"
 RUNNER_REPOSITORY = "ghcr.io/sakura520222/sakura-ai-agent-runner"
 _TAG_RE = re.compile(
@@ -84,6 +88,7 @@ class DevelopmentTarget:
 
     def to_dict(self) -> dict[str, str]:
         return {
+            **({"repository": self.repository} if self.repository != REPOSITORY else {}),
             "channel": self.channel,
             "version": self.version,
             "revision": self.revision,
@@ -106,6 +111,7 @@ class StableTarget:
 
     def to_dict(self) -> dict[str, str]:
         return {
+            **({"repository": self.repository} if self.repository != REPOSITORY else {}),
             "channel": self.channel,
             "version": self.version,
             "tag": self.tag,
@@ -136,7 +142,7 @@ def parse_development_target(value: Any) -> DevelopmentTarget:
     if value.get("channel") != "development":
         raise RegistryTargetError("target channel must be development")
     repository = value.get("repository", REPOSITORY)
-    if repository != REPOSITORY:
+    if repository not in WEB_REPOSITORIES:
         raise RegistryTargetError("target repository is not trusted")
     tag = value.get("tag")
     digest = value.get("digest")
@@ -162,7 +168,7 @@ def parse_stable_target(value: Any) -> StableTarget:
     if value.get("channel") != "stable":
         raise RegistryTargetError("target channel must be stable")
     repository = value.get("repository", REPOSITORY)
-    if repository != REPOSITORY:
+    if repository not in WEB_REPOSITORIES:
         raise RegistryTargetError("target repository is not trusted")
     version = value.get("version")
     tag = value.get("tag")
@@ -184,7 +190,7 @@ class RegistryClient:
     """Minimal standard-library GHCR client used by the host trust boundary."""
 
     def __init__(self, repository: str = REPOSITORY, *, timeout: float = 15.0):
-        if repository != REPOSITORY:
+        if repository not in WEB_REPOSITORIES:
             raise ValueError("registry repository is fixed")
         self.repository = repository
         self.timeout = timeout
@@ -529,7 +535,9 @@ class RegistryClient:
 
         try:
             manifest = json.loads(payload["annotations"][MANIFEST_ANNOTATION])
-            target = parse_development_target({**manifest, "digest": self._manifest_digest(headers)})
+            target = parse_development_target({
+                **manifest, "repository": self.repository, "digest": self._manifest_digest(headers),
+            })
         except (KeyError, TypeError, ValueError) as exc:
             raise RegistryTargetError("complete development channel manifest unavailable") from exc
         return await self.verify_target(target)
@@ -578,6 +586,7 @@ class RegistryClient:
                 "version": version,
                 "tag": f"v{version}",
                 "digest": target_digest,
+                "repository": self.repository,
             }
         )
 

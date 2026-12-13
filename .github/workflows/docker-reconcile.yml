@@ -15,7 +15,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  IMAGE_NAME: sakura520222/sakura-ai   # Docker 仓库名必须小写
+  IMAGE_NAME: pyabunny/sakura-ai   # Docker 仓库名必须小写
 
 jobs:
   detect:
@@ -56,6 +56,14 @@ jobs:
         id: check
         run: |
           VERSION="${{ steps.release.outputs.version }}"
+          # Only repair releases whose own tag selected this GHCR namespace.
+          # A missing historical tag in the new package is intentional.
+          if ! git grep -q "^  IMAGE_NAME: $IMAGE_NAME$" "refs/tags/v$VERSION" -- .github/workflows/docker-publish.yml; then
+            echo "Skipping v$VERSION: no matching GHCR publication target"
+            echo "version_missing=false" >> "$GITHUB_OUTPUT"
+            echo "latest_needs_repair=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           TOKEN=$(curl -s "https://ghcr.io/token?scope=repository:${IMAGE_NAME}:pull" | python -c "import sys,json;print(json.load(sys.stdin)['token'])")
           VERSION_HEADERS=$(mktemp)
           STATUS=$(curl -s -D "$VERSION_HEADERS" -o /dev/null -w "%{http_code}" \

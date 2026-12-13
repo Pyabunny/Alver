@@ -105,8 +105,9 @@ async def test_release_client_latest_uses_max_strict_stable_semver_not_timestamp
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("repository", ["ghcr.io/sakura520222/sakura-ai", "ghcr.io/pyabunny/sakura-ai"])
 async def test_resolve_stable_target_rejects_draft_or_prerelease_and_uses_registry_pin(
-    monkeypatch,
+    monkeypatch, repository,
 ):
     client = ReleaseClient()
     stable = {
@@ -115,20 +116,27 @@ async def test_resolve_stable_target_rejects_draft_or_prerelease_and_uses_regist
         "prerelease": False,
     }
     monkeypatch.setattr(client, "get_release", lambda version: stable)
-    from sakura_ai_updater.registry import StableTarget
+    from sakura_ai_updater.registry import StableTarget, parse_stable_target
 
+    async def fetch(version):
+        from types import SimpleNamespace
+
+        return SimpleNamespace(version=version, image=f"{repository}:v{version}")
+
+    monkeypatch.setattr(client, "fetch_manifest", fetch)
     digest = "sha256:" + "a" * 64
     async def resolve(self, version, *, expected_digest=None):
-        del self
+        assert self.repository == repository
         assert version == "3.2.0"
         assert expected_digest is None
-        return StableTarget("stable", version, f"v{version}", digest)
+        return StableTarget("stable", version, f"v{version}", digest, self.repository)
 
     monkeypatch.setattr(
         "sakura_ai_updater.registry.RegistryClient.resolve_stable_target", resolve
     )
     target = await client.resolve_stable_target("3.2.0")
-    assert target.image.endswith("v3.2.0@" + digest)
+    assert target.image == repository + ":v3.2.0@" + digest
+    assert parse_stable_target(target.to_dict()) == target
 
     for flags in ((True, False), (False, True)):
         release = {"tag_name": "v3.2.0", "draft": flags[0], "prerelease": flags[1]}

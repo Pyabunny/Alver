@@ -7,11 +7,14 @@ DEPLOYMENT_CAPABILITIES = frozenset({
     "three-image-transaction-v1", "deployment-reconcile-v1", "deployment-manifest-v1",
 })
 MANIFEST_ANNOTATION = "com.sakura-ai.deployment.v1"
+# Existing installations may still refer to the original package.
+PUBLISH_REPOSITORY = "ghcr.io/pyabunny/sakura-ai"
 REPOSITORIES = {
     "web": "ghcr.io/sakura520222/sakura-ai",
     "sandboxd": "ghcr.io/sakura520222/sakura-ai-sandboxd",
     "runner": "ghcr.io/sakura520222/sakura-ai-agent-runner",
 }
+WEB_REPOSITORIES = (REPOSITORIES["web"], PUBLISH_REPOSITORY)
 
 
 def compatibility(envelope):

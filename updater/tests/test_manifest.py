@@ -21,8 +21,10 @@ VALID_MANIFEST = {
 }
 
 
-def test_parse_manifest_accepts_nested_updater_assets():
-    manifest = parse_manifest(VALID_MANIFEST, expected_version="3.1.0")
+@pytest.mark.parametrize("repository", ["ghcr.io/sakura520222/sakura-ai", "ghcr.io/pyabunny/sakura-ai"])
+def test_parse_manifest_accepts_nested_updater_assets(repository):
+    payload = {**VALID_MANIFEST, "image": repository + ":v3.1.0"}
+    manifest = parse_manifest(payload, expected_version="3.1.0")
 
     assert manifest.schema_version == 1
     assert manifest.version == "3.1.0"
@@ -42,6 +44,8 @@ def test_parse_manifest_accepts_nested_updater_assets():
         ("channel", "beta"),
         ("min_upgrade_from", "3.0.0"),
         ("image", "ghcr.io/sakura520222/sakura-ai:latest"),
+        ("image", "ghcr.io/pyabunny/sakura-ai:v3.1.1"),
+        ("image", "ghcr.io/other/sakura-ai:v3.1.0"),
     ],
 )
 def test_parse_manifest_rejects_invalid_top_level_values(field: str, value):

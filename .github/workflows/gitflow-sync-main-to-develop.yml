@@ -286,5 +286,5 @@ jobs:
             exit 0
           fi
           echo "$DOCKERHUB_TOKEN" | crane auth login -u "$DOCKERHUB_USERNAME" --password-stdin docker.io
-          crane copy "ghcr.io/sakura520222/sakura-ai@${DEPLOYMENT_DIGEST}"             "docker.io/sakura520222/sakura-ai:${DEPLOYMENT_TAG}"
+          crane copy "ghcr.io/pyabunny/sakura-ai@${DEPLOYMENT_DIGEST}"             "docker.io/sakura520222/sakura-ai:${DEPLOYMENT_TAG}"
           crane tag "docker.io/sakura520222/sakura-ai:${DEPLOYMENT_TAG}" edge
