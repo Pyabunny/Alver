@@ -1,6 +1,6 @@
 # 本地开发
 
-本页介绍源码开发环境和常用验证命令。生产部署请看[部署指南](DEPLOYMENT.md)，协作流程见 [CONTRIBUTING.md](https://github.com/Pyabunny/Sakura-AI/blob/develop/CONTRIBUTING.md)。
+本页介绍源码开发环境和常用验证命令。生产部署请看[部署指南](DEPLOYMENT.md)，协作流程见 [CONTRIBUTING.md](https://github.com/Pyabunny/Alver/blob/develop/CONTRIBUTING.md)。
 
 ## 支持的平台
 
@@ -15,8 +15,8 @@ Intel Mac、macOS 13 及更早版本、Alpine/musl，以及 glibc 低于 2.28 �
 推荐使用 uv。在仓库根目录运行：
 
 ```bash
-git clone https://github.com/Pyabunny/Sakura-AI.git
-cd Sakura-AI
+git clone https://github.com/Pyabunny/Alver.git
+cd Alver
 uv sync
 uv run python -m backend.main
 ```
@@ -85,10 +85,10 @@ Setup Token 保存在当前连接配置文件旁的 `.setup-token`，例如默�
 
 ## English summary
 
-Sakura AI source development supports Windows 11 x86_64, Linux x86_64/arm64 with glibc 2.28 or later (non-musl), and Apple Silicon macOS 14 or later. Upstream does not provide a Python 3.14 onnxruntime wheel or source distribution for Intel Macs, macOS 13 and earlier, Alpine/musl, or Linux with older glibc, so neither uv nor pip can install the current dependencies there.
+Alver source development supports Windows 11 x86_64, Linux x86_64/arm64 with glibc 2.28 or later (non-musl), and Apple Silicon macOS 14 or later. Upstream does not provide a Python 3.14 onnxruntime wheel or source distribution for Intel Macs, macOS 13 and earlier, Alpine/musl, or Linux with older glibc, so neither uv nor pip can install the current dependencies there.
 
 The project stays on Python 3.14 for now. Dependabot ignores Python base-image versions 3.15 and newer under `/docker`, while continuing 3.14 patch and image digest updates. A Python upgrade requires separate dependency and build-chain validation. Use `uv sync` and `uv run python -m backend.main` for the recommended setup; pip users should install `requirements-dev.txt`, which includes the editable Updater and SQLite test driver. Run tests with `uv run python -m pytest -q` and use `uv run ruff check .` or `uv run python run_ruff.py --check` for read-only checks.
 
 Published source packages and Git checkouts use matching prebuilt frontend assets. Contributors changing React should follow the [WebUI development guide](webui-2.md). `python -m backend.main` enables module-level hot reload for eligible `backend/` changes and supervises application restarts. It identifies the child process as `source` only when neither `SAKURA_DEPLOY_MODE` nor `SAKURA_BUILD_CHANNEL` is set.
 
-Running the application requires MySQL and Redis. Open `/setup` on first launch and read the verification token from the private `config/.setup-token` file (`Get-Content config/.setup-token` in PowerShell or `cat config/.setup-token` on POSIX). Tokens never enter application logs. For isolated Setup Wizard debugging, run `python scripts/dev_bootstrap.py`; its connection config and Setup Token stay beside each other under `.sakura/dev/` by default. See the [Deployment Guide](DEPLOYMENT.md) for deployment details and [CONTRIBUTING_EN.md](https://github.com/Pyabunny/Sakura-AI/blob/develop/CONTRIBUTING_EN.md) for the contribution process.
+Running the application requires MySQL and Redis. Open `/setup` on first launch and read the verification token from the private `config/.setup-token` file (`Get-Content config/.setup-token` in PowerShell or `cat config/.setup-token` on POSIX). Tokens never enter application logs. For isolated Setup Wizard debugging, run `python scripts/dev_bootstrap.py`; its connection config and Setup Token stay beside each other under `.sakura/dev/` by default. See the [Deployment Guide](DEPLOYMENT.md) for deployment details and [CONTRIBUTING_EN.md](https://github.com/Pyabunny/Alver/blob/develop/CONTRIBUTING_EN.md) for the contribution process.

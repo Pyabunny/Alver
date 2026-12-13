@@ -2,8 +2,8 @@ import { defineConfig } from 'vitepress'
 
 export default defineConfig({
   lang: 'zh-CN',
-  title: 'Sakura AI 文档',
-  description: 'Sakura AI 官方文档：部署、配置、PR 审查、Issue 分析、Agent、计费和 API',
+  title: 'Alver 文档',
+  description: 'Alver 官方文档：部署、配置、PR 审查、Issue 分析、Agent、计费和 API',
   cleanUrls: true,
   lastUpdated: true,
   srcExclude: [
@@ -15,14 +15,15 @@ export default defineConfig({
     'webui-information-architecture.md'
   ],
   head: [
+    ['link', { rel: 'icon', href: '/logo.svg', type: 'image/svg+xml' }],
     ['meta', { name: 'theme-color', content: '#d9679c' }],
     ['meta', { property: 'og:type', content: 'website' }],
-    ['meta', { property: 'og:title', content: 'Sakura AI 文档' }],
-    ['meta', { property: 'og:description', content: 'Sakura AI 官方使用与开发文档' }]
+    ['meta', { property: 'og:title', content: 'Alver 文档' }],
+    ['meta', { property: 'og:description', content: 'Alver 官方使用与开发文档' }]
   ],
   themeConfig: {
     logo: '/logo.svg',
-    siteTitle: 'Sakura AI',
+    siteTitle: 'Alver',
     nav: [
       { text: '首页', link: '/' },
       { text: '快速开始', link: '/quick-start' },
@@ -38,6 +39,7 @@ export default defineConfig({
           { text: '文档目录', link: '/README' },
           { text: '快速开始', link: '/quick-start' },
           { text: '功能指南', link: '/features' },
+          { text: '更名与升级', link: '/alver-migration' },
           { text: '部署指南', link: '/DEPLOYMENT' },
           { text: '配置参考', link: '/CONFIGURATION' },
           { text: '配置中心', link: '/configuration-center' },
@@ -88,12 +90,12 @@ export default defineConfig({
           { text: '技术架构', link: '/ARCHITECTURE' },
           { text: 'API v1 参考', link: '/api-v1-reference' },
           { text: '改名迁移', link: '/RENAME_MIGRATION_GUIDE' },
-          { text: '贡献指南', link: 'https://github.com/Pyabunny/Sakura-AI/blob/develop/CONTRIBUTING.md' }
+          { text: '贡献指南', link: 'https://github.com/Pyabunny/Alver/blob/develop/CONTRIBUTING.md' }
         ]
       }
     ],
     socialLinks: [
-      { icon: 'github', link: 'https://github.com/Pyabunny/Sakura-AI' }
+      { icon: 'github', link: 'https://github.com/Pyabunny/Alver' }
     ],
     search: {
       provider: 'local',
@@ -123,7 +125,7 @@ export default defineConfig({
       }
     },
     editLink: {
-      pattern: 'https://github.com/Pyabunny/Sakura-AI/edit/develop/docs/:path',
+      pattern: 'https://github.com/Pyabunny/Alver/edit/develop/docs/:path',
       text: '在 GitHub 上编辑本页'
     },
     lastUpdated: { text: '最后更新' },
@@ -132,7 +134,7 @@ export default defineConfig({
     sidebarMenuLabel: '导航',
     returnToTopLabel: '返回顶部',
     footer: {
-      message: 'Sakura AI 开源项目 · 文档内容与项目版本同步维护',
+      message: 'Alver 开源项目 · 文档内容与项目版本同步维护',
       copyright: '© Sakura AI Contributors'
     }
   }

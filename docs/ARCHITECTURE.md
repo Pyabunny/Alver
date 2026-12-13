@@ -1,8 +1,8 @@
 # 技术架构
 
-> Sakura AI 的整体架构、技术栈、代码结构与客户端生态。
+> Alver 的整体架构、技术栈、代码结构与客户端生态。
 
-← [文档索引](README.md) · [README](https://github.com/Pyabunny/Sakura-AI#readme)
+← [文档索引](README.md) · [README](https://github.com/Pyabunny/Alver#readme)
 
 ---
 
@@ -84,7 +84,7 @@
 ## 代码结构
 
 ```
-Sakura-AI/
+Alver/
 ├── backend/
 │   ├── api/               # API 路由（webhook、health、v1）
 │   │   └── v1/            #   RESTful API v1（移动端对接，含 user_config/billing/scans）
@@ -94,7 +94,7 @@ Sakura-AI/
 │   │   ├── agent_team/    # Agent 专家团队、受控工作区工具、PR 创建与 Skills
 │   │   │   └── tools/     #   Agent 工具（read/write/edit/grep/glob/shell/web/sakura/skill ...）
 │   │   ├── ai_reviewer/   # AI 审查引擎
-│   │   │   ├── tools/     #   AI 工具（文件读取、跨文件搜索、Git 信息、Web 搜索、diff、Sakura 记忆）
+│   │   │   ├── tools/     #   AI 工具（文件读取、跨文件搜索、Git 信息、Web 搜索、diff、Alver 记忆）
 │   │   │   └── compression/ # 上下文压缩
 │   │   ├── payment/        # 支付网关（Stripe / Paddle / Alipay / NOWPayments / TRON）
 │   │   ├── pr_analyzer.py        # PR 分析器（策略选择）
@@ -176,7 +176,7 @@ Sakura-AI/
 
 锐意开发中 → [Sakura-AI-APP](https://github.com/Sakura520222/Sakura-AI-APP)
 
-通过 [API v1 接口](api-v1-reference.md) 与 Sakura-AI 后端对接，提供移动端管理体验。
+通过 [API v1 接口](api-v1-reference.md) 与 Alver 后端对接，提供移动端管理体验。
 
 ---
 
@@ -207,4 +207,4 @@ Sakura-AI/
 
 ---
 
-*最后更新：2026-8-16 · 发现错误？[提 Issue](https://github.com/Pyabunny/Sakura-AI/issues)*
+*最后更新：2026-8-16 · 发现错误？[提 Issue](https://github.com/Pyabunny/Alver/issues)*

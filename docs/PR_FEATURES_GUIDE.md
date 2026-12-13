@@ -2,11 +2,11 @@
 
 > PR 变更总结、依赖图、增量审查、Check Runs、大型 PR 上下文与超时配置。
 
-← [文档索引](README.md) · [README](https://github.com/Pyabunny/Sakura-AI#readme)
+← [文档索引](README.md) · [README](https://github.com/Pyabunny/Alver#readme)
 
 ---
 
-本文档说明 Sakura AI 的 PR 功能与审查流程，包括变更总结、依赖图、审查生命周期、大型 PR compact diff 和 AI API 超时治理。
+本文档说明 Alver 的 PR 功能与审查流程，包括变更总结、依赖图、审查生命周期、大型 PR compact diff 和 AI API 超时治理。
 
 ## 功能概览
 
@@ -97,7 +97,7 @@ GitHub Checks 的主 Check 按五个阶段展示进度，`Analysis` 和 `Finding
 - 对大型 PR，保持 compact diff 和上下文压缩开启，避免初始 diff 或多轮工具调用占满上下文。
 - 在成本敏感环境中，可关闭 `enable_auto_review`，改为人工选择重要 PR 审查。
 - 如果模型服务偶发慢响应，可先调整 `ai_api_total_timeout_seconds`，避免重试循环过早终止。
-- PR 变更总结和依赖图都会修改 PR 描述，建议避免手动删除 Sakura marker 块；如需移除功能，请在 WebUI 中关闭对应开关。
+- PR 变更总结和依赖图都会修改 PR 描述，建议避免手动删除 Alver marker 块；如需移除功能，请在 WebUI 中关闭对应开关。
 
 ## 常见问题
 
@@ -156,4 +156,4 @@ GitHub Checks 的主 Check 按五个阶段展示进度，`Analysis` 和 `Finding
 
 ---
 
-*最后更新：2026-10-2 · 发现错误？[提 Issue](https://github.com/Pyabunny/Sakura-AI/issues)*
+*最后更新：2026-10-2 · 发现错误？[提 Issue](https://github.com/Pyabunny/Alver/issues)*

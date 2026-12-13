@@ -2,7 +2,7 @@
 
 **English** | [中文](SECURITY_CN.md)
 
-The Sakura AI team takes the security of our application, infrastructure, and user data seriously. We appreciate the responsible disclosure of vulnerabilities by the security community and our users.
+The Alver team takes the security of our application, infrastructure, and user data seriously. We appreciate the responsible disclosure of vulnerabilities by the security community and our users.
 
 ---
 
@@ -29,9 +29,9 @@ If you are running an older unsupported version, please upgrade to the latest st
 
 We strongly recommend reporting vulnerabilities using GitHub's built-in private reporting feature:
 
-1. Navigate to the repository's **Security** tab: [https://github.com/Sakura520222/Sakura-AI/security](https://github.com/Sakura520222/Sakura-AI/security)
+1. Navigate to the repository's **Security** tab: [https://github.com/Pyabunny/Alver/security](https://github.com/Pyabunny/Alver/security)
 2. Click **"Advisories"** in the left sidebar.
-3. Click **"Report a vulnerability"** (or use the direct link: [New Security Advisory](https://github.com/Sakura520222/Sakura-AI/security/advisories/new)).
+3. Click **"Report a vulnerability"** (or use the direct link: [New Security Advisory](https://github.com/Pyabunny/Alver/security/advisories/new)).
 4. Provide a detailed summary, affected versions, severity assessment, and reproduction steps.
 
 This creates a private workspace where you can collaborate securely with the repository maintainers.
@@ -41,7 +41,7 @@ This creates a private workspace where you can collaborate securely with the rep
 If you cannot use GitHub Security Advisories or need to attach sensitive materials, please send an encrypted or direct email to the project maintainer:
 
 - **Contact Email**: [sakura520222@outlook.com](mailto:sakura520222@outlook.com)
-- **Subject Line**: `[SECURITY VULNERABILITY] Sakura AI - <Brief Description>`
+- **Subject Line**: `[SECURITY VULNERABILITY] Alver - <Brief Description>`
 
 ### What to Include in Your Report
 
@@ -70,7 +70,7 @@ To help us triage and resolve the issue quickly, please include as much informat
 
 ## Security Best Practices for Self-Hosters
 
-If you are self-hosting Sakura AI, please follow these baseline recommendations:
+If you are self-hosting Alver, please follow these baseline recommendations:
 
 - **Disable Debug Mode in Production**: Ensure `DEV_BOOTSTRAP` and debug flags are turned off.
 - **Protect Credentials**: Keep `config/connection.json` and `.deploy/deployment.env` restricted with strict OS file permissions (`chmod 600`).

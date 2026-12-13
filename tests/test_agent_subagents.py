@@ -664,7 +664,7 @@ async def test_parent_ending_cancels_and_awaits_actual_children(
     child_entered, child_drained = asyncio.Event(), asyncio.Event()
 
     async def model(messages, **kwargs):
-        if messages[0]["content"].startswith("You are Sakura's read-only subagent"):
+        if messages[0]["content"].startswith("You are Alver's read-only subagent"):
             await asyncio.sleep(startup_delay)
             child_entered.set()
             try:

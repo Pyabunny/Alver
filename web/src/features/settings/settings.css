@@ -1158,7 +1158,7 @@
   font-weight: 600;
   letter-spacing: -0.5px;
 }
-.settings-about-brand span:not(.sakura-brand-mark) {
+.settings-about-brand span {
   display: block;
   margin-top: 4px;
   font-size: 13px;

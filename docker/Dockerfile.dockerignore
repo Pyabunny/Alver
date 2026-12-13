@@ -1,4 +1,4 @@
-# Sakura AI Dockerfile.dockerignore — 构建上下文为仓库根目录
+# Alver Dockerfile.dockerignore — 构建上下文为仓库根目录
 node_modules/
 **/node_modules/
 web/.dist-cache/

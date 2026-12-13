@@ -1,14 +1,14 @@
-# 🌸 Sakura AI - 审查批准功能实现总结
+# Alver - 审查批准功能实现总结
 
 > 智能审查批准功能实现总结，介绍多维度决策引擎、幂等性保护和配置部署建议。
 
-← [文档索引](README.md) · [README](https://github.com/Pyabunny/Sakura-AI#readme)
+← [文档索引](README.md) · [README](https://github.com/Pyabunny/Alver#readme)
 
 ---
 
 ## 📋 功能概述
 
-成功实现了**智能审查批准功能**，使 Sakura AI 能够根据 AI 评分和问题严重程度自动做出审查决策，并直接提交到 GitHub。
+成功实现了**智能审查批准功能**，使 Alver 能够根据 AI 评分和问题严重程度自动做出审查决策，并直接提交到 GitHub。
 
 ## ✨ 核心特性
 
@@ -250,4 +250,4 @@ FROM pr_reviews;
 
 ---
 
-*最后更新：2026-8-16 · 发现错误？[提 Issue](https://github.com/Pyabunny/Sakura-AI/issues)*
+*最后更新：2026-8-16 · 发现错误？[提 Issue](https://github.com/Pyabunny/Alver/issues)*

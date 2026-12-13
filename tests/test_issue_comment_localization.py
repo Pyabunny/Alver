@@ -150,10 +150,10 @@ def test_default_comment_leads_with_conclusions_and_hides_empty_metadata(
     body = _render_default(
         monkeypatch, language, summary=summary, feasibility=advice, category="other"
     )
-    assert body.startswith("### Sakura AI · Issue ")
+    assert body.startswith("### Alver · Issue ")
     assert body.index(summary) < body.index(advice) < body.index("<details>")
     assert "<summary>" in body and "</details>" in body
-    assert "https://github.com/Sakura520222/Sakura-AI" in body
+    assert "https://github.com/Pyabunny/Alver" in body
     for absent in (
         "建议标签",
         "建议指派",

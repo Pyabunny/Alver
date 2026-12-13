@@ -122,7 +122,7 @@ async def cmd_start(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await cmd_bind(update, context)
         return
     await update.message.reply_text(
-        "Sakura AI Telegram 通知助手。请先在 WebUI 的个人设置中生成一次性绑定链接，"
+        "Alver Telegram 通知助手。请先在 WebUI 的个人设置中生成一次性绑定链接，"
         "再打开链接完成绑定。"
     )
 
@@ -1081,7 +1081,7 @@ async def cmd_repo_subscribe(update: Update, context: ContextTypes.DEFAULT_TYPE)
     if not context.args or len(context.args) < 1:
         await update.message.reply_text(
             "用法: /repo_subscribe <owner/repo>\n\n"
-            "示例: /repo_subscribe Sakura520222/Sakura-AI"
+            "示例: /repo_subscribe Pyabunny/Alver"
         )
         return
 
@@ -1106,7 +1106,7 @@ async def cmd_repo_unsubscribe(update: Update, context: ContextTypes.DEFAULT_TYP
     if not context.args or len(context.args) < 1:
         await update.message.reply_text(
             "用法: /repo_unsubscribe <owner/repo>\n\n"
-            "示例: /repo_unsubscribe Sakura520222/Sakura-AI"
+            "示例: /repo_unsubscribe Pyabunny/Alver"
         )
         return
 

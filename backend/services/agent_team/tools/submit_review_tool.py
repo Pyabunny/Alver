@@ -2,7 +2,7 @@
 
 This module remains import-compatible for historical tests/checkpoints, but the
 single Agent registry deliberately does not register it. The
-external Sakura PR Review workflow owns review decisions now.
+external Alver PR Review workflow owns review decisions now.
 """
 
 from __future__ import annotations

@@ -2,13 +2,13 @@
 
 > Telegram 是[统一通知中心](NOTIFICATION_CENTER.md)的可选 Provider 和一次性私聊绑定入口，支持按偏好投递业务事件及公告。账号登录、GitHub 身份、角色权限、配额、仓库和系统配置均在 WebUI 中管理。
 
-← [文档索引](README.md) · [README](https://github.com/Pyabunny/Sakura-AI#readme)
+← [文档索引](README.md) · [README](https://github.com/Pyabunny/Alver#readme)
 
 ---
 
 ## 📋 当前功能
 
-Sakura AI 的 Telegram Bot 目前只注册以下两个命令：
+Alver 的 Telegram Bot 目前只注册以下两个命令：
 
 | 命令 | 用途 |
 |------|------|
@@ -19,7 +19,7 @@ Sakura AI 的 Telegram Bot 目前只注册以下两个命令：
 
 ## 🔐 身份与权限
 
-- 使用 GitHub OAuth 登录或注册 Sakura AI 账号；GitHub 身份是登录和账号认领的依据。
+- 使用 GitHub OAuth 登录或注册 Alver 账号；GitHub 身份是登录和账号认领的依据。
 - 超级管理员在 WebUI「用户管理」中维护用户、角色、启用状态、配额和 GitHub 用户名。
 - 仓库白名单、订阅、审查和系统设置通过 WebUI/API 管理。
 - Telegram ID 只用于标识通知目标，不参与登录、账号认领或角色判断；绑定 Telegram 不会提升权限。
@@ -48,7 +48,7 @@ Sakura AI 的 Telegram Bot 目前只注册以下两个命令：
 ### 3. 启动并绑定通知
 
 1. 启动应用并确认 Telegram Provider 已启用。
-2. 使用 GitHub 登录 Sakura AI，打开 WebUI「个人设置」中的 Telegram 通知区域。
+2. 使用 GitHub 登录 Alver，打开 WebUI「个人设置」中的 Telegram 通知区域。
 3. 点击生成一次性绑定链接，并在有效期内打开它；链接会跳转到 Bot 私聊中的 `/start <token>`。
 4. 如果没有使用深链接，也可以在 Bot 私聊中发送 `/bind <token>`。
 5. 看到“Telegram 通知绑定成功”后，回到 WebUI 检查通知端点状态。
@@ -85,7 +85,7 @@ Telegram Bot 不提供用户、管理员、仓库、配额或审查命令。需�
 
 ## ❓ 常见问题
 
-### Q: Telegram 能直接登录 Sakura AI 吗？
+### Q: Telegram 能直接登录 Alver 吗？
 
 A: 不能。请使用 GitHub OAuth 登录。Telegram 只接收通知，以及完成 WebUI 发起的一次性通知绑定。
 
@@ -107,20 +107,20 @@ A: 绑定流程会使用 Telegram 私聊上下文自动识别 ID，不需要手�
 
 ## 📚 更多信息
 
-- 项目主页：[Sakura AI](https://github.com/Pyabunny/Sakura-AI)
-- 问题反馈：[Issues](https://github.com/Pyabunny/Sakura-AI/issues)
+- 项目主页：[Alver](https://github.com/Pyabunny/Alver)
+- 问题反馈：[Issues](https://github.com/Pyabunny/Alver/issues)
 - [部署指南](DEPLOYMENT.md)
 
 ---
 
 <div align="center">
 
-**Sakura AI** - 让代码审查更智能、更高效
+**Alver** - 让代码审查更智能、更高效
 
-Made with 🌸 by [Sakura520222](https://github.com/Sakura520222)
+Maintained by [Sakura520222](https://github.com/Sakura520222)
 
 </div>
 
 ---
 
-*最后更新：2026-10-02 · 发现错误？[提 Issue](https://github.com/Pyabunny/Sakura-AI/issues)*
+*最后更新：2026-10-02 · 发现错误？[提 Issue](https://github.com/Pyabunny/Alver/issues)*

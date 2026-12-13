@@ -7,7 +7,7 @@ body:
     attributes:
       value: |
         Thanks for the suggestion! Before submitting, please search the
-        [issue list](https://github.com/Sakura520222/Sakura-AI/issues?q=is%3Aissue)
+        [issue list](https://github.com/Pyabunny/Alver/issues?q=is%3Aissue)
         to make sure the feature has not been requested before.
 
   - type: textarea
@@ -45,7 +45,7 @@ body:
     attributes:
       label: Checklist
       options:
-        - label: I have searched the [issue list](https://github.com/Sakura520222/Sakura-AI/issues?q=is%3Aissue) and confirmed this feature has not been requested, or previous discussions do not cover my use case.
+        - label: I have searched the [issue list](https://github.com/Pyabunny/Alver/issues?q=is%3Aissue) and confirmed this feature has not been requested, or previous discussions do not cover my use case.
           required: true
         - label: (Optional) I am willing to submit a PR to help implement this feature.
           required: false

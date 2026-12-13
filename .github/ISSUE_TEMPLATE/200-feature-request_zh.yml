@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        感谢你提出建议！提交前请先在 [Issue 列表](https://github.com/Sakura520222/Sakura-AI/issues?q=is%3Aissue) 中搜索，
+        感谢你提出建议！提交前请先在 [Issue 列表](https://github.com/Pyabunny/Alver/issues?q=is%3Aissue) 中搜索，
         确认该功能没有被请求过。
 
   - type: textarea
@@ -44,7 +44,7 @@ body:
     attributes:
       label: 检查清单
       options:
-        - label: 我已在 [Issue 列表](https://github.com/Sakura520222/Sakura-AI/issues?q=is%3Aissue) 中搜索过，确认该功能未被请求或之前的讨论未覆盖我的场景。
+        - label: 我已在 [Issue 列表](https://github.com/Pyabunny/Alver/issues?q=is%3Aissue) 中搜索过，确认该功能未被请求或之前的讨论未覆盖我的场景。
           required: true
         - label: (可选) 我愿意提交 PR 来帮助实现该功能。
           required: false

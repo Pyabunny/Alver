@@ -2,7 +2,7 @@
 
 [English](SECURITY.md) | **中文**
 
-Sakura AI 团队高度重视应用程序、基础设施及用户数据的安全性。我们非常感谢安全社区和用户对潜在漏洞的负责任披露。
+Alver 团队高度重视应用程序、基础设施及用户数据的安全性。我们非常感谢安全社区和用户对潜在漏洞的负责任披露。
 
 ---
 
@@ -29,9 +29,9 @@ Sakura AI 团队高度重视应用程序、基础设施及用户数据的安全�
 
 我们强烈建议使用 GitHub 内置的私密漏洞上报功能：
 
-1. 访问本仓库的 **Security** 页面：[https://github.com/Sakura520222/Sakura-AI/security](https://github.com/Sakura520222/Sakura-AI/security)
+1. 访问本仓库的 **Security** 页面：[https://github.com/Pyabunny/Alver/security](https://github.com/Pyabunny/Alver/security)
 2. 点击左侧栏的 **"Advisories"**。
-3. 点击 **"Report a vulnerability"** 按钮（或直接访问：[创建安全报告](https://github.com/Sakura520222/Sakura-AI/security/advisories/new)）。
+3. 点击 **"Report a vulnerability"** 按钮（或直接访问：[创建安全报告](https://github.com/Pyabunny/Alver/security/advisories/new)）。
 4. 填写漏洞摘要、受影响版本、危害评估及复现步骤。
 
 这将创建一个私密协作空间，供报告者与仓库维护团队进行安全沟通与补丁验证。
@@ -41,7 +41,7 @@ Sakura AI 团队高度重视应用程序、基础设施及用户数据的安全�
 如果你无法使用 GitHub Security Advisories 功能，或者需要附带敏感的 PoC 附件，可以直接向维护者发送邮件：
 
 - **联系邮箱**：[sakura520222@outlook.com](mailto:sakura520222@outlook.com)
-- **邮件主题**：`[SECURITY VULNERABILITY] Sakura AI - <漏洞简述>`
+- **邮件主题**：`[SECURITY VULNERABILITY] Alver - <漏洞简述>`
 
 ### 报告中建议包含的内容
 
@@ -70,7 +70,7 @@ Sakura AI 团队高度重视应用程序、基础设施及用户数据的安全�
 
 ## 私有化部署安全建议
 
-对于自建（Self-Hosting）Sakura AI 的用户，请注意以下基础安全配置：
+对于自建（Self-Hosting）Alver 的用户，请注意以下基础安全配置：
 
 - **生产环境禁用调试模式**：确保关闭 `DEV_BOOTSTRAP` 和调试配置。
 - **严控凭证权限**：对于 `config/connection.json` 和 `.deploy/deployment.env` 等敏感文件设置严格的文件权限（如 `chmod 600`）。

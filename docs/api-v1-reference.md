@@ -1,8 +1,8 @@
-# Sakura AI API v1 参考文档
+# Alver API v1 参考文档
 
 > Complete API reference for Android developers. All endpoints prefixed with `/api/v1`.
 
-← [Documentation Index](README.md) · [README](https://github.com/Pyabunny/Sakura-AI#readme)
+← [Documentation Index](README.md) · [README](https://github.com/Pyabunny/Alver#readme)
 
 ---
 
@@ -3345,4 +3345,4 @@ val sseSource = EventSource.Factory.create(request, eventListener)
 
 ---
 
-*Last updated: 2026-10-8 · Found an error? [Submit an Issue](https://github.com/Pyabunny/Sakura-AI/issues)*
+*Last updated: 2026-10-8 · Found an error? [Submit an Issue](https://github.com/Pyabunny/Alver/issues)*

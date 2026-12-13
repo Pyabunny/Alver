@@ -339,7 +339,7 @@ mkdir -p "$CURL_TEST_DIR"
         printf '%s' "$CURL_STATUS"
         return 0
     }
-    updater_curl 'https://github.com/Sakura520222/Sakura-AI/releases/download/v3.0.0/test' "$CURL_TEST_DIR/body" "$CURL_TEST_DIR/headers" > "$CURL_TEST_DIR/status"
+    updater_curl 'https://github.com/Pyabunny/Alver/releases/download/v3.0.0/test' "$CURL_TEST_DIR/body" "$CURL_TEST_DIR/headers" > "$CURL_TEST_DIR/status"
     rc=$?
     [ "$rc" -eq 0 ] && grep -Fxq -- '--fail' "$CURL_ARG_LOG" \
         && grep -Fxq -- '--location' "$CURL_ARG_LOG" \
@@ -372,7 +372,7 @@ for curl_status in 302 403 404 500; do
             printf '%s' "$CURL_STATUS"
             return 0
         }
-        updater_curl "https://github.com/Sakura520222/Sakura-AI/releases/download/v3.0.0/test-$curl_status" "$CURL_TEST_DIR/body-$curl_status" "$CURL_TEST_DIR/headers-$curl_status" >/dev/null
+        updater_curl "https://github.com/Pyabunny/Alver/releases/download/v3.0.0/test-$curl_status" "$CURL_TEST_DIR/body-$curl_status" "$CURL_TEST_DIR/headers-$curl_status" >/dev/null
         rc=$?
         [ "$rc" -ne 0 ] && [ "${UPDATER_LAST_HTTP_STATUS:-}" = "$curl_status" ]
     )
@@ -383,7 +383,7 @@ done
     curl() {
         return 28
     }
-    updater_curl 'https://github.com/Sakura520222/Sakura-AI/releases/download/v3.0.0/network' \
+    updater_curl 'https://github.com/Pyabunny/Alver/releases/download/v3.0.0/network' \
         "$CURL_TEST_DIR/body-network" "$CURL_TEST_DIR/headers-network" >/dev/null
     rc=$?
     [ "$rc" -ne 0 ] && [ "${UPDATER_LAST_HTTP_STATUS:-}" = 000 ]

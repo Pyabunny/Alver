@@ -1,8 +1,8 @@
 <div align="center">
 
-# 🌸 Sakura AI
+# Alver
 
-<a href="res/cover-google.png"><img src="res/cover-google.png" alt="Sakura AI 封面" width="936" height="468"></a>
+<a href="res/alver.svg"><img src="res/alver.svg" alt="Alver 封面" width="936" height="468"></a>
 
 GitHub PR 代码审查、Issue 分析与 Agent 修复
 
@@ -10,15 +10,17 @@ GitHub PR 代码审查、Issue 分析与 Agent 修复
 
 [English](README_EN.md) | **中文**
 
-[![Version](https://img.shields.io/badge/Version-3.2.6-blue.svg)](https://github.com/Pyabunny/Sakura-AI/releases)
-[![CI](https://github.com/Pyabunny/Sakura-AI/actions/workflows/ci.yml/badge.svg)](https://github.com/Pyabunny/Sakura-AI/actions/workflows/ci.yml)
+[![Version](https://img.shields.io/badge/Version-3.2.6-blue.svg)](https://github.com/Pyabunny/Alver/releases)
+[![CI](https://github.com/Pyabunny/Alver/actions/workflows/ci.yml/badge.svg)](https://github.com/Pyabunny/Alver/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/Python-3.14+-blue.svg)](https://www.python.org/)
 [![License](https://img.shields.io/badge/License-AGPLv3-yellow.svg)](LICENSE)
-[![Stars](https://img.shields.io/github/stars/Pyabunny/Sakura-AI)](https://github.com/Pyabunny/Sakura-AI/stargazers)
+[![Stars](https://img.shields.io/github/stars/Pyabunny/Alver)](https://github.com/Pyabunny/Alver/stargazers)
+
+[更名与升级指南](docs/alver-migration.md)
 
 </div>
 
-Sakura AI 接入 GitHub 仓库，在 PR 和 Issue 中参与日常维护。审查时会按需查阅相关文件、搜索代码和追踪依赖；遇到需要修改的问题，可以委派给 Agent，生成 Draft PR 后继续审阅。
+Alver 接入 GitHub 仓库，在 PR 和 Issue 中参与日常维护。审查时会按需查阅相关文件、搜索代码和追踪依赖；遇到需要修改的问题，可以委派给 Agent，生成 Draft PR 后继续审阅。
 
 可以直接使用[在线服务](https://ai.firefly520.top/)，注册后领取免费体验额度，也可以部署自己的实例。
 
@@ -66,7 +68,7 @@ Sakura AI 接入 GitHub 仓库，在 PR 和 Issue 中参与日常维护。审查
 先阅读[部署要求](https://sakura-ai.pyabunny.com/quick-start)，检查安装脚本内容并确认管理员权限，再执行：
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Pyabunny/Sakura-AI/main/start.sh | sudo bash -s -- --prod
+curl -fsSL https://raw.githubusercontent.com/Pyabunny/Alver/main/start.sh | sudo bash -s -- --prod
 ```
 
 默认部署 stable 频道，包含 Web、MySQL、Redis、Host Updater 与 Agent 沙箱。完成后按脚本提示打开 `/setup`，使用本机私有文件中的验证 Token 初始化；Token 不会写入应用日志。
@@ -88,16 +90,16 @@ curl -fsSL https://raw.githubusercontent.com/Pyabunny/Sakura-AI/main/start.sh | 
 
 ## 安全与许可
 
-安全漏洞请通过 [GitHub 私密漏洞上报](https://github.com/Pyabunny/Sakura-AI/security/advisories/new)或 <sakura520222@outlook.com> 联系维护者，不要在公开 Issue 中披露细节。参阅[安全策略](SECURITY.md)。
+安全漏洞请通过 [GitHub 私密漏洞上报](https://github.com/Pyabunny/Alver/security/advisories/new)或 <sakura520222@outlook.com> 联系维护者，不要在公开 Issue 中披露细节。参阅[安全策略](SECURITY.md)。
 
 本项目采用 [GNU AGPLv3](LICENSE)，允许使用、修改和分发；通过网络提供修改版服务时须按许可证提供对应源代码。
 
 ## Star History
 
-<a href="https://star-history.com/#Pyabunny/Sakura-AI&Date">
+<a href="https://star-history.com/#Pyabunny/Alver&Date">
  <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=Pyabunny/Sakura-AI&type=Date&theme=dark" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=Pyabunny/Sakura-AI&type=Date" />
-   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=Pyabunny/Sakura-AI&type=Date" />
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=Pyabunny/Alver&type=Date&theme=dark" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=Pyabunny/Alver&type=Date" />
+   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=Pyabunny/Alver&type=Date" />
  </picture>
 </a>

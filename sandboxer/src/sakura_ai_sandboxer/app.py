@@ -120,7 +120,7 @@ def create_app(
             await service.shutdown()
 
     app = FastAPI(
-        title="Sakura AI Sandbox Daemon",
+        title="Alver Sandbox Daemon",
         version=__version__,
         lifespan=lifespan,
     )

@@ -1,4 +1,4 @@
--- Sakura AI 数据库初始化脚本
+-- Alver 数据库初始化脚本
 
 CREATE DATABASE IF NOT EXISTS `sakura_ai` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
@@ -178,7 +178,7 @@ CREATE TABLE IF NOT EXISTS head_sha_pr_map (
     INDEX idx_head_sha_pr_map_head_sha (head_sha)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 创建 Sakura 记忆系统状态表
+-- 创建 Alver 记忆系统状态表
 CREATE TABLE IF NOT EXISTS sakura_memory_states (
     id INT AUTO_INCREMENT PRIMARY KEY,
     repo_full_name VARCHAR(255) UNIQUE NOT NULL,

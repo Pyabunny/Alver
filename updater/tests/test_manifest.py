@@ -21,7 +21,7 @@ VALID_MANIFEST = {
 }
 
 
-@pytest.mark.parametrize("repository", ["ghcr.io/sakura520222/sakura-ai", "ghcr.io/pyabunny/sakura-ai"])
+@pytest.mark.parametrize("repository", ["ghcr.io/sakura520222/sakura-ai", "ghcr.io/pyabunny/sakura-ai", "ghcr.io/pyabunny/alver"])
 def test_parse_manifest_accepts_nested_updater_assets(repository):
     payload = {**VALID_MANIFEST, "image": repository + ":v3.1.0"}
     manifest = parse_manifest(payload, expected_version="3.1.0")

@@ -105,7 +105,7 @@ class Settings(BaseSettings):
 
     # 更新检查目标仓库（owner/repo）。默认官方仓库；fork 部署可覆盖。
     sakura_update_repo: str = Field(
-        "Sakura520222/Sakura-AI",
+        "Pyabunny/Alver",
         description="GitHub owner/repo，UpdateChecker 检查此仓库的 Releases",
     )
 
@@ -263,7 +263,7 @@ class Settings(BaseSettings):
         description="是否允许用户启用两步验证",
     )
     two_factor_issuer: str = Field(
-        "Sakura AI",
+        "Alver",
         description="TOTP 认证器中显示的发行方名称",
     )
     two_factor_pending_token_expire_minutes: int = Field(
@@ -305,7 +305,7 @@ class Settings(BaseSettings):
         description="WebAuthn Relying Party ID；为空时使用 app_domain",
     )
     passkeys_rp_name: str = Field(
-        "Sakura AI",
+        "Alver",
         description="WebAuthn Relying Party 显示名称",
     )
     passkeys_origin: str = Field(
@@ -459,7 +459,7 @@ class Settings(BaseSettings):
     smtp_username: str | None = None
     smtp_password: str | None = None
     smtp_from: str | None = None
-    smtp_from_name: str = "Sakura-AI"  # 邮件 From 显示昵称
+    smtp_from_name: str = "Alver"  # 邮件 From 显示昵称
     smtp_security: str = (
         "starttls"  # SMTP 安全模式：ssl（隐式 TLS，465）/ starttls（587）/ none（明文）
     )
@@ -1480,7 +1480,7 @@ DYNAMIC_CONFIG_GROUPS: OrderedDict[str, dict] = OrderedDict(
                     "agent_team_repo_allowlist": "允许 Agent 操作的仓库列表，逗号分隔 owner/repo；为空时仅允许候选预览",
                     "agent_team_subagent_concurrency": "新主会话中同时运行的只读子 Agent 槽位；其余排队，不限制累计创建或调用次数，不结束主任务",
                     "agent_team_max_concurrent": "共享同一数据库的 API/Worker 实例合计 Agent 执行容量；超出排队等待。套餐另按每用户限制已登记且未结束的业务执行。",
-                    "agent_team_pr_closed_loop_enabled": "启用后，Agent 创建的 PR 会根据 Sakura PR 审查结果自动判定通过、继续迭代或等待人工处理",
+                    "agent_team_pr_closed_loop_enabled": "启用后，Agent 创建的 PR 会根据 Alver PR 审查结果自动判定通过、继续迭代或等待人工处理",
                     "agent_team_pr_review_pass_score": "Agent PR 审查通过分数阈值（1-10），低于该分数会进入迭代",
                     "agent_team_pr_review_blocking_severities": "会阻塞 Agent PR 通过的审查严重级别，多个值用逗号分隔",
                     "agent_team_auto_install_deps": "Agent 克隆仓库后自动检测并安装 pyproject.toml 或 requirements.txt 中的依赖",
@@ -1976,7 +1976,7 @@ DYNAMIC_CONFIG_LABELS: dict[str, str] = {
     "scan_interval_minutes": "扫描间隔（分钟）",
     "scan_cooldown_hours": "扫描冷却时间（小时）",
     "scan_min_severity_for_issue": "创建 Issue 最低严重性",
-    # Sakura 记忆系统
+    # Alver 记忆系统
     # 国际化配置
     "default_language": "默认界面语言",
     "output_language": "AI 输出语言",

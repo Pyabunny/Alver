@@ -190,9 +190,9 @@ def build_publication_body(body: str, marker: str) -> str:
     if not isinstance(marker, str) or not re.fullmatch(
         r"<!-- sakura-activity:[0-9a-f]{64} -->", marker
     ):
-        raise ValueError("marker is not a safe Sakura activity marker")
+        raise ValueError("marker is not a safe Alver activity marker")
     if _MARKER_PATTERN.search(body):
-        raise ValueError("publication body must not contain a Sakura activity marker")
+        raise ValueError("publication body must not contain an Alver activity marker")
     return f"{body}\n\n{marker}"
 
 

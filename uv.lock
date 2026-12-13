@@ -2492,7 +2492,7 @@ wheels = [
 ]
 
 [[package]]
-name = "sakura-ai"
+name = "pyabunny-alver"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [

@@ -1,4 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-  <title>Sakura AI</title>
-  <text x="50" y="86" text-anchor="middle" font-size="86" font-family="Segoe UI Emoji, Apple Color Emoji, Noto Color Emoji, sans-serif">🌸</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <title>Alver</title>
+  <rect width="64" height="64" rx="16" fill="#242442"/>
+  <path d="M10 50 28 12h8l18 38H43L32 25 21 50Z" fill="#fff"/>
+  <path d="M24 50 32 33l8 17Z" fill="#ff85aa"/>
 </svg>

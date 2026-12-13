@@ -1,4 +1,4 @@
-# Sakura AI - 中文翻译文件
+# Alver - 中文翻译文件
 # 翻译键使用点分隔的层级结构
 
 # Migrated console API action feedback / 控制台 API 操作反馈
@@ -311,7 +311,7 @@ config:
   backup_import_title: "导入配置"
   backup_import_desc: "系统会先验证格式、配置白名单、值类型、连接参数及 AI 端点安全性，再以备份内容精确恢复其中包含的分类。系统基础设施配置可能需要重启后生效。"
   backup_file: "备份文件"
-  backup_file_help: "仅支持由 Sakura AI 导出的 JSON，最大 5 MiB。"
+  backup_file_help: "仅支持由 Alver 导出的 JSON，最大 5 MiB。"
   backup_replace_ack: "我已了解：备份所含分类会被精确恢复，该分类中未出现在备份里的当前配置将被删除。"
   backup_import_confirm: "确定导入此备份并替换其中包含的配置分类吗？"
   backup_import_button: "验证并导入"
@@ -323,7 +323,7 @@ config:
   user_backup_import_title: "导入用户信息"
   user_backup_import_desc: "导入会按 Telegram ID 优先、GitHub 用户名回退匹配用户，新增或更新备份中的用户；目标中未出现在备份里的用户不会被删除。"
   user_backup_import_confirm: "确定导入用户信息备份吗？备份中的个人配置和 MFA 信息可能覆盖匹配用户的现有设置。"
-  user_backup_file_help: "仅支持由 Sakura AI 导出的用户信息 JSON，最大 5 MiB。"
+  user_backup_file_help: "仅支持由 Alver 导出的用户信息 JSON，最大 5 MiB。"
   user_backup_replace_ack: "我已了解：备份包含敏感身份与 MFA 数据；匹配用户的个人配置、两步验证和通行密钥将被导入。"
   user_backup_import_button: "验证并导入用户信息"
   ai_subtitle: "管理多个 AI 厂商账号、协议端点、模型与故障转移链。"
@@ -699,7 +699,7 @@ config:
     agent_team_min_priority: "候选任务的最低 Issue 优先级要求"
     agent_team_feasibility_keywords: "用于判断 Issue 是否可自动修复的关键词（逗号分隔）"
     agent_team_draft_pr: "创建 PR 时使用 Draft 模式，需要手动标记为 Ready"
-    agent_team_pr_closed_loop_enabled: "启用后，Agent 创建的 PR 会根据 Sakura PR 审查结果自动判定通过、继续迭代或等待人工处理"
+    agent_team_pr_closed_loop_enabled: "启用后，Agent 创建的 PR 会根据 Alver PR 审查结果自动判定通过、继续迭代或等待人工处理"
     agent_team_pr_review_pass_score: "Agent PR 审查通过分数阈值（1-10），低于该分数会进入迭代"
     agent_team_pr_review_blocking_severities: "会阻塞 Agent PR 通过的审查严重级别，多个值用逗号分隔"
     agent_team_run_tests: "提交前自动运行验证命令检查代码"
@@ -1280,7 +1280,7 @@ version_manager:
   preflight_error: "预检失败：{error}"
   update_status: "更新状态：{state}"
   update_submit_failed: "提交更新失败：{error}"
-  update_progress_title: "正在更新 Sakura AI"
+  update_progress_title: "正在更新 Alver"
   update_progress_preparing: "正在准备更新"
   update_progress_description: "更新期间请勿关闭主机或修改部署配置。"
   update_progress_reconnecting: "服务正在重启，正在重新连接更新任务..."
@@ -1387,7 +1387,7 @@ system_config:
   time_system: "系统检测时区"
   time_utc: "当前 UTC"
   time_local: "当前应用本地时间"
-  time_restart_hint: "此设置只影响 Sakura AI 的日志、页面、通知和日历显示；不会修改宿主机时钟或系统时区。保存后必须重启应用，所有进程才会一致采用新时区。"
+  time_restart_hint: "此设置只影响 Alver 的日志、页面、通知和日历显示；不会修改宿主机时钟或系统时区。保存后必须重启应用，所有进程才会一致采用新时区。"
   danger_zone: "危险区"
   database_reset_title: "彻底清空数据库"
   database_reset_desc: "不可恢复地删除当前数据库默认 Schema 中的全部持久化对象，并将本部署恢复到首次 Setup 状态。此操作不会创建备份。"
@@ -1476,7 +1476,7 @@ system_config:
   key_smtp_from: "SMTP 发件地址"
   key_smtp_from_desc: "用于发送通知的发件人地址。"
   key_smtp_from_name: "SMTP 发件昵称"
-  key_smtp_from_name_desc: "邮件发件人显示的昵称，默认 Sakura-AI。"
+  key_smtp_from_name_desc: "邮件发件人显示的昵称，默认 Alver。"
   key_smtp_security: "SMTP 安全模式"
   key_smtp_security_desc: "SSL/TLS（隐式 TLS，通常 465 端口）、STARTTLS（通常 587 端口）或无加密（仅限可信内网中继）。"
   smtp_security_ssl: "SSL/TLS（隐式 TLS，465）"
@@ -1703,7 +1703,7 @@ strategy:
   save_pr_summary: "保存 PR 总结模板"
   scan_section: "仓库扫描提示词"
   scan_prompt_desc: "扫描系统提示词 focus（英文）；指令层级、SAKURA_SCAN 信封协议与输出语言规则由代码注入，此处仅配置审计侧重点。"
-  sakura_memory_section: "Sakura 记忆配置"
+  sakura_memory_section: "Alver 记忆配置"
   sakura_enabled: "启用记忆系统"
   sakura_consolidation_interval: "合并触发反思轮数"
   sakura_max_memory_chars: "memory.md 最大字符数"
@@ -2130,7 +2130,7 @@ config_center:
     medium: "中"
     low: "低"
     search_in_files: "文件内容搜索"
-    sakura_memory: "Sakura 记忆"
+    sakura_memory: "Alver 记忆"
     initialization: "初始化"
     git_tools: "Git 工具"
     ci_failure_injection: "CI 失败信息"
@@ -2208,7 +2208,7 @@ config_center:
     max_new_commits: "新提交上限"
     max_output_chars: "输出字符上限"
     max_records: "记录数量上限"
-    max_sakura_chars: "Sakura 字符上限"
+    max_sakura_chars: "Alver 字符上限"
     max_structure_files: "项目结构最大文件数"
     max_total_scan_bytes: "扫描总字节上限"
     min_reflections: "最少反思数量"
@@ -2394,6 +2394,7 @@ webui_v2:
   m_084b62b4ca1f: 最近活动
   m_0875453a42ed: 恢复此备份？
   m_0878ef3bda47: 全部功能
+  m_08c73609dfb0: 初始化 Alver
   m_08d238289a05: 未配置凭据
   m_09379fff771c: AI 账号
   m_09505f8fe7d0: 最新创建
@@ -2489,6 +2490,7 @@ webui_v2:
   m_1894fae6d3ad: 支付金额（最小货币单位）
   m_18cf0995f245: 提醒阈值（Credits）
   m_18db84d8266d: 所有活动
+  m_18f8f0bd3051: 重启 Alver？
   m_19091cd509ef: 清理已完成记录
   m_19122d49bba0: 选择模型
   m_192ffed7a00f: 法律信息
@@ -2767,7 +2769,6 @@ webui_v2:
   m_4645b7255e43: 内容类型
   m_46540577aa57: Issue 分析
   m_46d20e8a21a9: 创建时间
-  m_470b613b9ef5: 保存配置并启动 Sakura AI？
   m_4746510edad3: 重新分析此 Issue？
   m_4782dc2653f1: 服务条款
   m_4792bb2869fb: 名称
@@ -2994,7 +2995,7 @@ webui_v2:
   m_70530a78f5fb: 审查队列
   m_70a9668db793: 仓库状态
   m_70f297fbb035: 尚未验证完整部署结果，请检查 Host Updater 与运行版本。
-  m_7116eb963cce: 重启 Sakura AI？
+  m_7107bc0670d0: 请选择 Alver 导出的有效 JSON 备份。
   m_712da14e1299: 显示最近 100 个有权访问的会话。
   m_7161bc9b15d6: 选择套餐 {0}
   m_716fc9ccde94: 套餐与价格
@@ -3100,7 +3101,6 @@ webui_v2:
   m_8552d1d5fe7d: 全部文件
   m_85b4b7eed2d6: 等待核对
   m_85fd3a9a67d8: 运行活动
-  m_8627635af1a1: 初始化 Sakura AI
   m_86328ff6d7c2: 该仓库可能不在当前 GitHub App 的授权范围内。
   m_86393d4ce477: 严重程度
   m_8648fe228267: 全部角色
@@ -3127,7 +3127,6 @@ webui_v2:
   m_88de49b9f8be: 通知偏好
   m_88e1e7b9bdf4: 登录 OAuth Client Secret
   m_89008ab5317f: GitHub App 接收到 Pull Request 后，审查结果会显示在这里。
-  m_891db4eff48c: 请选择 Sakura AI 导出的有效 JSON 备份。
   m_8958a5748a0c: 载入为新版本
   m_895edfb232f3: 放弃未保存的修改？
   m_8987b3644c19: 每日 PR 审查次数
@@ -3309,6 +3308,7 @@ webui_v2:
   m_a717906cbfa6: 调用类型
   m_a75042ac2561: 清理失败记录？
   m_a76e1280f4f7: 总计
+  m_a78693a056f3: 管理 Alver 可以访问的账号和仓库。
   m_a7bd7c2acfd6: 保存恢复码
   m_a7f5c0e6f13c: 分析任务已提交
   m_a7f8e61799e8: 无法加载该模型的设置，请检查模型 ID。
@@ -3665,6 +3665,7 @@ webui_v2:
   m_e8133076baf0: 来源内容
   m_e81d1bacf19a: 验证输出
   m_e8258905c572: 结论依据
+  m_e830bc209b6d: 保存配置并启动 Alver？
   m_e861c71d8b10: 当前任务状态不接受新反馈。
   m_e9d5acf28b04: 私有
   m_e9e5c315db2e: 无法加载账号或供应商目录。
@@ -3700,7 +3701,6 @@ webui_v2:
   m_efc016afbf49: 发放套餐？
   m_efcab8534ad5: 实际用量字段
   m_f07cfbf0dd72: 计划
-  m_f0844827ffa2: 管理 Sakura AI 可以访问的账号和仓库。
   m_f0e8068d8670: 数据库重置确认
   m_f0f3427759b9: 预检或更新请求未完成。请检查当前目标与 Host Updater 状态。
   m_f0fa89b30224: 正在加载

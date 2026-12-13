@@ -1,4 +1,4 @@
-"""Sakura AI 主应用"""
+"""Alver 主应用"""
 
 import argparse
 import asyncio
@@ -193,7 +193,7 @@ async def lifespan(app: FastAPI):
         _startup_started_instant_utc = startup_clock.now_utc()
         _startup_started_monotonic = startup_clock.monotonic()
         _startup_started_at = _startup_started_instant_utc.timestamp()
-        logger.info("🚀 Sakura AI 启动中...")
+        logger.info("🚀 Alver 启动中...")
 
         # Install the admission gate before any background task can be created. A
         # reset request may race startup/shutdown, so the supervisor is always
@@ -572,14 +572,14 @@ async def lifespan(app: FastAPI):
             - (_startup_started_monotonic or _startup_finished_monotonic),
         )
         logger.info(
-            "✅ Sakura AI 启动完成，耗时 {}",
+            "✅ Alver 启动完成，耗时 {}",
             _format_duration(_startup_duration),
         )
 
         yield
 
         # 关闭时
-        logger.info("👋 Sakura AI 关闭中...")
+        logger.info("👋 Alver 关闭中...")
 
         # Close admission and await all DB-backed schedulers/workers before the
         # remaining clients are torn down. The reset path calls the same helper;
@@ -638,7 +638,7 @@ async def lifespan(app: FastAPI):
 
 # 创建FastAPI应用
 app = FastAPI(
-    title="Sakura AI",
+    title="Alver",
     description="GitHub AI代码审查机器人",
     version=__version__,
     lifespan=lifespan,
@@ -707,7 +707,7 @@ async def health():
     startup_info = get_startup_info()
     return {
         "status": "healthy",
-        "service": "Sakura AI",
+        "service": "Alver",
         "version": __version__,
         "build": get_build_info(),
         **startup_info,
@@ -825,7 +825,7 @@ async def webui_fallback(request: Request, path: str):
 def _parse_launch_args(argv: list[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         prog="python -m backend.main",
-        description="Sakura AI 启动器：监督循环 + 应用子进程",
+        description="Alver 启动器：监督循环 + 应用子进程",
     )
     parser.add_argument(
         "--serve",

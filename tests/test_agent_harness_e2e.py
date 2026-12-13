@@ -92,7 +92,7 @@ async def test_repository_skill_child_mcp_hook_repair_and_durable_finish(
             for m in messages
             if m["role"] == "tool"
         }
-        child = messages[0]["content"].startswith("You are Sakura's read-only subagent")
+        child = messages[0]["content"].startswith("You are Alver's read-only subagent")
         if child:
             assert not names & {"write_file", "run_command", "spawn_agent"}
             child_round += 1

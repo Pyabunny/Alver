@@ -811,7 +811,7 @@ class AgentTeamWorker:
     async def process_external_review_iteration(
         self, task_id: int, review_id: int
     ) -> int:
-        """根据 Sakura PR Review 反馈继续同一分支的 Agent 闭环迭代。"""
+        """根据 Alver PR Review 反馈继续同一分支的 Agent 闭环迭代。"""
         cancel_event = _cancel_events.get(task_id)
         if cancel_event is None:
             cancel_event = asyncio.Event()
@@ -999,7 +999,7 @@ class AgentTeamWorker:
                     status=AgentTeamTaskStatus.WAITING_HUMAN.value,
                     current_phase="waiting_human",
                     estimated_cost=estimated_cost,
-                    error_message="Agent 未根据 Sakura PR Review 产生新修改",
+                    error_message="Agent 未根据 Alver PR Review 产生新修改",
                 )
                 return task_id
 
@@ -1628,7 +1628,7 @@ class AgentTeamWorker:
     async def _load_sakura_pr_review_feedback(
         self, task_id: int, review_id: int
     ) -> str:
-        """读取 Sakura PR Review 反馈内容。"""
+        """读取 Alver PR Review 反馈内容。"""
         from sqlalchemy import select
 
         async with db_module.async_session() as session:

@@ -301,7 +301,7 @@ def _completed_review(review_id=201, score=9, head_sha="head-1", pr_number=7):
         status="completed",
         overall_score=score,
         decision="comment",
-        review_summary="Sakura reviewed the PR.",
+        review_summary="Alver reviewed the PR.",
     )
 
 
@@ -381,7 +381,7 @@ async def test_comment_only_blocking_review_creates_feedback_and_schedules_itera
     assert memory_bridge.commit_count == 1
     assert memory_bridge.scheduled == [(task.id, review.id)]
     assert len(memory_bridge.feedback) == 1
-    assert memory_bridge.feedback[0].author == "Sakura PR Review"
+    assert memory_bridge.feedback[0].author == "Alver PR Review"
     assert memory_bridge.feedback[0].resolved == 0
     assert (
         "Must fix the security regression before merge."
@@ -397,7 +397,7 @@ async def test_duplicate_review_completion_is_idempotent(memory_bridge):
         task_id=task.id,
         source="sakura_pr_review",
         external_id=f"pr_review:{review.id}",
-        author="Sakura PR Review",
+        author="Alver PR Review",
         content="already handled",
         resolved=0,
     )

@@ -204,8 +204,8 @@ def test_release_workflow_keeps_single_owner_and_source_asset_cleanup_contract()
         if step.get("name") == "检查并清理 Release 附件状态"
     )
     cleanup_text = check_assets["run"]
-    assert "Sakura-AI-v${VERSION}.tar.gz" in cleanup_text
-    assert "Sakura-AI-v${VERSION}.zip" in cleanup_text
+    assert "Alver-v${VERSION}.tar.gz" in cleanup_text
+    assert "Alver-v${VERSION}.zip" in cleanup_text
     assert "gh release delete-asset" in cleanup_text
     assert "for asset in" not in cleanup_text
     assert "source upload" not in cleanup_text.lower()

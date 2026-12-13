@@ -230,12 +230,9 @@ svg {
   place-items: center;
   color: var(--accent);
 }
-.sakura-brand-mark {
+.alver-brand-mark {
   display: inline-block;
   flex-shrink: 0;
-  line-height: 1;
-  font-family:
-    "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif;
 }
 .primary-nav {
   margin-top: 18px;
