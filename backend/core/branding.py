@@ -1,4 +1,4 @@
-"""Sakura AI 品牌与审查评论落款。
+"""Alver 品牌与审查评论落款。
 
 本模块必须保持零 backend 依赖：`backend.core.github_app` 等纯 GitHub
 路径会在进程启动时导入它，任何传递依赖（尤其是 ai_reviewer 包，其
@@ -12,7 +12,17 @@ AI reviewer stack) would silently cost them startup time and memory.
 # 所有发布到 GitHub 的 AI 文案（审查评论、Agent PR 描述、扫描报告）中
 # 品牌词与落款的中英文唯一来源 / Canonical repo URL and zh/en wording
 # of the signature/branding every AI-generated GitHub text carries.
-SAKURA_AI_REPO_URL = "https://github.com/Sakura520222/Sakura-AI"
+ALVER_REPOSITORY = "Pyabunny/Alver"
+ALVER_REPO_URL = f"https://github.com/{ALVER_REPOSITORY}"
+SAKURA_AI_REPO_URL = ALVER_REPO_URL  # Existing imports, including plugins.
+_LEGACY_REPOSITORIES = ("Sakura520222/Sakura-AI", "Pyabunny/Sakura-AI")
+
+
+def canonical_repository(repo: str) -> str:
+    """Resolve saved official update sources without changing fork settings."""
+    if any(repo.casefold() == old.casefold() for old in _LEGACY_REPOSITORIES):
+        return ALVER_REPOSITORY
+    return repo
 
 
 def review_signature_footer(is_english: bool) -> str:
@@ -20,9 +30,9 @@ def review_signature_footer(is_english: bool) -> str:
     if is_english:
         return (
             f"*This comment was generated automatically "
-            f"by [Sakura AI]({SAKURA_AI_REPO_URL}).*"
+            f"by [Alver]({ALVER_REPO_URL}).*"
         )
-    return f"*此评论由 [Sakura AI]({SAKURA_AI_REPO_URL}) 自动生成。*"
+    return f"*此评论由 [Alver]({ALVER_REPO_URL}) 自动生成。*"
 
 
 def append_review_signature(body: str, is_english: bool) -> str:
@@ -33,4 +43,10 @@ def append_review_signature(body: str, is_english: bool) -> str:
     footer = review_signature_footer(is_english)
     if footer in body:
         return body
+    for old_repo in _LEGACY_REPOSITORIES:
+        old_footer = footer.replace("[Alver]", "[Sakura AI]").replace(
+            ALVER_REPO_URL, f"https://github.com/{old_repo}"
+        )
+        if old_footer in body:
+            return body
     return f"{body.rstrip()}\n\n---\n\n{footer}"

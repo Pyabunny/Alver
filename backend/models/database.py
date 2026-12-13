@@ -1052,7 +1052,7 @@ class WebUIConfig(Base):
 
 
 class SakuraMemoryState(Base):
-    """Sakura 记忆系统状态跟踪 / Sakura memory system state tracking"""
+    """Alver 记忆系统状态跟踪 / Alver memory system state tracking"""
 
     __tablename__ = "sakura_memory_states"
 

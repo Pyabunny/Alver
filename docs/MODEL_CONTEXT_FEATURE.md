@@ -2,11 +2,11 @@
 
 > AI 模型上下文窗口识别、安全预算、大型 PR compact diff 与对话历史自动压缩。
 
-← [文档索引](README.md) · [README](https://github.com/Pyabunny/Sakura-AI#readme)
+← [文档索引](README.md) · [README](https://github.com/Pyabunny/Alver#readme)
 
 ---
 
-Sakura AI 会根据模型上下文窗口、当前 PR 内容和多轮工具调用历史，动态控制发送给 AI 的上下文大小。目标是在不截断关键代码信息的前提下，提升大型 PR 审查的稳定性和成本可控性。
+Alver 会根据模型上下文窗口、当前 PR 内容和多轮工具调用历史，动态控制发送给 AI 的上下文大小。目标是在不截断关键代码信息的前提下，提升大型 PR 审查的稳定性和成本可控性。
 
 ## 功能概览
 
@@ -202,4 +202,4 @@ AI 可按需调用：
 
 ---
 
-*最后更新：2026-8-10 · 发现错误？[提 Issue](https://github.com/Pyabunny/Sakura-AI/issues)*
+*最后更新：2026-8-10 · 发现错误？[提 Issue](https://github.com/Pyabunny/Alver/issues)*

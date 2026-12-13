@@ -1,4 +1,4 @@
-"""Human PR text and isolated ownership of Sakura generated sections."""
+"""Human PR text and isolated ownership of Alver generated sections."""
 
 import re
 from collections.abc import Collection
@@ -21,7 +21,7 @@ def remove_sakura_generated_sections(
     """
     selected = _SECTION_NAMES if sections is None else frozenset(sections)
     if not selected <= _SECTION_NAMES:
-        raise ValueError("Unknown Sakura generated section")
+        raise ValueError("Unknown Alver generated section")
     body = body or ""
     markers = list(_SECTION_MARKER.finditer(body))
     # Pair each kind with a stack before determining ownership. A complete

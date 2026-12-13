@@ -31,6 +31,7 @@ from uuid import uuid4
 from zipfile import ZIP_DEFLATED, BadZipFile, ZipFile, ZipInfo
 
 from backend import __version__
+from backend.core.branding import canonical_repository
 
 ROOT = Path(__file__).resolve().parents[2]
 BUILD_METADATA = "webui-build.json"
@@ -351,7 +352,7 @@ def _download(url: str, limit: int, deadline: float) -> bytes:
         raise WebUIDistributionError("download_timeout")
     request = Request(
         url,
-        headers={"User-Agent": "SakuraAI-WebUI", "Accept": "application/octet-stream"},
+        headers={"User-Agent": "Alver-WebUI", "Accept": "application/octet-stream"},
     )
     try:
         with build_opener(_SafeRedirect()).open(
@@ -530,7 +531,7 @@ def ensure_distribution(repo: str, identity: BuildIdentity, root: Path = ROOT) -
         )
         deadline = time.monotonic() + DOWNLOAD_SECONDS
         for tag, name, archive_name, exact in candidates:
-            base = f"https://github.com/{repo}/releases/download/{quote(tag, safe='')}"
+            base = f"https://github.com/{canonical_repository(repo)}/releases/download/{quote(tag, safe='')}"
             try:
                 manifest = _json(
                     _download(f"{base}/{name}", MAX_MANIFEST_BYTES, deadline)

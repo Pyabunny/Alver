@@ -89,7 +89,7 @@ def _get_repo(repo_full_name: str):
 
 
 def _get_write_service():
-    """Create the GitHub writer used for Sakura memory files."""
+    """Create the GitHub writer used for Alver memory files."""
     from backend.services.github_write_service import GitHubWriteService
 
     return GitHubWriteService()
@@ -149,7 +149,7 @@ async def _list_sakura_files(repo_full_name: str) -> list:
 
 
 async def _read_sakura_file(repo_full_name: str, path: str) -> str | None:
-    """Read a file from a repository's Sakura memory branch."""
+    """Read a file from a repository's Alver memory branch."""
     try:
         gh_repo = _get_repo(repo_full_name)
         if not gh_repo:

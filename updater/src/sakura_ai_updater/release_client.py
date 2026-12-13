@@ -202,14 +202,14 @@ class ReleaseClient:
 
     def __init__(
         self,
-        owner: str = "sakura520222",
-        repo: str = "Sakura-AI",
+        owner: str = "Pyabunny",
+        repo: str = "Alver",
         *,
         api_url: str | None = None,
         token: str | None = None,
         timeout: float = 15.0,
         manifest_name: str = "update-manifest.json",
-        user_agent: str = "sakura-ai-updater/0.1",
+        user_agent: str = "alver-updater/0.1",
         max_pages: int = 10,
     ) -> None:
         self.owner = owner

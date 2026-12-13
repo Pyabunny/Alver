@@ -297,8 +297,8 @@ cp "$DEPLOYMENT_ENV_FILE" "$DEPLOYMENT_ENV_FILE.before"
 SANDBOX_IMAGE_DIGEST=''
 SANDBOX_RUNNER_DIGEST=''
 curl() {
-    if [[ "$*" == *'api.github.com/repos/Sakura520222/Sakura-AI/releases/tags/v3.1.0'* ]]; then
-        printf '%s\n' '{"assets":[{"name":"agent-sandbox-manifest.json","browser_download_url":"https://github.com/Sakura520222/Sakura-AI/releases/download/v3.1.0/agent-sandbox-manifest.json"}]}'
+    if [[ "$*" == *'api.github.com/repos/Pyabunny/Alver/releases/tags/v3.1.0'* ]]; then
+        printf '%s\n' '{"assets":[{"name":"agent-sandbox-manifest.json","browser_download_url":"https://github.com/Pyabunny/Alver/releases/download/v3.1.0/agent-sandbox-manifest.json"}]}'
     else
         printf '%s\n' '{"schema_version":1,"manifest":"agent-sandbox","version":"3.1.0","channel":"stable","sandboxd_image":"ghcr.io/sakura520222/sakura-ai-sandboxd@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","runner_image":"ghcr.io/sakura520222/sakura-ai-agent-runner@sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"}'
     fi
@@ -332,7 +332,7 @@ SANDBOX_IMAGE_DIGEST='ghcr.io/sakura520222/sakura-ai-sandboxd@sha256:aaaaaaaaaaa
 SANDBOX_RUNNER_DIGEST='ghcr.io/sakura520222/sakura-ai-agent-runner@sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'
 curl() {
     if [[ "$*" == *'/releases/tags/v3.2.0'* ]]; then
-        printf '%s\n' '{"assets":[{"name":"agent-sandbox-manifest.json","browser_download_url":"https://github.com/Sakura520222/Sakura-AI/releases/download/v3.2.0/agent-sandbox-manifest.json"}]}'
+        printf '%s\n' '{"assets":[{"name":"agent-sandbox-manifest.json","browser_download_url":"https://github.com/Pyabunny/Alver/releases/download/v3.2.0/agent-sandbox-manifest.json"}]}'
     else
         printf '%s\n' '{"schema_version":1,"manifest":"agent-sandbox","version":"3.2.0","channel":"stable","sandboxd_image":"ghcr.io/sakura520222/sakura-ai-sandboxd@sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc","runner_image":"ghcr.io/sakura520222/sakura-ai-agent-runner@sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"}'
     fi
@@ -368,7 +368,7 @@ curl() {
     if [[ "$*" == *'/releases/latest'* ]]; then
         printf '%s\n' '{"tag_name":"v3.2.0","draft":false,"prerelease":false}'
     elif [[ "$*" == *'/releases/tags/v3.2.0'* ]]; then
-        printf '%s\n' '{"assets":[{"name":"agent-sandbox-manifest.json","browser_download_url":"https://github.com/Sakura520222/Sakura-AI/releases/download/v3.2.0/agent-sandbox-manifest.json"}]}'
+        printf '%s\n' '{"assets":[{"name":"agent-sandbox-manifest.json","browser_download_url":"https://github.com/Pyabunny/Alver/releases/download/v3.2.0/agent-sandbox-manifest.json"}]}'
     else
         printf '%s\n' '{"schema_version":1,"manifest":"agent-sandbox","version":"3.2.0","channel":"stable","sandboxd_image":"ghcr.io/sakura520222/sakura-ai-sandboxd@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","runner_image":"ghcr.io/sakura520222/sakura-ai-agent-runner@sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"}'
     fi

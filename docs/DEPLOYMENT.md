@@ -1,8 +1,8 @@
 # 部署指南
 
-> Sakura AI 完整部署流程：Docker 镜像、源码部署、GitHub App、数据库、Setup Wizard 与 Host Updater 守护进程。
+> Alver 完整部署流程：Docker 镜像、源码部署、GitHub App、数据库、Setup Wizard 与 Host Updater 守护进程。
 
-← [文档索引](README.md) · [README](https://github.com/Pyabunny/Sakura-AI#readme)
+← [文档索引](README.md) · [README](https://github.com/Pyabunny/Alver#readme)
 
 ---
 
@@ -33,10 +33,10 @@
 ```bash
 sudo install -d -o root -g root -m 0755 /opt/sakura-ai/docker
 sudo curl --fail --location \
-  https://raw.githubusercontent.com/Pyabunny/Sakura-AI/main/docker/docker-compose.prod.yml \
+  https://raw.githubusercontent.com/Pyabunny/Alver/main/docker/docker-compose.prod.yml \
   --output /opt/sakura-ai/docker/docker-compose.prod.yml
 sudo curl --fail --location \
-  https://raw.githubusercontent.com/Pyabunny/Sakura-AI/main/start.sh \
+  https://raw.githubusercontent.com/Pyabunny/Alver/main/start.sh \
   --output /opt/sakura-ai/start.sh
 sudo chmod 0644 /opt/sakura-ai/docker/docker-compose.prod.yml
 sudo chmod 0755 /opt/sakura-ai/start.sh
@@ -98,7 +98,7 @@ Agent 依赖环境只使用每个任务工作区内固定的 `.venv/local` 和
 ```bash
 mkdir sakura-ai && cd sakura-ai
 mkdir -p docker .deploy workplace
-curl -L https://raw.githubusercontent.com/Pyabunny/Sakura-AI/main/docker/docker-compose.prod.yml \
+curl -L https://raw.githubusercontent.com/Pyabunny/Alver/main/docker/docker-compose.prod.yml \
   -o docker/docker-compose.prod.yml
 umask 077
 printf 'SAKURA_DEPLOY_MODE=image\nSAKURA_AI_IMAGE=ghcr.io/sakura520222/sakura-ai:latest\nCOMPOSE_PROJECT_NAME=sakura-ai\nSAKURA_DB_PASSWORD=%s\nSAKURA_SANDBOX_WORKSPACE_ROOT=%s\n' \
@@ -113,7 +113,7 @@ New-Item -ItemType Directory -Force sakura-ai | Out-Null
 Set-Location sakura-ai
 New-Item -ItemType Directory -Force docker, .deploy, workplace | Out-Null
 Invoke-WebRequest `
-  -Uri "https://raw.githubusercontent.com/Pyabunny/Sakura-AI/main/docker/docker-compose.prod.yml" `
+  -Uri "https://raw.githubusercontent.com/Pyabunny/Alver/main/docker/docker-compose.prod.yml" `
   -OutFile "docker/docker-compose.prod.yml"
 $bytes = [Security.Cryptography.RandomNumberGenerator]::GetBytes(32)
 $dbPassword = [Convert]::ToHexString($bytes).ToLowerInvariant()
@@ -191,7 +191,7 @@ Remove-Item Env:SAKURA_AI_IMAGE
 
 首次启动会幂等迁移旧身份数据，创建通知相关新表，并将 `telegram_users` 中的 Telegram ID、GitHub 用户名和邮箱迁移到通知端点与外部身份；原有用户 ID、角色、配额、业务数据和外键保持不变。Telegram-only 账号如需改用 GitHub OAuth 登录认领原账号，应先由管理员在用户页填写其 GitHub 用户名。用户备份兼容 v1/v2，旧字段会自动映射；新备份包含身份、通知端点和邮件信息。恢复配置不会覆盖部署连接设置，SMTP 密码仍会脱敏。
 
-Email/SMTP 通知自 3.2.0 起提供。请在「系统核心配置」页设置 SMTP；465 端口选择 SSL/TLS（隐式 TLS），587 端口选择 STARTTLS，发件昵称默认 Sakura-AI。导入旧配置备份时，旧 `smtp_tls` 布尔字段会映射为新的安全模式。
+Email/SMTP 通知自 3.2.0 起提供。请在「系统核心配置」页设置 SMTP；465 端口选择 SSL/TLS（隐式 TLS），587 端口选择 STARTTLS，发件昵称默认 Alver。导入旧配置备份时，旧 `smtp_tls` 布尔字段会映射为新的安全模式。
 
 ---
 
@@ -244,15 +244,15 @@ sudo mysql -e "FLUSH PRIVILEGES;"
 
 ## 五、源码部署 / 开发模式
 
-[开发指南](development.md)集中介绍支持平台、依赖安装、本地启动、测试、代码检查和 Setup 调试。本节保留源码运行及生产服务边界。部署协作流程见 [CONTRIBUTING.md](https://github.com/Pyabunny/Sakura-AI/blob/develop/CONTRIBUTING.md)。
+[开发指南](development.md)集中介绍支持平台、依赖安装、本地启动、测试、代码检查和 Setup 调试。本节保留源码运行及生产服务边界。部署协作流程见 [CONTRIBUTING.md](https://github.com/Pyabunny/Alver/blob/develop/CONTRIBUTING.md)。
 
 正式 Release 源码包和容器镜像已经包含对应的前端 dist。Git 安装及源码更新后的首次启动会自动获取并校验匹配的前端包，无需安装 Node.js 或手动构建前端；更新源码和 Python 依赖后重启应用即可。已有匹配资源可离线使用，下载失败不会覆盖现有文件。分发与缓存约定见 [WebUI 运行说明](webui-2.md#published-frontend-artifacts)。
 
 通过 `python -m backend.main` 启动时，监督循环会在环境中未指定 `SAKURA_DEPLOY_MODE` 且没有镜像构建标记 `SAKURA_BUILD_CHANNEL` 时，将应用子进程识别为 `source`；显式设置的部署模式优先。开发环境的 `backend/` 代码改动通常在子进程内模块级热重载，进程级模块（如 `backend/main.py` 和数据库模型）仍需手动重启。Setup 完成或管理员请求重启时，监督循环会重新拉起应用进程。开发环境准备和 Setup Wizard 调试见[开发指南](development.md)。
 
 ```bash
-git clone https://github.com/Pyabunny/Sakura-AI.git
-cd Sakura-AI
+git clone https://github.com/Pyabunny/Alver.git
+cd Alver
 ```
 
 **开发 Compose**（挂载源码，只启动 Web 服务）：
@@ -358,7 +358,7 @@ MySQL 已提交的部分 DDL 会保留，失败不会写 Setup 完成标记；�
 
 ```bash
 curl http://your-domain.com:8000/health
-# {"status":"healthy","service":"sakura-ai"}
+# {"status":"healthy","service":"Alver"}
 ```
 
 WebUI：`https://your-domain.com/`
@@ -510,9 +510,9 @@ sudo curl --fail --silent --show-error \
   http://updater/v1/health
 ```
 
-手动 `install` 根据部署状态解析具体 Sakura AI 版本，优先下载同一 Release 的架构资产。它本身**不提供应用健康门禁**：当 `deployment.env` 已包含具体的 `SAKURA_AI_IMAGE=:vX.Y.Z`，或完整固定的 `:dev-<UTC timestamp>-vX.Y.Z-<40 位 SHA>@sha256:...` 引用时，安装器可以直接采用其中的版本，无需查询 `/health`，也不需要宿主源码。因此，初装时可以在 Web 尚未运行前安装 updater；通过 `start.sh` 更新则会在应用更新前自动同步宿主 updater。三镜像应用更新仍由 updater 事务执行 health 与 rollback 门禁。
+手动 `install` 根据部署状态解析具体 Alver 版本，优先下载同一 Release 的架构资产。它本身**不提供应用健康门禁**：当 `deployment.env` 已包含具体的 `SAKURA_AI_IMAGE=:vX.Y.Z`，或完整固定的 `:dev-<UTC timestamp>-vX.Y.Z-<40 位 SHA>@sha256:...` 引用时，安装器可以直接采用其中的版本，无需查询 `/health`，也不需要宿主源码。因此，初装时可以在 Web 尚未运行前安装 updater；通过 `start.sh` 更新则会在应用更新前自动同步宿主 updater。三镜像应用更新仍由 updater 事务执行 health 与 rollback 门禁。
 
-更新成功、三镜像运行身份验证通过且回滚事务结束后，Host Updater 会尝试删除未被任何容器引用的旧版 Sakura AI 官方镜像。它会保留当前部署镜像、其他容器仍在使用的镜像及非 Sakura AI 镜像。清理结果写入更新任务日志；清理失败只会产生警告，不会改变已成功的更新状态。
+更新成功、三镜像运行身份验证通过且回滚事务结束后，Host Updater 会尝试删除未被任何容器引用的旧版 Alver 官方镜像。它会保留当前部署镜像、其他容器仍在使用的镜像及非 Alver 镜像。清理结果写入更新任务日志；清理失败只会产生警告，不会改变已成功的更新状态。
 
 ### 生产首次安装
 
@@ -586,7 +586,7 @@ sudo ./start.sh uninstall
 sudo ./start.sh uninstall --purge
 ```
 
-`--purge` 会永久删除 Compose 数据卷（包括 MySQL/Redis 数据）、全部 Sakura AI 镜像及部署文件，无法由脚本恢复。在 `/opt/sakura-ai` 等独立安装目录中，清理后只保留 `start.sh`，便于重新部署；源码仓库模式会保护项目源码，只清理部署状态。可审计的非交互清理需要同时提供 `--purge --yes`。
+`--purge` 会永久删除 Compose 数据卷（包括 MySQL/Redis 数据）、全部 Alver 镜像及部署文件，无法由脚本恢复。在 `/opt/sakura-ai` 等独立安装目录中，清理后只保留 `start.sh`，便于重新部署；源码仓库模式会保护项目源码，只清理部署状态。可审计的非交互清理需要同时提供 `--purge --yes`。
 
 生产部署的镜像拉取在后台 runner 中使用 Docker Compose 原生 TTY 进度渲染器。`Ctrl+C` 只退出 `tail` 查看，拉取与启动继续运行；重新连接后可用 `./start.sh --attach` 继续查看，或用 `./start.sh --status` 查看当前 `pull/start/health` 阶段。若宿主 Compose 版本不支持 `--progress`，脚本会明确警告并回退到普通拉取输出。
 
@@ -608,4 +608,4 @@ check/preflight 比较三个目标 digest、共同 revision、deployment.env 以
 
 ---
 
-*最后更新：2026-10-12 · 发现错误？[提 Issue](https://github.com/Pyabunny/Sakura-AI/issues)*
+*最后更新：2026-10-12 · 发现错误？[提 Issue](https://github.com/Pyabunny/Alver/issues)*

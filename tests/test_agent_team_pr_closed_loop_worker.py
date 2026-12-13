@@ -262,7 +262,7 @@ async def test_agent_worker_leaves_draft_pr_opened_without_submitting_review(
 
     async def fake_submit_review(pr_info):
         submitted_reviews.append(pr_info)
-        raise AssertionError("direct Sakura review submission should not be called")
+        raise AssertionError("direct Alver review submission should not be called")
 
     monkeypatch.setattr(worker_module, "load_skills_context", _fake_skills_context)
     monkeypatch.setattr(worker_module, "load_sakura_memory", _fake_sakura_memory)
@@ -626,11 +626,11 @@ async def test_external_review_iteration_pushes_same_branch_and_waits_for_synchr
         saved_iterations.append(kwargs)
 
     async def fake_load_feedback(self, task_id, review_id):
-        return "Sakura review feedback"
+        return "Alver review feedback"
 
     async def fake_submit_review(pr_info):
         submitted_reviews.append(pr_info)
-        raise AssertionError("direct Sakura review submission should not be called")
+        raise AssertionError("direct Alver review submission should not be called")
 
     monkeypatch.setattr(worker_module, "load_skills_context", _fake_skills_context)
     monkeypatch.setattr(worker_module, "load_sakura_memory", _fake_sakura_memory)
@@ -679,7 +679,7 @@ async def test_external_review_iteration_pushes_same_branch_and_waits_for_synchr
     assert resumes == [
         ("owner", "repo", str(tmp_path), "feature/agent-101", "develop", "base-sha")
     ]
-    assert run_kwargs and run_kwargs[0]["initial_feedback"] == "Sakura review feedback"
+    assert run_kwargs and run_kwargs[0]["initial_feedback"] == "Alver review feedback"
     assert "max_iterations" not in run_kwargs[0]
     assert saved_iterations
     assert pushed and pushed[0]["branch_name"] == "feature/agent-101"

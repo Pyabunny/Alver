@@ -338,11 +338,11 @@ def main() -> int:
         changed = merge_packaged_defaults(args.config_dir, args.defaults_dir)
     except ConfigMergeError as exc:
         print(
-            f"Sakura AI config initialization failed closed: {exc}", file=os.sys.stderr
+            f"Alver config initialization failed closed: {exc}", file=os.sys.stderr
         )
         return 78
     for path in changed:
-        print(f"Sakura AI packaged config merged: {path}")
+        print(f"Alver packaged config merged: {path}")
     return 0
 
 

@@ -213,7 +213,7 @@ async def test_custom_account_without_endpoint_is_not_a_candidate(monkeypatch):
 
 @pytest.mark.asyncio
 async def test_sakura_legacy_supplier_surface_is_removed(monkeypatch):
-    """Sakura 后台任务只能由 role binding 供应模型，旧供应商键必须硬删除。"""
+    """Alver 后台任务只能由 role binding 供应模型，旧供应商键必须硬删除。"""
     from backend.core import config as config_module
     from backend.core.config import (
         BASIC_CONFIG_KEYS,
@@ -263,7 +263,7 @@ async def test_sakura_legacy_supplier_surface_is_removed(monkeypatch):
         assert legacy_keys.isdisjoint(registry)
 
     async def fail_if_read(key: str):
-        raise AssertionError(f"historical Sakura key must not reach DB: {key}")
+        raise AssertionError(f"historical Alver key must not reach DB: {key}")
 
     monkeypatch.setattr(config_module, "_read_config_from_db", fail_if_read)
     config_module.invalidate_dynamic_config_cache()

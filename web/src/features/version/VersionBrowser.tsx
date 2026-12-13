@@ -159,6 +159,9 @@ export default function VersionBrowser({
           />
         </label>
       </div>
+      {view === "catalog" && catalog.data?.repository && (
+        <code>{catalog.data.repository}</code>
+      )}
       {view === "catalog" && catalog.data?.stale && (
         <p className="version-notice">
           {t(

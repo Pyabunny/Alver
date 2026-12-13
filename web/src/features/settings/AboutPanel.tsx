@@ -16,7 +16,7 @@ export default function AboutPanel() {
           <div className="settings-about-brand">
             <BrandMark size={32} />
             <div>
-              <strong>Sakura AI</strong>
+              <strong>Alver</strong>
               <span>{version}</span>
             </div>
           </div>
@@ -31,21 +31,21 @@ export default function AboutPanel() {
           aria-label={t("项目链接", "Project links")}
         >
           <a
-            href="https://github.com/Sakura520222/Sakura-AI"
+            href="https://github.com/Pyabunny/Alver"
             target="_blank"
             rel="noreferrer"
           >
             GitHub
           </a>
           <a
-            href="https://sakura520222.github.io/Sakura-AI/"
+            href="https://sakura-ai.pyabunny.com/"
             target="_blank"
             rel="noreferrer"
           >
             {t("文档", "Documentation")}
           </a>
           <a
-            href="https://github.com/Sakura520222/Sakura-AI/releases"
+            href="https://github.com/Pyabunny/Alver/releases"
             target="_blank"
             rel="noreferrer"
           >

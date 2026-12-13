@@ -15,7 +15,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  IMAGE_NAME: pyabunny/sakura-ai   # Docker 仓库名必须小写
+  IMAGE_NAME: pyabunny/alver   # Docker 仓库名必须小写
 
 jobs:
   detect:

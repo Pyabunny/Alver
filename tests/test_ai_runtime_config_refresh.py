@@ -153,7 +153,7 @@ def test_embedding_and_reranker_services_refresh_dynamic_clients(monkeypatch):
 
 
 def test_sakura_memory_refreshes_main_and_summary_credentials():
-    """Sakura memory retains its role-driven compatibility refresh entry point."""
+    """Alver memory retains its role-driven compatibility refresh entry point."""
     service = sakura_memory_module.SakuraMemoryService.__new__(
         sakura_memory_module.SakuraMemoryService
     )

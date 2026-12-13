@@ -1,8 +1,8 @@
 # 配置参考
 
-> Sakura AI 全部配置项的位置、键名与说明。普通动态配置可即时生效；应用时区等重启键保存后必须重启。
+> Alver 全部配置项的位置、键名与说明。普通动态配置可即时生效；应用时区等重启键保存后必须重启。
 
-← [文档索引](README.md) · [README](https://github.com/Pyabunny/Sakura-AI#readme)
+← [文档索引](README.md) · [README](https://github.com/Pyabunny/Alver#readme)
 
 ---
 
@@ -22,7 +22,7 @@
 | 分区 | 内容 |
 |---|---|
 | 平铺键组（一个表单整体提交 `/config/general/save`） | 审查任务基础（`review_basic`，含 `protocol_repair_max_attempts`）、Web 搜索（`web_search`）、Issue 分析、Agent 专家团队，以及其余全部 DYNAMIC 动态配置组 |
-| 策略节表单（各自提交 `/config/strategies/save`） | `strategy.*` 七节：策略分级（quick/standard/deep/large，分级条件可配置）、文件过滤、上下文增强（含 Sakura 记忆嵌套节卡片）、审查政策、Issue 分析分类、PR 依赖图、PR 总结模板 |
+| 策略节表单（各自提交 `/config/strategies/save`） | `strategy.*` 七节：策略分级（quick/standard/deep/large，分级条件可配置）、文件过滤、上下文增强（含 Alver 记忆嵌套节卡片）、审查政策、Issue 分析分类、PR 依赖图、PR 总结模板 |
 | 标签节表单 | `label.*` 三节：标签定义、推荐设置、冲突规则 |
 
 - 旧 URL 均 302 重定向到 `/config` 对应锚点：`/config/general` → `#section-basic`、`/config/strategies` → `#section-strategy-strategies`、`/config/labels` → `#section-label-definitions`。
@@ -73,7 +73,7 @@
 | `enable_incremental_history_context` | 增量审查历史上下文固定启用 |
 | `incremental_history_max_reviews` | 历史审查记录全量查询（不再限制轮数） |
 
-### Sakura 平铺键 → 合并入 `strategy.context_enhancement.sakura_memory` 嵌套节
+### Alver 平铺键 → 合并入 `strategy.context_enhancement.sakura_memory` 嵌套节
 
 `sakura_memory_enabled`、`sakura_reflection_enabled`、`sakura_issue_reflection_enabled`、`sakura_consolidation_interval`、`sakura_max_memory_chars`、`sakura_max_sakura_chars`、`sakura_auto_init`、`sakura_auto_create_subdirs`、`sakura_consolidation_partial_commit`、`sakura_knowledge_extraction_enabled`、`sakura_extraction_min_reflections` 共 11 键——单一事实源改为节存储嵌套节（见「项目记忆系统」节，全局配置页「上下文增强」卡片内编辑）；`sakura_extraction_max_iterations` / `sakura_consolidation_max_iterations` 2 键删除轮次上限（依赖模型自然停止，不设时长上限）。
 
@@ -104,7 +104,7 @@ WebUI「配置管理 → 备份」支持按节导出/恢复 `app_config`：
 - 默认值 `system`：每次进程启动时读取运行环境的系统 IANA 时区并冻结，例如 `Asia/Shanghai` 或 `America/New_York`。
 - 也可填写明确的 IANA 名称或 `UTC`。不接受 `CST`、`EST`、任意 `UTC+08:00` 等歧义缩写/固定 offset。
 - 保存后必须重启应用；当前进程不会半热切换，所有进程在重启后使用同一解析结果。
-- 该设置只影响 Sakura AI 的日志正文、WebUI、Telegram/CSV 等用户可见日历显示，不修改宿主机物理时钟、NTP 或系统时区，也不会执行系统命令。
+- 该设置只影响 Alver 的日志正文、WebUI、Telegram/CSV 等用户可见日历显示，不修改宿主机物理时钟、NTP 或系统时区，也不会执行系统命令。
 - 数据库、API、SSE、配置/用户备份和 updater 协议中的时间点统一为 aware UTC，机器可读格式为 RFC3339 `Z`；超时、deadline、uptime 使用 monotonic 时钟。
 - `datetime-local` 表单值属于应用时区；夏令时不存在的时间会被拒绝，重复小时必须选择较早或较晚 offset。
 
@@ -322,7 +322,7 @@ sandboxd 服务端固定使用 `SAKURA_SANDBOX_EGRESS_NETWORK`（默认 Docker `
 | 全局配置页「上下文增强」卡片 | `context_enhancement.sakura_memory.knowledge_extraction.enabled` / `min_reflections` | 自动知识提取开关与触发间隔（默认 15 轮反思） |
 | 全局配置页「上下文增强」卡片 | `context_enhancement.sakura_memory.reflection.max_comments` / `max_changed_files` / `max_new_commits` | 反思 prompt 包含的最大评论/变更文件/新增提交条数（默认 30/30/20） |
 
-> 反思、合并与知识提取由 `main` 或 `summary` 角色绑定决定实际账号和模型，不支持在该功能中另配凭据或模型。评论正文与 PR 描述完整传入、不截断。提取/合并 Agent 的工具循环不设轮次与时长上限（依赖模型自然停止）。WebUI「Sakura 记忆管理」页面支持查看 / 编辑 / 删除记忆文件、手动触发合并和知识提取。
+> 反思、合并与知识提取由 `main` 或 `summary` 角色绑定决定实际账号和模型，不支持在该功能中另配凭据或模型。评论正文与 PR 描述完整传入、不截断。提取/合并 Agent 的工具循环不设轮次与时长上限（依赖模型自然停止）。WebUI「Alver 记忆管理」页面支持查看 / 编辑 / 删除记忆文件、手动触发合并和知识提取。
 
 详见 [项目记忆系统使用指南](SAKURA_MEMORY_GUIDE.md)。
 
@@ -409,4 +409,4 @@ Bot 设置、通知端点绑定与命令参考详见 [Telegram Bot 集成指南]
 
 ---
 
-*最后更新：2026-10-4 · 发现错误？[提 Issue](https://github.com/Pyabunny/Sakura-AI/issues)*
+*最后更新：2026-10-4 · 发现错误？[提 Issue](https://github.com/Pyabunny/Alver/issues)*

@@ -52,7 +52,7 @@ it('preserves WebAuthn challenge bytes and attestation transport', () => {
   const encoded = 'AP8B';
   expect(Array.from(new Uint8Array(decodeBase64Url(encoded)))).toEqual([0, 255, 1]);
   expect(encodeBase64Url(decodeBase64Url(encoded))).toBe(encoded);
-  const result = registrationOptions({ challenge: encoded, rp: { name: 'Sakura' }, user: { id: encoded, name: 'alice', displayName: 'Alice' }, pubKeyCredParams: [{ type: 'public-key', alg: -7 }], excludeCredentials: [{ id: encoded, type: 'public-key' }] });
+  const result = registrationOptions({ challenge: encoded, rp: { name: 'Alver' }, user: { id: encoded, name: 'alice', displayName: 'Alice' }, pubKeyCredParams: [{ type: 'public-key', alg: -7 }], excludeCredentials: [{ id: encoded, type: 'public-key' }] });
   expect(result.challenge).toEqual(decodeBase64Url(encoded));
   expect(result.user.id).toEqual(decodeBase64Url(encoded));
   const credential = { id: 'credential', type: 'public-key', rawId: decodeBase64Url(encoded), response: { attestationObject: decodeBase64Url(encoded), clientDataJSON: decodeBase64Url(encoded), getTransports: () => ['internal'] } } as unknown as PublicKeyCredential;

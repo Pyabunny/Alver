@@ -180,7 +180,7 @@ async def verify_endpoint(db, user_id, endpoint_id, *, code=""):
             await db.commit()
             await asyncio.wait_for(provider.send_message(endpoint=snapshot, message=NotificationMessage(
                 "verification:" + secrets.token_urlsafe(16), "endpoint.verify", "Verify your notification email",
-                f"Your Sakura-AI verification code is: {token}\nEnter it in your notification settings.", "info"
+                f"Your Alver verification code is: {token}\nEnter it in your notification settings.", "info"
             )), get_settings().notification_send_timeout_seconds)
     else:
         raise NotificationProviderPermanentError("Use Telegram binding handshake", "verification")

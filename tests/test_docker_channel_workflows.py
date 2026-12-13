@@ -19,20 +19,20 @@ def test_only_main_ghcr_publications_move_to_pyabunny():
     publish, text = _load("docker-publish.yml")
     env = publish["env"]
     assert env["REGISTRY"] == "ghcr.io"
-    assert env["IMAGE_NAME"] == "pyabunny/sakura-ai"
+    assert env["IMAGE_NAME"] == "pyabunny/alver"
     assert env["DOCKERHUB_IMAGE_NAME"] == "sakura520222/sakura-ai"
     assert "docker.io/${IMAGE_NAME}" not in text
     assert 'git grep -q "^  IMAGE_NAME: $IMAGE_NAME$" HEAD' in text
     for name in ("docker-edge.yml", "gitflow-sync-main-to-develop.yml"):
         _, workflow = _load(name)
-        assert 'crane copy "ghcr.io/pyabunny/sakura-ai@${DEPLOYMENT_DIGEST}"' in workflow
+        assert 'crane copy "ghcr.io/pyabunny/alver@${DEPLOYMENT_DIGEST}"' in workflow
         assert 'crane tag "docker.io/sakura520222/sakura-ai:${DEPLOYMENT_TAG}" edge' in workflow
     _, release = _load("release-on-pr-merge.yml")
-    assert 'image="ghcr.io/pyabunny/sakura-ai:v${VERSION}"' in release
-    assert 'io/pyabunny/sakura-ai:v(0|' in release
+    assert 'image="ghcr.io/pyabunny/alver:v${VERSION}"' in release
+    assert 'io/pyabunny/alver:v(0|' in release
     assert 'sandboxd_image="ghcr.io/sakura520222/sakura-ai-sandboxd"' in release
     assert 'runner_image="ghcr.io/sakura520222/sakura-ai-agent-runner"' in release
-    assert 'git grep -q "^  IMAGE_NAME: pyabunny/sakura-ai$" "refs/tags/v$CURRENT_VERSION"' in release
+    assert 'git grep -q "^  IMAGE_NAME: pyabunny/alver$" "refs/tags/v$CURRENT_VERSION"' in release
     reconcile, _ = _load("docker-reconcile.yml")
     assert reconcile["env"]["IMAGE_NAME"] == env["IMAGE_NAME"]
     check = next(step["run"] for step in reconcile["jobs"]["detect"]["steps"] if step.get("id") == "check")

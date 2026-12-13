@@ -1,4 +1,4 @@
-"""Sakura AI Backend"""
+"""Alver Backend"""
 
 import os
 

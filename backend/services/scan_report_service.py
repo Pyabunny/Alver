@@ -3,7 +3,7 @@ from typing import TYPE_CHECKING
 
 from loguru import logger
 
-from backend.core.branding import SAKURA_AI_REPO_URL
+from backend.core.branding import ALVER_REPO_URL
 from backend.core.config import get_settings
 from backend.core.time_service import get_time_service
 from backend.services.ai_reviewer.constants import SEVERITY_EMOJI
@@ -26,7 +26,7 @@ _CATEGORY_ORDER = [
 # 双语文案（服务端生成 GitHub Issue 文本；协议枚举值保持英文）
 _TEXT = {
     "zh-CN": {
-        "title": "Sakura AI 仓库扫描报告",
+        "title": "Alver 仓库扫描报告",
         "summary_heading": "扫描总结",
         "overview_heading": "扫描概览",
         "repo": "仓库",
@@ -57,11 +57,11 @@ _TEXT = {
         "confidence": "置信度",
         "suggestion": "建议",
         "repo_wide": "仓库级",
-        "footer": f"*此报告由 [Sakura AI]({SAKURA_AI_REPO_URL}) 自动生成*",
+        "footer": f"*此报告由 [Alver]({ALVER_REPO_URL}) 自动生成*",
         "superseded": ("此报告 Issue 已被最新一次扫描报告取代，自动关闭。"),
     },
     "en": {
-        "title": "Sakura AI Repository Scan Report",
+        "title": "Alver Repository Scan Report",
         "summary_heading": "Scan Summary",
         "overview_heading": "Scan Overview",
         "repo": "Repository",
@@ -92,7 +92,7 @@ _TEXT = {
         "confidence": "Confidence",
         "suggestion": "Suggestion",
         "repo_wide": "repository-wide",
-        "footer": f"*This report was generated automatically by [Sakura AI]({SAKURA_AI_REPO_URL})*",
+        "footer": f"*This report was generated automatically by [Alver]({ALVER_REPO_URL})*",
         "superseded": "This report issue has been superseded by a newer scan report and is closed automatically.",
     },
 }
@@ -476,7 +476,7 @@ class ScanReportService:
 
             # 生成 Issue 内容
             health = scan.overall_health_score or 0
-            title = f"🛡️ Sakura AI 扫描报告 — {scan.repo_name} ({health}/100)"
+            title = f"🛡️ Alver 扫描报告 — {scan.repo_name} ({health}/100)"
             body = self.generate_issue_body(
                 scan,
                 findings,

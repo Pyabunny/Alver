@@ -18,7 +18,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from backend import __version__
 from backend.api.v1.deps import require_api_auth, require_api_super_admin
 from backend.api.v1.private_routes import PrivateAPIRoute
-from backend.core.build_info import get_build_info
+from backend.core.build_info import deployed_web_repository, get_build_info
 from backend.core.config import get_settings
 from backend.services.container_registry import (
     REPOSITORY as OFFICIAL_REGISTRY_REPOSITORY,
@@ -69,7 +69,7 @@ def _get_registry_client() -> ContainerRegistryClient:
     if _registry_client is None or not isinstance(
         _registry_client, ContainerRegistryClient
     ):
-        _registry_client = ContainerRegistryClient(OFFICIAL_REGISTRY_REPOSITORY)
+        _registry_client = ContainerRegistryClient(deployed_web_repository())
     return _registry_client
 
 
@@ -286,6 +286,11 @@ async def _resolve_catalog_target(
         target.get(key) != head.get(key) for key in required
     ):
         return None, JSONResponse({"error": "target_not_selectable"}, status_code=409)
+    repository = catalog.get("repository", OFFICIAL_REGISTRY_REPOSITORY)
+    if target.get("repository", repository) != repository:
+        return None, JSONResponse({"error": "target_not_selectable"}, status_code=409)
+    if repository != OFFICIAL_REGISTRY_REPOSITORY:
+        target = {**target, "repository": repository}
     return target, None
 
 
@@ -329,6 +334,9 @@ async def _resolve_current_channel_target(
     }
     if channel == "development":
         target["revision"] = head["revision"]
+    repository = catalog.get("repository", OFFICIAL_REGISTRY_REPOSITORY)
+    if repository != OFFICIAL_REGISTRY_REPOSITORY:
+        target["repository"] = repository
     return target, None
 
 

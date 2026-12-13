@@ -342,7 +342,7 @@ async def test_pr_agent_command_passes_original_head_identity(monkeypatch):
     [
         ("owner/repo", "b" * 40, None),
         ("alice/repo-fork", "b" * 40, None),
-        ("alice/repo-fork", None, "未安装 Sakura-AI GitHub App"),
+        ("alice/repo-fork", None, "未安装 Alver GitHub App"),
         ("alice/repo-fork", "deleted", "无法访问原 PR head 仓库"),
         ("alice/repo-fork", "c" * 40, "发生变化"),
     ],
@@ -455,7 +455,7 @@ async def test_pr_agent_command_rejects_uninstalled_head_before_task_or_quota(
     assert response.status_code == 409
     assert body["reason"] == "PR head not writable"
     assert calls == {"head_client": 1, "candidate": 0, "quota": 0}
-    assert comments and "未安装 Sakura-AI GitHub App" in comments[0]
+    assert comments and "未安装 Alver GitHub App" in comments[0]
 
 
 @pytest.mark.asyncio
@@ -599,7 +599,7 @@ async def test_agent_command_creates_task_from_scan_report_issue(monkeypatch):
     assert overrides["source_issue_number"] == 42
     assert overrides["priority"] == "critical"
     assert overrides["candidate_score"] == 90
-    assert "Sakura AI 仓库扫描报告" in overrides["summary"]
+    assert "Alver 仓库扫描报告" in overrides["summary"]
     assert "Critical scan finding" in overrides["summary"]
 
 

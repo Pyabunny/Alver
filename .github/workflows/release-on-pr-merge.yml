@@ -61,7 +61,7 @@ jobs:
 
           # Do not refresh historical release assets or rebuild a pre-migration tag.
           if git show-ref --verify --quiet "refs/tags/v$CURRENT_VERSION" &&
-             ! git grep -q "^  IMAGE_NAME: pyabunny/sakura-ai$" "refs/tags/v$CURRENT_VERSION" -- .github/workflows/docker-publish.yml; then
+             ! git grep -q "^  IMAGE_NAME: pyabunny/alver$" "refs/tags/v$CURRENT_VERSION" -- .github/workflows/docker-publish.yml; then
             echo "Existing tag predates the GHCR migration. Bump the version before publishing." >&2
             exit 1
           fi
@@ -703,7 +703,7 @@ jobs:
             exit 1
           fi
 
-          echo "✅ Sakura-AI 项目结构验证通过"
+          echo "✅ Alver 项目结构验证通过"
 
       - name: 获取版本信息
         id: get_version
@@ -773,8 +773,8 @@ jobs:
           }
 
           # 只清理当前版本的 source archives，保留 updater assets 与其他 Release 文件。
-          delete_source_asset_if_present "Sakura-AI-v${VERSION}.tar.gz"
-          delete_source_asset_if_present "Sakura-AI-v${VERSION}.zip"
+          delete_source_asset_if_present "Alver-v${VERSION}.tar.gz"
+          delete_source_asset_if_present "Alver-v${VERSION}.zip"
 
           echo "should_upload=true" >> "$GITHUB_OUTPUT"
           echo "将上传新的 source archives"
@@ -789,11 +789,11 @@ jobs:
           VERSION="${{ steps.get_version.outputs.VERSION }}"
           TAG_NAME="${{ steps.get_version.outputs.TAG_NAME }}"
           RELEASE_NAME="${TAG_NAME}"
-          RELEASE_DIR="Sakura-AI-${RELEASE_NAME}"
+          RELEASE_DIR="Alver-${RELEASE_NAME}"
 
           mkdir -p "$RELEASE_DIR"
 
-          echo "📦 正在打包 Sakura-AI 发布资源..."
+          echo "📦 正在打包 Alver 发布资源..."
 
           echo "📋 打包配置:" > packaging_manifest.txt
           echo "- 版本: ${VERSION}" >> packaging_manifest.txt
@@ -861,7 +861,7 @@ jobs:
           mkdir -p "$RELEASE_DIR/data"
 
           # === 版本信息文件 ===
-          echo "Sakura AI" > "$RELEASE_DIR/VERSION"
+          echo "Alver" > "$RELEASE_DIR/VERSION"
           echo "Version: ${VERSION}" >> "$RELEASE_DIR/VERSION"
           echo "Release Date: $(date +'%Y-%m-%d')" >> "$RELEASE_DIR/VERSION"
           echo "GitHub: https://github.com/${{ github.repository }}" >> "$RELEASE_DIR/VERSION"
@@ -881,14 +881,14 @@ jobs:
           echo "- ${RELEASE_DIR}.tar.gz: ${TAR_SIZE}" >> packaging_manifest.txt
           echo "- ${RELEASE_DIR}.zip: ${ZIP_SIZE}" >> packaging_manifest.txt
 
-          echo "✅ Sakura-AI 资源包创建完成"
+          echo "✅ Alver 资源包创建完成"
           cat packaging_manifest.txt
 
       - name: 上传发布资源
         if: steps.check_assets.outputs.should_upload == 'true'
         run: |
           TAG_NAME="${{ steps.get_version.outputs.TAG_NAME }}"
-          ASSET_NAME="Sakura-AI-${TAG_NAME}"
+          ASSET_NAME="Alver-${TAG_NAME}"
 
           echo "正在上传资源到 Release ${TAG_NAME}..."
 
@@ -920,9 +920,9 @@ jobs:
         run: |
           rm -f packaging_manifest.txt
           VERSION="${{ steps.get_version.outputs.VERSION }}"
-          rm -rf "Sakura-AI-v${VERSION}"
-          rm -f "Sakura-AI-v${VERSION}.tar.gz"
-          rm -f "Sakura-AI-v${VERSION}.zip"
+          rm -rf "Alver-v${VERSION}"
+          rm -f "Alver-v${VERSION}.tar.gz"
+          rm -f "Alver-v${VERSION}.zip"
           echo "✅ 临时文件已清理"
 
   publish-updater-assets:
@@ -1029,7 +1029,7 @@ jobs:
 
           # Created and refresh releases both require the concrete stable image
           # tag to exist before the manifest can become authoritative.
-          image="ghcr.io/pyabunny/sakura-ai:v${VERSION}"
+          image="ghcr.io/pyabunny/alver:v${VERSION}"
           sandboxd_image="ghcr.io/sakura520222/sakura-ai-sandboxd"
           runner_image="ghcr.io/sakura520222/sakura-ai-agent-runner"
           [[ "$SANDBOXD_DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]] || {
@@ -1063,7 +1063,7 @@ jobs:
             and (.version | test("^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"))
             and .channel == "stable"
             and .min_upgrade_from == "0.0.0"
-            and (.image | test("^ghcr\\.io/pyabunny/sakura-ai:v(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"))
+            and (.image | test("^ghcr\\.io/pyabunny/alver:v(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"))
             and (.updater | type == "object")
             and (.updater.protocol_version | type == "number")
             and .updater.asset_linux_amd64 == "sakura-ai-updater-linux-amd64"

@@ -1,10 +1,10 @@
 ---
 layout: home
-title: Sakura AI 官方文档
+title: Alver 官方文档
 titleTemplate: false
 
 hero:
-  name: Sakura AI
+  name: Alver
   text: 官方文档中心
   tagline: 部署实例、配置审查与 Agent，或参与项目开发。
   actions:
@@ -39,6 +39,6 @@ features:
 
 ## 关于文档
 
-本网站直接使用 [Sakura-AI](https://github.com/Pyabunny/Sakura-AI) 仓库中的 `docs/` Markdown 文件构建，GitHub 与文档站共享同一份内容。
+本网站直接使用 [Alver](https://github.com/Pyabunny/Alver) 仓库中的 `docs/` Markdown 文件构建，GitHub 与文档站共享同一份内容。
 
-站点部署自 `main` 正式分支；开发中的新特性和文档可先在 [`develop` 分支](https://github.com/Pyabunny/Sakura-AI/tree/develop/docs)查看。发现错误可点击文章底部的“在 GitHub 上编辑本页”或[提交 Issue](https://github.com/Pyabunny/Sakura-AI/issues/new/choose)。
+站点部署自 `main` 正式分支；开发中的新特性和文档可先在 [`develop` 分支](https://github.com/Pyabunny/Alver/tree/develop/docs)查看。发现错误可点击文章底部的“在 GitHub 上编辑本页”或[提交 Issue](https://github.com/Pyabunny/Alver/issues/new/choose)。

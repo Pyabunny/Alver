@@ -2,7 +2,7 @@
 
 > 在 GitHub PR 中发布 `/full-review` 评论触发审查，通过 GitHub、WebUI 或 API 查看结果。
 
-← [文档索引](README.md) · [README](https://github.com/Pyabunny/Sakura-AI#readme)
+← [文档索引](README.md) · [README](https://github.com/Pyabunny/Alver#readme)
 
 ---
 
@@ -16,7 +16,7 @@
    /full-review
    ```
 
-4. 查看 Sakura AI 在 PR 中回复的提交确认，以及后续 Check Runs 和审查报告。
+4. 查看 Alver 在 PR 中回复的提交确认，以及后续 Check Runs 和审查报告。
 
 命令作用于当前 PR，无需附带 PR URL。修改已有评论不会触发审查，需要发布新评论。该命令在 `enable_auto_review` 关闭时仍可使用。
 
@@ -25,10 +25,10 @@
 ## 权限与前置条件
 
 - 触发者必须是 PR 作者，或拥有目标仓库 `write` / `admin` 权限的 GitHub 协作者。
-- 权限按 GitHub PR 作者身份和仓库权限判断，不要求触发者具有 Sakura AI 超级管理员角色。
+- 权限按 GitHub PR 作者身份和仓库权限判断，不要求触发者具有 Alver 超级管理员角色。
 - GitHub App 已安装到目标仓库，且有读取 PR、发布审查报告所需的权限。
 - GitHub App 的 Webhook 已订阅 `Issue comment` 事件，部署的 Webhook 地址和签名配置正确。
-- AI 模型配置可用，Sakura AI 服务正常运行。
+- AI 模型配置可用，Alver 服务正常运行。
 
 GitHub 权限查询暂时失败时，系统不会跳过权限检查继续审查；请根据 PR 中的提示稍后发布新评论重试。
 
@@ -78,4 +78,4 @@ Telegram Bot 仅注册 `/start` 与 `/bind`，用于可选通知端点绑定。�
 
 ---
 
-*最后更新：2026-10-02 · 发现错误？[提 Issue](https://github.com/Pyabunny/Sakura-AI/issues)*
+*最后更新：2026-10-02 · 发现错误？[提 Issue](https://github.com/Pyabunny/Alver/issues)*

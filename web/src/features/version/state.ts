@@ -15,6 +15,7 @@ export interface ImageEntry extends Partial<Target> {
   reason?: string;
 }
 export interface Catalog {
+  repository?: string;
   stale: boolean;
   stale_reason?: string;
   images: ImageEntry[];

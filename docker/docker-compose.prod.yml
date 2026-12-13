@@ -1,4 +1,4 @@
-# Sakura AI 生产部署 — Web + MySQL 8.4 + Redis 一键启动
+# Alver 生产部署 — Web + MySQL 8.4 + Redis 一键启动
 # SAKURA_DB_PASSWORD 必须来自 .deploy/deployment.env（由 start.sh 首次 --prod
 # 原子生成并以 0600 保存）。缺失时 Compose 直接 fail-closed；不要把运行时
 # deployment.env 提交到 Git。

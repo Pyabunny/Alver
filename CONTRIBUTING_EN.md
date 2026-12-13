@@ -1,8 +1,8 @@
-# Sakura AI Contributing Guide
+# Alver Contributing Guide
 
 **English** | [中文](CONTRIBUTING.md)
 
-Thank you for your interest in contributing to **Sakura AI**! Sakura AI is an AI-powered GitHub PR and Issue code review & analysis bot capable of proactively exploring repositories. To maintain code quality, architectural consistency, and a smooth collaboration workflow, please read this guide thoroughly before submitting contributions.
+Thank you for your interest in contributing to **Alver**! Alver is an AI-powered GitHub PR and Issue code review & analysis bot capable of proactively exploring repositories. To maintain code quality, architectural consistency, and a smooth collaboration workflow, please read this guide thoroughly before submitting contributions.
 
 ---
 
@@ -194,8 +194,8 @@ python -m pytest sandboxer/tests -q
 1. **Fork the repository** on GitHub.
 2. **Clone and create a branch**:
    ```bash
-   git clone https://github.com/<your-username>/Sakura-AI.git
-   cd Sakura-AI
+   git clone https://github.com/<your-username>/Alver.git
+   cd Alver
    git checkout develop
    git checkout -b feature/your-feature-name
    ```
@@ -215,7 +215,7 @@ python -m pytest sandboxer/tests -q
    - Fill in the PR description thoroughly, outlining the problem, solution, validation methods, and any database/config impact.
    - Include screenshots or recordings if WebUI changes are involved.
 8. **Code Review & Iteration**:
-   - Maintainers and the Sakura AI review bot will review your PR.
+   - Maintainers and the Alver review bot will review your PR.
    - Address feedback and push updates. Once checks pass and reviews are approved, it will be merged into `develop`.
 
 ---
@@ -224,4 +224,4 @@ python -m pytest sandboxer/tests -q
 
 If you discover a security vulnerability or security-sensitive issue, please **do not** report it via public GitHub issues.
 
-Please refer to our [Security Policy (SECURITY.md)](SECURITY.md) (or [Chinese Version](SECURITY_CN.md)) and report privately via **[GitHub Private Vulnerability Reporting](https://github.com/Sakura520222/Sakura-AI/security/advisories/new)** or by email to <sakura520222@outlook.com>.
+Please refer to our [Security Policy (SECURITY.md)](SECURITY.md) (or [Chinese Version](SECURITY_CN.md)) and report privately via **[GitHub Private Vulnerability Reporting](https://github.com/Pyabunny/Alver/security/advisories/new)** or by email to <sakura520222@outlook.com>.

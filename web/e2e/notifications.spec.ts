@@ -96,7 +96,7 @@ test("mocked notification API supports endpoint rename, preferences, and inbox r
             {
               id: 41,
               type: "review.completed",
-              title: "Sakura-AI PR #646 review completed",
+              title: "Alver PR #646 review completed",
               content: "The isolated browser fixture has a completed review.",
               severity: "info",
               detail_url: null,
@@ -166,7 +166,7 @@ test("mocked notification API supports endpoint rename, preferences, and inbox r
 
   await page.goto("/app/notifications");
   await expect(
-    page.getByRole("heading", { name: "Sakura-AI PR #646 review completed", exact: true }),
+    page.getByRole("heading", { name: "Alver PR #646 review completed", exact: true }),
   ).toBeVisible();
   await expect(page.getByRole("button", { name: "Mark read", exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Mark read", exact: true }).click();
