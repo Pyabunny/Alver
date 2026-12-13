@@ -75,7 +75,7 @@ async def get_about(
     user: dict = Depends(require_api_auth),
 ):
     """获取系统版本信息"""
-    from backend.core.branding import SAKURA_AI_REPO_URL
+    from backend.core.branding import ALVER_REPO_URL
     from backend.core.build_info import get_build_info
     from backend.webui.routes.auth import APP_VERSION
 
@@ -88,6 +88,6 @@ async def get_about(
             .strftime("%Y-%m-%d"),
             "channel": build_info["channel"],
             "revision": build_info["revision"],
-            "repo_url": SAKURA_AI_REPO_URL,
+            "repo_url": ALVER_REPO_URL,
         }
     )

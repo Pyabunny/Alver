@@ -84,7 +84,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return (
       <div className="auth-screen">
         <BrandMark size={38} />
-        <h1>Sakura AI</h1>
+        <h1>Alver</h1>
         <p>请登录以继续 · Sign in to continue</p>
         <a className="button primary" href="/app/login">
           <LogIn size={18} />

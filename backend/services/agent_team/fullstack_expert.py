@@ -1,4 +1,4 @@
-"""Sakura Agent using controlled tool calls.
+"""Alver Agent using controlled tool calls.
 
 The historical module and class names remain import-compatible for callers
 that have not migrated yet. User-visible identity and runtime role values

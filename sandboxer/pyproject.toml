@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "sakura-ai-sandboxer"
 version = "0.1.0"
-description = "Sakura AI independent Agent sandbox daemon"
+description = "Alver independent Agent sandbox daemon"
 requires-python = ">=3.14"
 dependencies = [
     "fastapi>=0.109.0",

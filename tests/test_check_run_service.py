@@ -138,7 +138,7 @@ async def test_report_queued_creates_when_not_found_zh(svc):
     call = svc._app.create_check_run.call_args
     assert call.args == ("o", "r", "Sakura AI Review", "sha")
     assert call.kwargs["status"] == "queued"
-    assert call.kwargs["output_title"] == "Sakura AI 审查已排队"
+    assert call.kwargs["output_title"] == "Alver 审查已排队"
     assert "PR #5 已排队" in call.kwargs["output_summary"]
     # create 时写 external_id（check_kind=review）
     assert call.kwargs["external_id"] == "sakura-ai:v1:job1:review"
@@ -187,11 +187,11 @@ async def test_stage_progress_title_changes_per_stage(svc):
     svc._app.cleanup_stale_check_runs.return_value = 1
 
     cases = [
-        ("fetching", "Sakura AI 正在获取变更"),
-        ("indexing", "Sakura AI 正在索引代码"),
-        ("summary", "Sakura AI 正在生成总结"),
-        ("reviewing", "Sakura AI 正在审查"),
-        ("reporting", "Sakura AI 正在生成报告"),
+        ("fetching", "Alver 正在获取变更"),
+        ("indexing", "Alver 正在索引代码"),
+        ("summary", "Alver 正在生成总结"),
+        ("reviewing", "Alver 正在审查"),
+        ("reporting", "Alver 正在生成报告"),
     ]
     for stage, expected_title in cases:
         await svc.report_stage_progress(_key(), stage=stage, output_language="zh")

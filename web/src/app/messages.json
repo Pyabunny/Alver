@@ -219,6 +219,10 @@
     "全部功能",
     "All features"
   ],
+  "[\"初始化 Alver\",\"Set up Alver\"]": [
+    "初始化 Alver",
+    "Set up Alver"
+  ],
   "[\"未配置凭据\",\"No credential\"]": [
     "未配置凭据",
     "No credential"
@@ -650,6 +654,10 @@
   "[\"所有活动\",\"All activity\"]": [
     "所有活动",
     "All activity"
+  ],
+  "[\"重启 Alver？\",\"Restart Alver?\"]": [
+    "重启 Alver？",
+    "Restart Alver?"
   ],
   "[\"清理已完成记录\",\"Clear completed records\"]": [
     "清理已完成记录",
@@ -1895,10 +1903,6 @@
     "创建时间",
     "Created"
   ],
-  "[\"保存配置并启动 Sakura AI？\",\"Save configuration and start Sakura AI?\"]": [
-    "保存配置并启动 Sakura AI？",
-    "Save configuration and start Sakura AI?"
-  ],
   "[\"重新分析此 Issue？\",\"Analyze this issue again?\"]": [
     "重新分析此 Issue？",
     "Analyze this issue again?"
@@ -2763,10 +2767,6 @@
     "正数增加，负数扣减。",
     "Positive adds Credits; negative deducts Credits."
   ],
-  "[\"测试数据库与 Redis 连通性、查找 GitHub App Slug、重启当前实例或清空重置数据库。\",\"Probe active database/Redis connections, look up GitHub App slugs, restart Sakura AI or reset the database.\"]": [
-    "测试数据库与 Redis 连通性、查找 GitHub App Slug、重启当前实例或清空重置数据库。",
-    "Probe active database/Redis connections, look up GitHub App slugs, restart Sakura AI or reset the database."
-  ],
   "[\"次要\",\"Minor\"]": [
     "次要",
     "Minor"
@@ -2967,9 +2967,9 @@
     "尚未验证完整部署结果，请检查 Host Updater 与运行版本。",
     "The complete deployment outcome is not verified. Check Host Updater and the running version."
   ],
-  "[\"重启 Sakura AI？\",\"Restart Sakura AI?\"]": [
-    "重启 Sakura AI？",
-    "Restart Sakura AI?"
+  "[\"请选择 Alver 导出的有效 JSON 备份。\",\"Choose a valid JSON backup exported by Alver.\"]": [
+    "请选择 Alver 导出的有效 JSON 备份。",
+    "Choose a valid JSON backup exported by Alver."
   ],
   "[\"显示最近 100 个有权访问的会话。\",\"Showing the latest 100 sessions you can access.\"]": [
     "显示最近 100 个有权访问的会话。",
@@ -2994,6 +2994,10 @@
   "[\"说明你希望 Agent 调整的地方…\",\"Describe what you would like the Agent to adjust…\"]": [
     "说明你希望 Agent 调整的地方…",
     "Describe what you would like the Agent to adjust…"
+  ],
+  "[\"测试数据库与 Redis 连通性、查找 GitHub App Slug、重启当前实例或清空重置数据库。\",\"Probe active database/Redis connections, look up GitHub App slugs, restart Alver or reset the database.\"]": [
+    "测试数据库与 Redis 连通性、查找 GitHub App Slug、重启当前实例或清空重置数据库。",
+    "Probe active database/Redis connections, look up GitHub App slugs, restart Alver or reset the database."
   ],
   "[\"放弃当前模型的未保存修改？\",\"Discard unsaved changes for this model?\"]": [
     "放弃当前模型的未保存修改？",
@@ -3475,10 +3479,6 @@
     "运行活动",
     "Activity"
   ],
-  "[\"初始化 Sakura AI\",\"Set up Sakura AI\"]": [
-    "初始化 Sakura AI",
-    "Set up Sakura AI"
-  ],
   "[\"该仓库可能不在当前 GitHub App 的授权范围内。\",\"This repository may no longer be included in your GitHub App installation.\"]": [
     "该仓库可能不在当前 GitHub App 的授权范围内。",
     "This repository may no longer be included in your GitHub App installation."
@@ -3598,10 +3598,6 @@
   "[\"GitHub App 接收到 Pull Request 后，审查结果会显示在这里。\",\"Reviews will appear here when your GitHub App receives a pull request.\"]": [
     "GitHub App 接收到 Pull Request 后，审查结果会显示在这里。",
     "Reviews will appear here when your GitHub App receives a pull request."
-  ],
-  "[\"请选择 Sakura AI 导出的有效 JSON 备份。\",\"Choose a valid JSON backup exported by Sakura AI.\"]": [
-    "请选择 Sakura AI 导出的有效 JSON 备份。",
-    "Choose a valid JSON backup exported by Sakura AI."
   ],
   "[\"载入为新版本\",\"Use for new version\"]": [
     "载入为新版本",
@@ -4442,6 +4438,10 @@
   "[\"总计\",\"Total\"]": [
     "总计",
     "Total"
+  ],
+  "[\"管理 Alver 可以访问的账号和仓库。\",\"Manage the accounts and repositories Alver can access.\"]": [
+    "管理 Alver 可以访问的账号和仓库。",
+    "Manage the accounts and repositories Alver can access."
   ],
   "[\"保存恢复码\",\"Save your recovery codes\"]": [
     "保存恢复码",
@@ -6171,6 +6171,10 @@
     "结论依据",
     "Decision rationale"
   ],
+  "[\"保存配置并启动 Alver？\",\"Save configuration and start Alver?\"]": [
+    "保存配置并启动 Alver？",
+    "Save configuration and start Alver?"
+  ],
   "[\"当前任务状态不接受新反馈。\",\"This task is not accepting feedback in its current state.\"]": [
     "当前任务状态不接受新反馈。",
     "This task is not accepting feedback in its current state."
@@ -6322,10 +6326,6 @@
   "[\"计划\",\"Plan\"]": [
     "计划",
     "Plan"
-  ],
-  "[\"管理 Sakura AI 可以访问的账号和仓库。\",\"Manage the accounts and repositories Sakura AI can access.\"]": [
-    "管理 Sakura AI 可以访问的账号和仓库。",
-    "Manage the accounts and repositories Sakura AI can access."
   ],
   "[\"数据库重置确认\",\"Database reset confirmation\"]": [
     "数据库重置确认",

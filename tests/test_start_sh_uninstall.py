@@ -33,7 +33,7 @@ MAIN_MENU_ORDER = (
     "查看容器当前日志",
     "查看往期运行日志",
     "Updater daemon 管理",
-    "卸载 Sakura AI",
+    "卸载 Alver",
 )
 
 

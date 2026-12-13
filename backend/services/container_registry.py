@@ -1,6 +1,6 @@
 """Read-only GHCR/OCI catalog used by Version Manager.
 
-Only the fixed, application-owned repository is queried.  Registry bearer
+Only an application-owned repository is queried.  Registry bearer
 tokens are kept inside this service and are never included in returned models.
 """
 
@@ -17,7 +17,7 @@ from urllib.parse import parse_qs, urljoin, urlparse
 from urllib.request import Request, urlopen
 
 from loguru import logger
-from sakura_ai_updater.contract import parse_deployment_manifest
+from sakura_ai_updater.contract import WEB_REPOSITORIES, parse_deployment_manifest
 
 from backend.core.time_service import format_rfc3339, monotonic, now_utc
 
@@ -186,9 +186,9 @@ class ContainerRegistryClient:
     ):
         # The registry is a trust-boundary constant.  Do not allow deployment
         # configuration or request data to redirect catalog reads elsewhere.
-        if repository is not None and repository != REPOSITORY:
+        if repository is not None and repository not in WEB_REPOSITORIES:
             raise ValueError("registry repository is fixed")
-        self.repository = REPOSITORY
+        self.repository = repository or REPOSITORY
         self.ttl = ttl
         self.timeout = timeout
         self._cache: dict[str, Any] | None = None

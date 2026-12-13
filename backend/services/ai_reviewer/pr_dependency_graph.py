@@ -745,7 +745,7 @@ class PRDependencyGraphService:
 
         逐行用 ``str.find``/``strip`` 手工定界（不用正则），单行 O(行长)、总体
         线性，从根本上规避正则多项式回溯（CodeQL ReDoS）。每个节点/边需独占一行
-        （Sakura 生成格式）。两遍扫描：先收齐节点，再解析边，使边能解析到完整
+        （Alver 生成格式）。两遍扫描：先收齐节点，再解析边，使边能解析到完整
         节点映射。
 
         Returns:

@@ -187,8 +187,8 @@ export function BackupPanel({ store }: { store: SettingsStore }) {
       if (generation === selection.current)
         setError(
           t(
-            "请选择 Sakura AI 导出的有效 JSON 备份。",
-            "Choose a valid JSON backup exported by Sakura AI.",
+            "请选择 Alver 导出的有效 JSON 备份。",
+            "Choose a valid JSON backup exported by Alver.",
           ),
         );
     }

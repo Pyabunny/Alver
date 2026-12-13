@@ -2,7 +2,7 @@
 
 The historical implementation ran a fullstack Agent followed by an internal
 professional reviewer.  Agent Team now executes one Agent per
-worker run.  External Sakura PR Review remains the feedback boundary; its
+worker run.  External Alver PR Review remains the feedback boundary; its
 feedback schedules another run of the same Agent.
 """
 

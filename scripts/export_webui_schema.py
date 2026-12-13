@@ -9,7 +9,7 @@ from backend.api.v1 import api_v1_router
 
 
 def main():
-    app = FastAPI(title="Sakura AI API", version="v1")
+    app = FastAPI(title="Alver API", version="v1")
     app.include_router(api_v1_router, prefix="/api/v1")
     target = Path(__file__).resolve().parents[1] / "web" / "openapi.json"
     target.write_text(

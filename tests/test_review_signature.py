@@ -17,9 +17,9 @@ from backend.core.github_app import GitHubAppClient
 from backend.models.database import ReviewDecision
 from backend.services.decision_engine import DecisionEngine
 
-SIGNATURE_ZH = f"*此评论由 [Sakura AI]({SAKURA_AI_REPO_URL}) 自动生成。*"
+SIGNATURE_ZH = f"*此评论由 [Alver]({SAKURA_AI_REPO_URL}) 自动生成。*"
 SIGNATURE_EN = (
-    f"*This comment was generated automatically by [Sakura AI]({SAKURA_AI_REPO_URL}).*"
+    f"*This comment was generated automatically by [Alver]({SAKURA_AI_REPO_URL}).*"
 )
 
 
@@ -266,8 +266,8 @@ async def test_create_batch_inline_comments_english_signature():
 
 def test_review_signature_brands_are_markdown_links():
     """主落款品牌词为链接 / The main signature brand word is a link."""
-    assert f"[Sakura AI]({SAKURA_AI_REPO_URL})" in SIGNATURE_ZH
-    assert f"[Sakura AI]({SAKURA_AI_REPO_URL})" in SIGNATURE_EN
+    assert f"[Alver]({SAKURA_AI_REPO_URL})" in SIGNATURE_ZH
+    assert f"[Alver]({SAKURA_AI_REPO_URL})" in SIGNATURE_EN
 
 
 def test_agent_team_pr_body_brand_links_to_repo():
@@ -275,7 +275,7 @@ def test_agent_team_pr_body_brand_links_to_repo():
     from backend.services.agent_team.pr_service import AgentTeamPRService
 
     service = AgentTeamPRService(workspace_service=object())
-    link = f"[Sakura Agent]({SAKURA_AI_REPO_URL})"
+    link = f"[Alver Agent]({SAKURA_AI_REPO_URL})"
 
     body = service.build_pr_body(
         task_title="标题",
@@ -315,4 +315,4 @@ def test_scan_report_footer_brand_links_to_repo():
 
     body = ScanReportService.__new__(ScanReportService).generate_issue_body(scan, [])
 
-    assert f"*此报告由 [Sakura AI]({SAKURA_AI_REPO_URL}) 自动生成*" in body
+    assert f"*此报告由 [Alver]({SAKURA_AI_REPO_URL}) 自动生成*" in body

@@ -15,7 +15,7 @@ mkdir -p "$config_dir"
 "$python_bin" "$merge_script" --config-dir "$config_dir" --defaults-dir "$defaults_dir"
 
 if (( $# == 0 )); then
-    echo "Sakura AI entrypoint requires an application command" >&2
+    echo "Alver entrypoint requires an application command" >&2
     exit 64
 fi
 exec "$@"

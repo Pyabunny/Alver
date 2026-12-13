@@ -1,6 +1,6 @@
 """Legacy professional-review Agent implementation.
 
-The runtime no longer instantiates this class. Sakura PR Review is the
+The runtime no longer instantiates this class. Alver PR Review is the
 external review boundary; this module remains import-compatible for historical
 result/checkpoint readers only.
 
@@ -47,7 +47,7 @@ from backend.utils.message_utils import (
     tool_call_to_dict,
 )
 
-REVIEWER_SYSTEM_PROMPT = """你是 Sakura Agent 专家团队的专业代码审查员。
+REVIEWER_SYSTEM_PROMPT = """你是 Alver Agent 专家团队的专业代码审查员。
 你审查全栈专家 Agent 所做的代码修改，确保质量、正确性和安全性。
 你可以使用工具检查代码，但不能修改代码。你的审查结果决定代码是否可以提交。
 

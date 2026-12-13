@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('public sign-in keeps the original brand and reports a rejected MFA code', async ({ page }) => {
+test('public sign-in shows Alver and reports a rejected MFA code', async ({ page }) => {
   await page.route('**/api/v1/webui/auth/state', route => route.fulfill({ json: { csrf: 'fixture-csrf', timezone: 'Asia/Shanghai', github_available: true, passkeys_available: true, authenticated: false, enrollment_required: false, mfa_pending: true, totp_enabled: true, username: 'alice' } }));
   await page.route('**/api/v1/webui/auth/mfa/totp', async route => {
     expect(route.request().postDataJSON()).toEqual({ code: '123456' });
@@ -8,7 +8,9 @@ test('public sign-in keeps the original brand and reports a rejected MFA code', 
     await route.fulfill({ status: 400, json: { success: false, data: null } });
   });
   await page.goto('/app/login');
-  await expect(page.locator('.login-brand .sakura-brand-mark')).toHaveText('🌸');
+  await expect(page.locator('.login-brand .alver-brand-mark')).toHaveAttribute('src', /favicon-[\w-]+\.svg$/);
+  await expect(page.locator('.login-brand')).toContainText('Alver');
+  await expect(page).toHaveTitle(/Alver/);
   await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', /\/app\/assets\/favicon-[\w-]+\.svg$/);
   await page.getByLabel('验证码或恢复码').fill('123456');
   await page.getByRole('button', { name: '验证并登录' }).click();

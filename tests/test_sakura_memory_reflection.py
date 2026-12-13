@@ -1,4 +1,4 @@
-"""Sakura 反思 Prompt 构造测试。
+"""Alver 反思 Prompt 构造测试。
 
 聚焦：喂给反思 AI 的审查评论必须保持完整，不得出现字符级截断
 （如 external_ci_failures 被砍成 external_ci_），否则反思 AI 会

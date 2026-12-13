@@ -2,7 +2,7 @@
 
 ## PR 审查
 
-Sakura AI 通过 GitHub App 接收 PR 变更，按规模选择审查策略。模型可以查阅仓库文件、搜索代码和追踪依赖，再给出变更摘要、分类问题与行内评论。新提交会进入增量审查；进行中的审查不会因新提交再启动一个并行审查。
+Alver 通过 GitHub App 接收 PR 变更，按规模选择审查策略。模型可以查阅仓库文件、搜索代码和追踪依赖，再给出变更摘要、分类问题与行内评论。新提交会进入增量审查；进行中的审查不会因新提交再启动一个并行审查。
 
 PR 页面可以展示摘要、依赖图、审查评分和 Check Runs 进度。可用评论命令手动触发审查，或用 `/revoke` 撤回 AI 评论与 Review；审查报告中的标签复选框可应用或移除标签。自动批准与行内评论可单独配置；Check Runs 本身只展示进度和结果，不作为阻塞合并的门禁。
 
@@ -83,7 +83,7 @@ GitHub OAuth 与 Passkey 使用同一内部用户身份，Telegram 只用于可�
 
 ## English summary
 
-Sakura AI connects to GitHub through a GitHub App. It reviews PRs, analyzes Issues, scans repositories and accepts Agent fix tasks. Reviews can read related code, publish summaries and inline findings, and continue after new commits. `/revoke` withdraws AI comments and reviews; label checkboxes in reports apply or remove labels. Check Runs display progress and results rather than blocking merges.
+Alver connects to GitHub through a GitHub App. It reviews PRs, analyzes Issues, scans repositories and accepts Agent fix tasks. Reviews can read related code, publish summaries and inline findings, and continue after new commits. `/revoke` withdraws AI comments and reviews; label checkboxes in reports apply or remove labels. Check Runs display progress and results rather than blocking merges.
 
 [Issue analysis](issue-analysis.md#english-summary) covers screenshots, concise comments, duplicate detection and verified PR links. RAG and code indexing provide repository context when configured. Scheduled scans publish report Issues and expose their conversations in the WebUI.
 

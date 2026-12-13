@@ -1053,7 +1053,7 @@ class ImageAdapter:
                 return await self._cleanup_unused_sakura_images(current_images)
         except TimeoutError as exc:
             raise ImageCommandError(
-                "unused Sakura image cleanup timed out",
+                "unused Alver image cleanup timed out",
                 error_code="cleanup_timeout",
             ) from exc
 
@@ -1124,7 +1124,7 @@ class ImageAdapter:
                     raise ImageAdapterError("inconsistent Docker image metadata")
                 refs = tags + digests
                 if not refs or any(not isinstance(ref, str) for ref in refs):
-                    continue  # Unknown dangling layers are not Sakura images.
+                    continue  # Unknown dangling layers are not Alver images.
                 if any(not is_official_ref(ref) for ref in refs):
                     continue  # Shared with an unrelated repository: keep the whole image.
                 # Remove validated references, not a tagged image ID: a tag

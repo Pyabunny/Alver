@@ -30,7 +30,7 @@ _WRITE_BLOCKED_PREFIXES = ("memory/",)
 
 
 class _SummaryRoleClient:
-    """Force Sakura extraction calls through the summary role."""
+    """Force Alver extraction calls through the summary role."""
 
     def __init__(self, client):
         self._client = client

@@ -1198,7 +1198,7 @@ async def test_incremental_review_migrates_check_run_to_new_head(monkeypatch):
     """增量消费时 PR head 变化，check run 应迁移到新 head。
 
     回归 pr_log.log 场景：审查中收到新提交，PR head 推进到新 commit，但 check run
-    仍绑定旧 commit，导致 PR Checks 面板（最新 commit）看不到 Sakura check。
+    仍绑定旧 commit，导致 PR Checks 面板（最新 commit）看不到 Alver check。
     修复后 _pending_incremental_message 检测 head 变化，收尾旧 head（cancelled），
     在新 head 创建 check run，使审查完成 conclusion 体现在最新 commit 上。
     """

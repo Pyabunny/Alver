@@ -200,7 +200,7 @@ class PRSummaryService:
         """构建带标记的摘要块"""
         return (
             f"{self.START_MARKER}\n\n"
-            f"## 🌸 Sakura AI的总结\n\n{summary}\n\n"
+            f"## Alver 的总结\n\n{summary}\n\n"
             f"{self.END_MARKER}"
         )
 

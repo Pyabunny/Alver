@@ -793,7 +793,7 @@ export const WORKFLOW_SEARCH_ITEMS: readonly SearchableWorkflowItem[] = [
     title: ["连接测试、重启应用与重置数据库", "Connection probes, application restart & database reset"],
     description: [
       "测试数据库与 Redis 连通性、查找 GitHub App Slug、重启当前实例或清空重置数据库。",
-      "Probe active database/Redis connections, look up GitHub App slugs, restart Sakura AI or reset the database.",
+      "Probe active database/Redis connections, look up GitHub App slugs, restart Alver or reset the database.",
     ],
     keywords: "restart reboot test connection database redis slug reset 重启 测试连接 重置数据库 维护",
     adminOnly: true,

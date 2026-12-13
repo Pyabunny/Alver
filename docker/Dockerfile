@@ -1,4 +1,4 @@
-# Sakura AI Dockerfile — multi-stage production build
+# Alver Dockerfile — multi-stage production build
 ARG SAKURA_BUILD_CHANNEL=source
 ARG SAKURA_BUILD_VERSION=unknown
 ARG SAKURA_BUILD_REVISION=unknown
@@ -63,7 +63,7 @@ ENV PYTHONUNBUFFERED=1 \
     SAKURA_BUILD_REVISION=${SAKURA_BUILD_REVISION} \
     SAKURA_BUILD_CREATED=${SAKURA_BUILD_CREATED}
 
-LABEL org.opencontainers.image.source="https://github.com/Sakura520222/Sakura-AI" \
+LABEL org.opencontainers.image.source="https://github.com/Pyabunny/Alver" \
       org.opencontainers.image.revision="${SAKURA_BUILD_REVISION}" \
       org.opencontainers.image.version="${SAKURA_BUILD_VERSION}" \
       org.opencontainers.image.created="${SAKURA_BUILD_CREATED}" \

@@ -1,8 +1,8 @@
-# Sakura AI 贡献指南 (Contributing Guide)
+# Alver 贡献指南 (Contributing Guide)
 
 [English](CONTRIBUTING_EN.md) | **中文**
 
-感谢你对 **Sakura AI** 项目的关注与支持！Sakura AI 是一个基于 AI 的 GitHub PR/Issue 代码审查与分析机器人。为了保证代码质量、架构一致性以及协作流程的规范顺畅，请在提交代码前仔细阅读本指南。
+感谢你对 **Alver** 项目的关注与支持！Alver 是一个基于 AI 的 GitHub PR/Issue 代码审查与分析机器人。为了保证代码质量、架构一致性以及协作流程的规范顺畅，请在提交代码前仔细阅读本指南。
 
 ---
 
@@ -193,8 +193,8 @@ python -m pytest sandboxer/tests -q
 1. **Fork 本仓库** 到你个人的 GitHub 账号。
 2. **克隆并检出分支**：
    ```bash
-   git clone https://github.com/<your-username>/Sakura-AI.git
-   cd Sakura-AI
+   git clone https://github.com/<your-username>/Alver.git
+   cd Alver
    git checkout develop
    git checkout -b feature/your-feature-name
    ```
@@ -214,7 +214,7 @@ python -m pytest sandboxer/tests -q
    - 详细填写 PR 模板，说明变更背景、核心改动点、验证方式及配置/数据库影响。
    - 如涉及 WebUI 界面改动，请在 PR 中附上截图或录屏。
 8. **Code Review 与协作**：
-   - 维护者和 Sakura AI 审查机器人会对 PR 进行 Review。
+   - 维护者和 Alver 审查机器人会对 PR 进行 Review。
    - 针对审查意见进行修订并推送到原分支，CI 通过且 Review 同意后将被合并入 `develop`。
 
 ---
@@ -223,4 +223,4 @@ python -m pytest sandboxer/tests -q
 
 如果你发现了安全漏洞或潜在安全风险，请**不要**直接在公开 Issue 中讨论。
 
-请参考我们的 [安全策略 (SECURITY.md)](SECURITY.md) 或 [中文安全策略 (SECURITY_CN.md)](SECURITY_CN.md)，优先通过 **[GitHub Private Vulnerability Reporting](https://github.com/Sakura520222/Sakura-AI/security/advisories/new)** 或发送邮件至维护者邮箱 <sakura520222@outlook.com> 进行私密披露。
+请参考我们的 [安全策略 (SECURITY.md)](SECURITY.md) 或 [中文安全策略 (SECURITY_CN.md)](SECURITY_CN.md)，优先通过 **[GitHub Private Vulnerability Reporting](https://github.com/Pyabunny/Alver/security/advisories/new)** 或发送邮件至维护者邮箱 <sakura520222@outlook.com> 进行私密披露。

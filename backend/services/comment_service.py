@@ -51,20 +51,20 @@ class CommentService:
             if self._is_english(output_language):
                 placeholder_body = f"""# 🔄 Reviewing...
 
-**Sakura AI** is analyzing this PR using **{strategy_name}** strategy, please wait...
+**Alver** is analyzing this PR using **{strategy_name}** strategy, please wait...
 
 ---
 
-*⏳ Sakura is thinking... This may take from a few seconds to minutes depending on code complexity.*
+*⏳ Alver is thinking... This may take from a few seconds to minutes depending on code complexity.*
 """
             else:
                 placeholder_body = f"""# 🔄 正在审查中...
 
-**Sakura AI** 正在使用 **{strategy_name}** 策略分析此 PR，请稍候...
+**Alver** 正在使用 **{strategy_name}** 策略分析此 PR，请稍候...
 
 ---
 
-*⏳ Sakura 正在思考中，这可能需要几十秒到几分钟，取决于代码量和复杂度*
+*⏳ Alver 正在思考中，这可能需要几十秒到几分钟，取决于代码量和复杂度*
 """
 
             # 使用 Issue Comment（可编辑、可删除）
@@ -234,7 +234,7 @@ class CommentService:
             if self._is_english(output_language):
                 error_body = f"""# ❌ Review Failed
 
-Sorry, Sakura encountered an error during review:
+Sorry, Alver encountered an error during review:
 
 ```
 {error_message}
@@ -249,7 +249,7 @@ Please check system logs or contact the administrator.
             else:
                 error_body = f"""# ❌ 审查失败
 
-抱歉，Sakura 在审查过程中出现错误：
+抱歉，Alver 在审查过程中出现错误：
 
 ```
 {error_message}
@@ -337,7 +337,7 @@ Please check system logs or contact the administrator.
             "name", "Code Review" if is_en else "代码审查"
         )
         report_title = (
-            "🌸 Sakura AI Review Report" if is_en else "🌸 Sakura AI 审查报告"
+            "Alver Review Report" if is_en else "Alver 审查报告"
         )
         lines.append(f"# {report_title} - {strategy_name}\n")
 
@@ -476,7 +476,7 @@ Please check system logs or contact the administrator.
             # 使用 create_review 一次性创建所有评论
             review = await asyncio.to_thread(
                 pr.create_review,
-                body=overall_body or "🌸 Sakura AI 代码审查",
+                body=overall_body or "Alver 代码审查",
                 event="COMMENT",
                 comments=comments,
             )

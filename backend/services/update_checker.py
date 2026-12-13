@@ -17,6 +17,7 @@ import httpx
 from loguru import logger
 
 from backend import __version__
+from backend.core.branding import canonical_repository
 from backend.core.log_sanitizer import sanitize_exception_text
 from backend.core.redis import get_async_redis
 from backend.core.time_service import format_rfc3339, now_utc
@@ -108,7 +109,7 @@ CACHE_KEY = "update:releases:cache"
 _GITHUB_HEADERS = {
     "Accept": "application/vnd.github+json",
     "X-GitHub-Api-Version": "2022-11-28",
-    "User-Agent": "SakuraAI-UpdateChecker",
+    "User-Agent": "Alver-UpdateChecker",
 }
 
 
@@ -140,7 +141,7 @@ class GitHubReleasesClient:
     """
 
     def __init__(self, repo: str, http: httpx.AsyncClient | None = None):
-        self._repo = repo
+        self._repo = canonical_repository(repo)
         self._http = http or httpx.AsyncClient(timeout=15.0)
 
     async def list_releases(self, per_page: int = 100) -> list[ReleaseInfo]:
@@ -232,7 +233,7 @@ class UpdateChecker:
     ):
         from backend.core.config import get_settings
 
-        self._repo = repo or get_settings().sakura_update_repo
+        self._repo = canonical_repository(repo or get_settings().sakura_update_repo)
         self._task: asyncio.Task | None = None
         self._inflight: asyncio.Task[dict] | None = None
         self._client = GitHubReleasesClient(self._repo)

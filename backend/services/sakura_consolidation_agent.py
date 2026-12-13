@@ -1,4 +1,4 @@
-"""Sakura 记忆合并 Agent
+"""Alver 记忆合并 Agent
 
 通过工具调用让 AI 自主读取反思、README、当前文件，
 然后通过 edit_file/write_file 精确修改 SAKURA.md 或 memory.md。
@@ -44,7 +44,7 @@ _WRITABLE_FILES = {"SAKURA.md", "memory.md"}
 
 
 class _SummaryRoleClient:
-    """Force Sakura consolidation calls through the summary role."""
+    """Force Alver consolidation calls through the summary role."""
 
     def __init__(self, client):
         self._client = client

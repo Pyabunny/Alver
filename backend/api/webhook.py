@@ -293,14 +293,14 @@ async def resolve_pr_number_for_ci(
 async def handle_check_run_event(payload: dict[str, Any]) -> JSONResponse:
     """处理 check_run.completed 事件：采集外部 CI（Checks API 类）失败详情。
 
-    过滤自身 Sakura Check Run；非 completed 动作忽略；解不出 pr_number 忽略。
+    过滤自身 Alver Check Run；非 completed 动作忽略；解不出 pr_number 忽略。
     所有异常吞掉，不影响其他 webhook 事件。
     """
     try:
         action = payload.get("action")
         if action != "completed":
             # 本期不处理 check_run.rerequested（re-run）：声明不支持，统一忽略。
-            # 未来支持时在此分支按 Sakura check name 重新提交 review。
+            # 未来支持时在此分支按 Alver check name 重新提交 review。
             logger.info("忽略 check_run 动作（不支持 rerequested 等）: {}", action)
             return JSONResponse(content={"status": "ignored", "action": action})
 
@@ -316,7 +316,7 @@ async def handle_check_run_event(payload: dict[str, Any]) -> JSONResponse:
             f"[check_run] completed 收到: name={name!r}, conclusion={conclusion!r}, head_sha={head_sha[:8]!r}"
         )
 
-        # 过滤自身 Check Run（主+副，避免把 Sakura 审查状态当外部失败）
+        # 过滤自身 Check Run（主+副，避免把 Alver 审查状态当外部失败）
         from backend.services.check_run_service import CheckRunService
 
         if name in CheckRunService.OWNED_CHECK_NAMES:
@@ -565,7 +565,7 @@ async def handle_pull_request_event(
             except Exception as e:
                 logger.warning(f"[webhook] 取消审查任务失败: {e}")
 
-            # 直接收敛该 commit 的 Sakura Check Run（不依赖 worker 存活）。
+            # 直接收敛该 commit 的 Alver Check Run（不依赖 worker 存活）。
             # 覆盖 worker 未启动/已退出/未到检查点的场景，避免悬挂 Check。
             try:
                 from backend.services.check_run_service import CheckRunService
@@ -1336,10 +1336,10 @@ async def _handle_label_checkbox_toggle_inner(
     # Lazy import to avoid circular dependency: webhook → label_service → github_app (webhook already imports it)
     from backend.services.label_service import label_service
 
-    # Quick check: is this a Sakura label comment?
+    # Quick check: is this an Alver label comment?
     if not label_service.is_sakura_label_comment(new_body):
         return JSONResponse(
-            content={"status": "ignored", "reason": "not a Sakura label comment"}
+            content={"status": "ignored", "reason": "not an Alver label comment"}
         )
 
     # Detect checkbox changes
@@ -1465,7 +1465,7 @@ async def handle_comment_edited_event(payload: dict[str, Any]) -> JSONResponse:
     """Handle issue_comment edited events to detect label checkbox toggles.
 
     When a user edits a comment in a PR and changes the checked state of a
-    label checkbox in a Sakura review comment, this handler applies or removes
+    label checkbox in an Alver review comment, this handler applies or removes
     the corresponding label on the PR.
     """
     try:
@@ -2320,7 +2320,7 @@ def _validate_pr_head_admission(
             client = github_app.get_repo_client(head_owner, head_name)
         if not client:
             return (
-                f"原 PR head 仓库 {head_repo_full_name} 未安装 Sakura-AI GitHub App，"
+                f"原 PR head 仓库 {head_repo_full_name} 未安装 Alver GitHub App，"
                 "无法直接写入原 PR。"
             )
 
@@ -2335,7 +2335,7 @@ def _validate_pr_head_admission(
         permissions = getattr(repo, "permissions", None)
         if isinstance(permissions, dict) and permissions.get("push") is False:
             return (
-                f"Sakura-AI GitHub App 对原 PR head 仓库 {head_repo_full_name} "
+                f"Alver GitHub App 对原 PR head 仓库 {head_repo_full_name} "
                 "没有 Contents 写入权限，无法直接修改原 PR。"
             )
     except Exception as exc:
@@ -2347,7 +2347,7 @@ def _validate_pr_head_admission(
         )
         return (
             f"无法访问原 PR head 仓库 {head_repo_full_name} 或分支 {head_branch}，"
-            "请确认仓库已安装 Sakura-AI GitHub App 且 PR 仍然有效。"
+            "请确认仓库已安装 Alver GitHub App 且 PR 仍然有效。"
         )
     return None
 

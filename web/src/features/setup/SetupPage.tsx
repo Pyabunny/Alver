@@ -187,7 +187,7 @@ function GateIntro({
     <>
       <a className="login-brand" href="/app/setup">
         <BrandMark size={28} />
-        <span>Sakura AI</span>
+        <span>Alver</span>
       </a>
       <h1>{title}</h1>
       <p className="login-description">{children}</p>
@@ -354,8 +354,8 @@ function SetupWizard() {
     if (
       !(await confirm({
         title: t(
-          "保存配置并启动 Sakura AI？",
-          "Save configuration and start Sakura AI?",
+          "保存配置并启动 Alver？",
+          "Save configuration and start Alver?",
         ),
         description: t(
           "系统将保存配置、创建管理员并重启应用。",
@@ -421,7 +421,7 @@ function SetupWizard() {
     return (
       <GateFrame
         intro={
-          <GateIntro title={t("初始化 Sakura AI", "Set up Sakura AI")}>
+          <GateIntro title={t("初始化 Alver", "Set up Alver")}>
             {t(
               "凭据存放在配置目录的 .setup-token 文件中。",
               "Find the credential in the .setup-token file inside the configuration directory.",
@@ -508,7 +508,7 @@ function SetupWizard() {
           <header className="setup-head">
             <a className="login-brand" href="/app/setup">
               <BrandMark size={28} />
-              <span>Sakura AI</span>
+              <span>Alver</span>
             </a>
             <h1>{t("配置工作空间", "Configure your workspace")}</h1>
             <p className="login-description">

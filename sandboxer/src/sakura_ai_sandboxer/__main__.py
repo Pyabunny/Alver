@@ -25,7 +25,7 @@ from .server import serve
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Sakura AI independent Agent sandbox daemon")
+    parser = argparse.ArgumentParser(description="Alver independent Agent sandbox daemon")
     parser.add_argument("--version", action="version", version=__version__)
     parser.add_argument("--socket", default=DEFAULT_SOCKET_PATH)
     parser.add_argument("--socket-root", default=None)

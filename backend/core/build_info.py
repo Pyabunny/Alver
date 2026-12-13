@@ -39,6 +39,17 @@ def _image_digest(value: str | None) -> str | None:
     return match.group("digest") if match is not None else None
 
 
+def deployed_web_repository() -> str:
+    """Keep the legacy catalog until the running image proves a package switch."""
+    from sakura_ai_updater.contract import REPOSITORIES, WEB_REPOSITORIES
+
+    image = os.environ.get("SAKURA_AI_IMAGE", "").strip()
+    repository = image.partition(":")[0]
+    if repository in WEB_REPOSITORIES and _image_digest(image):
+        return repository
+    return REPOSITORIES["web"]
+
+
 def get_build_info() -> dict[str, str | None]:
     """Return a safe, JSON-serialisable build identity projection."""
 
