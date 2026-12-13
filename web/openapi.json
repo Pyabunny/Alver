@@ -1,7 +1,7 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Sakura AI API",
+    "title": "Alver API",
     "version": "v1"
   },
   "paths": {

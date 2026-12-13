@@ -240,7 +240,7 @@ coverage limitations in the summary without inventing findings.
                 # 是否自动初始化（新仓库自动创建 .sakura/）
                 "auto_init": True,
                 # 自动初始化的提交信息
-                "init_commit_message": "chore: initialize .sakura/ directory for Sakura AI",
+                "init_commit_message": "chore: initialize .sakura/ directory for Alver",
             },
             # 目录结构约定
             "directory_convention": {
@@ -312,7 +312,7 @@ coverage limitations in the summary without inventing findings.
         # Review 评论模板（中文，默认）
         "review_templates": {
             "approve": """\
-## 🌸 Sakura AI 审查报告 - {strategy_name}
+## Alver 审查报告 - {strategy_name}
 
 ### ✅ **审查通过**
 
@@ -324,7 +324,7 @@ coverage limitations in the summary without inventing findings.
 {comment_summary}
 """,
             "request_changes": """\
-## 🌸 Sakura AI 审查报告 - {strategy_name}
+## Alver 审查报告 - {strategy_name}
 
 ### ❌ **请求变更**
 
@@ -338,7 +338,7 @@ coverage limitations in the summary without inventing findings.
 {comment_summary}
 """,
             "comment": """\
-## 🌸 Sakura AI 审查报告 - {strategy_name}
+## Alver 审查报告 - {strategy_name}
 
 ### 💬 **审查评论**
 
@@ -353,7 +353,7 @@ coverage limitations in the summary without inventing findings.
         # Review 评论模板（英文）
         "review_templates_en": {
             "approve": """\
-## 🌸 Sakura AI Review Report - {strategy_name}
+## Alver Review Report - {strategy_name}
 
 ### ✅ **Approved**
 
@@ -365,7 +365,7 @@ coverage limitations in the summary without inventing findings.
 {comment_summary}
 """,
             "request_changes": """\
-## 🌸 Sakura AI Review Report - {strategy_name}
+## Alver Review Report - {strategy_name}
 
 ### ❌ **Changes Requested**
 
@@ -379,7 +379,7 @@ coverage limitations in the summary without inventing findings.
 {comment_summary}
 """,
             "comment": """\
-## 🌸 Sakura AI Review Report - {strategy_name}
+## Alver Review Report - {strategy_name}
 
 ### 💬 **Review Comment**
 
@@ -565,7 +565,7 @@ using tools. Give the conclusion first, then actionable handling advice.
 """,
         # 自动评论模板（中文，默认）
         "comment_template": """\
-### Sakura AI · Issue 分析
+### Alver · Issue 分析
 
 {summary}
 
@@ -586,11 +586,11 @@ using tools. Give the conclusion first, then actionable handling advice.
 </details>
 
 ---
-*由 [Sakura AI](https://github.com/Sakura520222/Sakura-AI) 自动分析。*
+*由 [Alver](https://github.com/Pyabunny/Alver) 自动分析。*
 """,
         # 自动评论模板（英文）
         "comment_template_en": """\
-### Sakura AI · Issue Analysis
+### Alver · Issue Analysis
 
 {summary}
 
@@ -611,7 +611,7 @@ using tools. Give the conclusion first, then actionable handling advice.
 </details>
 
 ---
-*Automatically analyzed by [Sakura AI](https://github.com/Sakura520222/Sakura-AI).*
+*Automatically analyzed by [Alver](https://github.com/Pyabunny/Alver).*
 """,
     },
     # ---- 仓库扫描配置 ----

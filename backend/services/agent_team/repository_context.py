@@ -534,7 +534,7 @@ class RepositoryContext:
             )
         )
         for doc in self._instructions(directories):
-            # Global Sakura files retain their global scope even when a target
+            # Global Alver files retain their global scope even when a target
             # also visits that same directory as an ordinary ancestor.
             docs.setdefault(doc.path, doc)
         global_paths = ["CLAUDE.md", "AGENTS.md", ".sakura/AGENTS.md"]

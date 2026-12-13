@@ -1363,16 +1363,16 @@ class JobOrchestrator:
                         await outcome if inspect.isawaitable(outcome) else outcome
                     )
                     for image in removed:
-                        self._log(job, f"removed unused Sakura image: {image}", step="complete")
+                        self._log(job, f"removed unused Alver image: {image}", step="complete")
                     for warning in warnings:
                         self._log(
-                            job, f"Sakura image cleanup skipped: {warning}",
+                            job, f"Alver image cleanup skipped: {warning}",
                             level="warning", step="complete",
                         )
             except Exception as exc:
                 # Cleanup is maintenance, not part of the committed deployment.
                 self._log(
-                    job, f"Sakura image cleanup skipped: {exc}",
+                    job, f"Alver image cleanup skipped: {exc}",
                     level="warning", step="complete",
                 )
             finally:

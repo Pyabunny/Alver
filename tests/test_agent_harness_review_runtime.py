@@ -46,7 +46,7 @@ async def cancellation_scenario(
     cancel_event = asyncio.Event()
 
     async def model(messages, **kwargs):
-        if messages[0]["content"].startswith("You are Sakura's read-only subagent"):
+        if messages[0]["content"].startswith("You are Alver's read-only subagent"):
             child_entered.set()
             try:
                 await asyncio.Event().wait()

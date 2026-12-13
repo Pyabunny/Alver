@@ -75,15 +75,15 @@ function PublicFrame({
               <header>
                 <a href="/app/login" className="public-auth-brand">
                   <BrandMark />
-                  Sakura AI
+                  Alver
                 </a>
                 <LanguageSwitch />
               </header>
               {children}
               <footer>
-                Sakura AI ·{" "}
+                Alver ·{" "}
                 <a
-                  href="https://github.com/Sakura520222/Sakura-AI"
+                  href="https://github.com/Pyabunny/Alver"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
@@ -114,7 +114,7 @@ export function LoginFooter() {
       </select>
       <nav aria-label={t("相关链接", "Useful links")}>
         <a
-          href="https://github.com/Sakura520222/Sakura-AI"
+          href="https://github.com/Pyabunny/Alver"
           target="_blank"
           rel="noreferrer"
         >
@@ -280,7 +280,7 @@ function Login() {
       <section className="login-intro" aria-labelledby="login-title">
         <a className="login-brand" href="/app/login">
           <BrandMark size={28} />
-          <span>Sakura AI</span>
+          <span>Alver</span>
         </a>
         <h1 id="login-title">
           {mfa ? (

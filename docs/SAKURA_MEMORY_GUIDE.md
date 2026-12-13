@@ -1,14 +1,14 @@
-# 🧠 Sakura 项目记忆系统使用指南
+# 🧠 Alver 项目记忆系统使用指南
 
 > 基于 `.sakura/` 目录的自我反思、知识合并、结构化提取与上下文注入。
 
-← [文档索引](README.md) · [README](https://github.com/Sakura520222/Sakura-AI#readme)
+← [文档索引](README.md) · [README](https://github.com/Pyabunny/Alver#readme)
 
 ---
 
 ## 概述
 
-Sakura AI 内置项目记忆系统，通过 `.sakura/` 目录实现自我反思和知识积累。系统会在每次 PR 审查和 Issue 分析后自动记录经验，随审查次数增加，AI 对你的项目理解越来越深，审查质量持续提升。
+Alver 内置项目记忆系统，通过 `.sakura/` 目录实现自我反思和知识积累。系统会在每次 PR 审查和 Issue 分析后自动记录经验，随审查次数增加，AI 对你的项目理解越来越深，审查质量持续提升。
 
 **核心能力：**
 - 🔄 **自动反思**：每次审查后 AI 自主总结经验教训
@@ -26,9 +26,9 @@ Sakura AI 内置项目记忆系统，通过 `.sakura/` 目录实现自我反思�
 
 ```
 .sakura/
-├── SAKURA.md              # 项目概述（Sakura 自动维护）
-├── memory.md              # 精炼记忆（Sakura 自动维护）
-├── memory/                # 反思历史（Sakura 自动维护）
+├── SAKURA.md              # 项目概述（Alver 自动维护）
+├── memory.md              # 精炼记忆（Alver 自动维护）
+├── memory/                # 反思历史（Alver 自动维护）
 │   ├── 2026-04-20_PR187_cd02e2e.md
 │   ├── 2026-04-21_PR188_a1b2c3d.md
 │   └── ...
@@ -45,14 +45,14 @@ Sakura AI 内置项目记忆系统，通过 `.sakura/` 目录实现自我反思�
 
 | 路径 | 维护者 | 用途 | 注入方式 |
 |------|--------|------|----------|
-| `SAKURA.md` | 🤖 Sakura | 项目概述：技术栈、架构决策、已知问题、审查模式 | **直接注入**每次审查的 Prompt |
-| `memory.md` | 🤖 Sakura | 精炼记忆：近期审查模式、常见问题、经验教训 | **直接注入**每次审查的 Prompt |
-| `memory/` | 🤖 Sakura | 反思历史：每次审查后的深度反思记录 | 仅用于合并，不直接注入 |
-| `rules/` | 👤 用户 / 🤖 Sakura | 审查规则、编码规范、团队约定 | **RAG 索引**，AI 按需检索 |
-| `docs/` | 👤 用户 / 🤖 Sakura | 架构文档、设计决策、领域知识 | **RAG 索引**，AI 按需检索 |
-| `plans/` | 👤 用户 / 🤖 Sakura | 路线图、功能计划、经验沉淀 | **RAG 索引**，AI 按需检索 |
+| `SAKURA.md` | 🤖 Alver | 项目概述：技术栈、架构决策、已知问题、审查模式 | **直接注入**每次审查的 Prompt |
+| `memory.md` | 🤖 Alver | 精炼记忆：近期审查模式、常见问题、经验教训 | **直接注入**每次审查的 Prompt |
+| `memory/` | 🤖 Alver | 反思历史：每次审查后的深度反思记录 | 仅用于合并，不直接注入 |
+| `rules/` | 👤 用户 / 🤖 Alver | 审查规则、编码规范、团队约定 | **RAG 索引**，AI 按需检索 |
+| `docs/` | 👤 用户 / 🤖 Alver | 架构文档、设计决策、领域知识 | **RAG 索引**，AI 按需检索 |
+| `plans/` | 👤 用户 / 🤖 Alver | 路线图、功能计划、经验沉淀 | **RAG 索引**，AI 按需检索 |
 
-> 🤖 = Sakura 自动生成和维护，你通常不需要手动编辑
+> 🤖 = Alver 自动生成和维护，你通常不需要手动编辑
 > 👤 = 用户自定义内容，你可以自由添加和管理
 >
 > 初始化时默认会创建 `rules/`、`docs/`、`plans/` 的占位文档，可通过 `context_enhancement.sakura_memory.directory_convention.auto_create_subdirs` 关闭。知识提取 Agent 可能更新这些分类文档，但不会修改 `memory/` 目录下的反思原始记录。
@@ -61,7 +61,7 @@ Sakura AI 内置项目记忆系统，通过 `.sakura/` 目录实现自我反思�
 
 ## 三层知识积累机制
 
-Sakura 记忆系统采用三层知识架构，从宏观到微观逐层细化：
+Alver 记忆系统采用三层知识架构，从宏观到微观逐层细化：
 
 ### 第一层：项目概述（SAKURA.md）
 
@@ -93,7 +93,7 @@ Sakura 记忆系统采用三层知识架构，从宏观到微观逐层细化：
 
 ### 1. 初始化（首次审查时自动触发）
 
-当 Sakura 第一次审查你的仓库时（且 `context_enhancement.sakura_memory.initialization.auto_init` 开启），会自动初始化 `.sakura/` 目录：
+当 Alver 第一次审查你的仓库时（且 `context_enhancement.sakura_memory.initialization.auto_init` 开启），会自动初始化 `.sakura/` 目录：
 
 1. 收集仓库信息：语言统计、README 内容（最多 3000 字）、目录结构
 2. 调用 LLM 生成初始 `SAKURA.md`
@@ -103,14 +103,14 @@ Sakura 记忆系统采用三层知识架构，从宏观到微观逐层细化：
 
 提交信息示例：
 ```
-chore: initialize .sakura/ directory for Sakura AI
+chore: initialize .sakura/ directory for Alver
 ```
 
 > 💡 如果自动初始化未触发（如 `initialization.auto_init=false`），系统会在首次反思时自动补全初始化。
 
 ### 2. 反思（每次审查后）
 
-每次 PR 审查或 Issue 分析完成后，Sakura 会异步生成一篇反思：
+每次 PR 审查或 Issue 分析完成后，Alver 会异步生成一篇反思：
 
 1. 从审查评论中提取关键信息
 2. 调用 LLM 对以下维度进行反思：
@@ -142,7 +142,7 @@ chore(sakura): consolidate memory (reflection #5)
 
 ### 4. 知识提取（周期性触发）
 
-当 `context_enhancement.sakura_memory.knowledge_extraction.enabled=true` 时，Sakura 会按照 `knowledge_extraction.min_reflections`（默认 15）设定的间隔，周期性运行知识提取 Agent。2.12.0 起，知识提取不再是一次性开关，而是每当反思数量距上次提取达到间隔值时自动触发：
+当 `context_enhancement.sakura_memory.knowledge_extraction.enabled=true` 时，Alver 会按照 `knowledge_extraction.min_reflections`（默认 15）设定的间隔，周期性运行知识提取 Agent。2.12.0 起，知识提取不再是一次性开关，而是每当反思数量距上次提取达到间隔值时自动触发：
 
 1. 浏览 `.sakura/` 目录结构
 2. 读取 `memory/` 下的反思文件，提取可复用知识
@@ -164,7 +164,7 @@ chore(sakura): consolidate memory (reflection #5)
 
 ### 5. 注入（下次审查前）
 
-每次 PR 审查开始时，Sakura 自动将项目知识注入审查 Prompt：
+每次 PR 审查开始时，Alver 自动将项目知识注入审查 Prompt：
 
 ```
 ## 项目知识（来自 .sakura/ 目录）
@@ -182,7 +182,7 @@ AI 在完整的上下文中进行审查，从而提供更精准、更贴合项�
 
 ## 自定义文档目录
 
-`.sakura/` 下的 `rules/`、`docs/`、`plans/` 三个目录用于放置分类知识文档。用户可以手动维护这些文档，Sakura 也可以通过知识提取 Agent 将反思中的稳定经验沉淀到这些目录。系统会自动扫描这些目录下的 Markdown 文件，建立 RAG 向量索引。
+`.sakura/` 下的 `rules/`、`docs/`、`plans/` 三个目录用于放置分类知识文档。用户可以手动维护这些文档，Alver 也可以通过知识提取 Agent 将反思中的稳定经验沉淀到这些目录。系统会自动扫描这些目录下的 Markdown 文件，建立 RAG 向量索引。
 
 ### 推荐目录用途
 
@@ -213,7 +213,7 @@ AI 在完整的上下文中进行审查，从而提供更精准、更贴合项�
 
 ### WebUI 管理
 
-超级管理员可在 **WebUI → Sakura 记忆管理** 中管理仓库记忆：
+超级管理员可在 **WebUI → Alver 记忆管理** 中管理仓库记忆：
 
 - 查看已初始化仓库的 `.sakura/` 文件列表
 - 读取 `SAKURA.md`、`memory.md`、`memory/` 反思和分类文档内容
@@ -247,7 +247,7 @@ WebUI 保存文件会通过 GitHub 写入仓库，并记录管理员操作日志
 
 ## AI 工具
 
-Sakura 为 AI 提供了三个专用工具来访问 `.sakura/` 下的文档和反思历史：
+Alver 为 AI 提供了三个专用工具来访问 `.sakura/` 下的文档和反思历史：
 
 ### read_sakura_docs — 读取文档
 
@@ -277,7 +277,7 @@ Sakura 为 AI 提供了三个专用工具来访问 `.sakura/` 下的文档和反
 
 ## 配置参考
 
-所有配置项均可在 **WebUI → 全局配置页（`/config`）→ 策略节表单「上下文增强」→ Sakura 记忆卡片** 中调整（需要超级管理员权限）。
+所有配置项均可在 **WebUI → 全局配置页（`/config`）→ 策略节表单「上下文增强」→ Alver 记忆卡片** 中调整（需要超级管理员权限）。
 
 | 配置项（`strategy.context_enhancement.sakura_memory.*`） | 类型 | 默认值 | 说明 |
 |--------|------|--------|------|
@@ -305,7 +305,7 @@ Sakura 为 AI 提供了三个专用工具来访问 `.sakura/` 下的文档和反
 
 ### Q：我可以手动编辑 SAKURA.md 或 memory.md 吗？
 
-可以，但需要注意：Sakura 会在下次合并时更新这两个文件。如果你有想让 AI 始终记住的项目知识，建议放在 `rules/` 或 `docs/` 目录下；若启用了知识提取，Sakura 也可能在这些分类目录中创建或更新结构化知识文件。
+可以，但需要注意：Alver 会在下次合并时更新这两个文件。如果你有想让 AI 始终记住的项目知识，建议放在 `rules/` 或 `docs/` 目录下；若启用了知识提取，Alver 也可能在这些分类目录中创建或更新结构化知识文件。
 
 ### Q：反思文件会无限增长吗？
 
@@ -313,9 +313,9 @@ Sakura 为 AI 提供了三个专用工具来访问 `.sakura/` 下的文档和反
 
 ### Q：初始化后仓库里没有 rules/ 等目录？
 
-默认情况下，初始化会创建 `rules/`、`docs/`、`plans/` 子目录占位文档。如果关闭了 `directory_convention.auto_create_subdirs`，或仓库是在旧版本中初始化的，你可以直接在仓库中创建这些目录并放入 Markdown 文件，Sakura 会自动发现并索引。
+默认情况下，初始化会创建 `rules/`、`docs/`、`plans/` 子目录占位文档。如果关闭了 `directory_convention.auto_create_subdirs`，或仓库是在旧版本中初始化的，你可以直接在仓库中创建这些目录并放入 Markdown 文件，Alver 会自动发现并索引。
 
-### Q：Sakura 会自动修改 rules/docs/plans 里的用户文档吗？
+### Q：Alver 会自动修改 rules/docs/plans 里的用户文档吗？
 
 知识提取 Agent 可能会创建或更新 `rules/`、`docs/`、`plans/` 下的 Markdown 文件，用于沉淀反思中的稳定知识。它不会写入 `memory/` 目录。如果你希望完全手动维护分类文档，可以关闭 `knowledge_extraction.enabled`，或在 WebUI 中审查提取结果后再调整。
 
@@ -342,4 +342,4 @@ Sakura 为 AI 提供了三个专用工具来访问 `.sakura/` 下的文档和反
 
 ---
 
-*最后更新：2026-8-10 · 发现错误？[提 Issue](https://github.com/Sakura520222/Sakura-AI/issues)*
+*最后更新：2026-8-10 · 发现错误？[提 Issue](https://github.com/Pyabunny/Alver/issues)*

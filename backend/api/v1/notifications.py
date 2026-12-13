@@ -249,7 +249,7 @@ async def test_endpoint(
         resource_type="user",
         resource_id=user["user_id"],
         run_key=str(uuid.uuid4()),
-        title="Sakura-AI notification test",
+        title="Alver notification test",
         content="Your notification endpoint is ready.",
         recipient_ids=[int(user["user_id"])],
         payload={"endpoint_id": endpoint_id},

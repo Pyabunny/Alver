@@ -189,7 +189,7 @@ export default function AppShell() {
           <span className="brand-mark">
             <BrandMark />
           </span>
-          <span>Sakura AI</span>
+          <span>Alver</span>
         </NavLink>
         <nav className="primary-nav">{renderLinks(navigation)}</nav>
         <div className="sidebar-bottom">

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 936 468" width="936" height="468">
+  <title>Alver · GitHub code review</title>
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#19192f"/><stop offset="1" stop-color="#38375e"/></linearGradient>
+    <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.2" fill="#9d99cd" opacity=".28"/></pattern>
+  </defs>
+  <rect width="936" height="468" rx="26" fill="url(#bg)"/>
+  <rect width="936" height="468" rx="26" fill="url(#dots)"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="7">
+    <path d="M616 0V468M616 114Q616 154 657 154H742Q780 154 780 194V280Q780 317 740 317H660Q616 317 616 360" stroke="#aaa5e9"/>
+    <circle cx="616" cy="114" r="16" fill="#242442" stroke="#fff"/>
+    <circle cx="616" cy="360" r="16" fill="#242442" stroke="#fff"/>
+    <circle cx="780" cy="235" r="48" fill="#242442" stroke="#ff85aa"/>
+    <path d="m760 235 14 14 28-30" stroke="#ff85aa"/>
+  </g>
+  <g transform="translate(72 152) scale(1.8)">
+  <rect width="64" height="64" rx="16" fill="#242442"/>
+  <path d="M10 50 28 12h8l18 38H43L32 25 21 50Z" fill="#fff"/>
+  <path d="M24 50 32 33l8 17Z" fill="#ff85aa"/>
+</g>
+  <g font-family="Arial,Helvetica,sans-serif" fill="#fff">
+    <text x="203" y="248" font-size="108" font-weight="700" letter-spacing="-5">Alver</text>
+    <text x="76" y="318" font-size="24" fill="#dfdefd">Code review · Issues · Agents</text>
+  </g>
+</svg>

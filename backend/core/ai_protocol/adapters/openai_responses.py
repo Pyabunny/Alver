@@ -2,7 +2,7 @@
 
 Responses API 与 Chat Completions 不是 URL 差异：它使用 typed input/output
 items、``max_output_tokens``、``reasoning`` 与 typed SSE events。本适配器提供
-Sakura 内部 UnifiedRequest/UnifiedResponse 与 Responses wire format 的转换，
+Alver 内部 UnifiedRequest/UnifiedResponse 与 Responses wire format 的转换，
 使 OpenAI/xAI/Groq/MiniMax 等支持 Responses 的账号可作为独立协议参与故障转移。
 """
 

@@ -1,18 +1,18 @@
 # 安全与 MFA 指南
 
-> Sakura AI 多因素认证（MFA）、Passkeys/WebAuthn、安全中心与安全审计能力的使用与管理指南。
+> Alver 多因素认证（MFA）、Passkeys/WebAuthn、安全中心与安全审计能力的使用与管理指南。
 
-← [文档索引](README.md) · [README](https://github.com/Sakura520222/Sakura-AI#readme)
+← [文档索引](README.md) · [README](https://github.com/Pyabunny/Alver#readme)
 
 ---
 
-本文介绍 Sakura AI 的多因素认证（MFA）、Passkeys/WebAuthn、安全中心和安全审计能力。适用于部署管理员、超级管理员和需要启用二次验证的普通用户。
+本文介绍 Alver 的多因素认证（MFA）、Passkeys/WebAuthn、安全中心和安全审计能力。适用于部署管理员、超级管理员和需要启用二次验证的普通用户。
 
 ---
 
 ## 功能概览
 
-Sakura AI 支持以下安全能力：
+Alver 支持以下安全能力：
 
 - **TOTP 两步验证**：用户可在个人设置中扫描二维码绑定认证器 App。
 - **恢复码**：启用 TOTP 时生成一次性恢复码，用于认证器不可用时登录。
@@ -98,7 +98,7 @@ Passkey 可用于 WebUI 登录后的二次验证。Passkey 功能依赖浏览器
 | 配置项 | 默认值 | 说明 |
 |--------|--------|------|
 | `two_factor_enabled` | `true` | 是否允许用户启用两步验证 |
-| `two_factor_issuer` | `Sakura AI` | 认证器 App 中显示的发行方名称 |
+| `two_factor_issuer` | `Alver` | 认证器 App 中显示的发行方名称 |
 | `two_factor_pending_token_expire_minutes` | `10` | OAuth 后等待二次验证的临时 Token 有效期 |
 | `two_factor_verify_rate_limit` | `5/minute` | 二次验证接口限流规则 |
 | `two_factor_setup_rate_limit` | `10/minute` | TOTP 设置接口限流规则 |
@@ -112,7 +112,7 @@ Passkey 可用于 WebUI 登录后的二次验证。Passkey 功能依赖浏览器
 |--------|--------|------|
 | `passkeys_enabled` | `true` | 是否允许用户注册和使用 Passkeys/WebAuthn |
 | `passkeys_rp_id` | 空 | WebAuthn Relying Party ID；为空时使用应用域名 |
-| `passkeys_rp_name` | `Sakura AI` | WebAuthn Relying Party 显示名称 |
+| `passkeys_rp_name` | `Alver` | WebAuthn Relying Party 显示名称 |
 | `passkeys_origin` | 空 | WebAuthn 允许的 Origin；为空时根据应用域名和端口推导 |
 | `passkeys_allowed_origins` | 空 | WebAuthn 额外允许 Origin，多个值使用逗号或换行分隔；用于 Android 原生 Passkey 等场景 |
 | `passkeys_challenge_ttl_seconds` | `300` | WebAuthn challenge 有效期（范围 60-900） |
@@ -200,4 +200,4 @@ API v1 现已支持 Passkey 二次验证（`POST /auth/2fa/passkey/options` + `P
 
 ---
 
-*最后更新：2026-8-11 · 发现错误？[提 Issue](https://github.com/Sakura520222/Sakura-AI/issues)*
+*最后更新：2026-8-11 · 发现错误？[提 Issue](https://github.com/Pyabunny/Alver/issues)*

@@ -1561,7 +1561,7 @@ html:has(.settings-page.has-action-bar) {
   font-weight: 620;
   letter-spacing: -0.5px;
 }
-.settings-about-brand span:not(.sakura-brand-mark) {
+.settings-about-brand span {
   display: block;
   margin-top: 4px;
   font-size: 13px;

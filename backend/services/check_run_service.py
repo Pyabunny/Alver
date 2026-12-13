@@ -106,11 +106,11 @@ class CheckRunService:
         "reporting": ("正在生成报告", "Generating report"),
     }
     _STAGE_TITLE: dict[str, tuple[str, str]] = {
-        "fetching": ("Sakura AI 正在获取变更", "Sakura AI Fetching Changes"),
-        "indexing": ("Sakura AI 正在索引代码", "Sakura AI Indexing Code"),
-        "summary": ("Sakura AI 正在生成总结", "Sakura AI Generating Summary"),
-        "reviewing": ("Sakura AI 正在审查", "Sakura AI Reviewing"),
-        "reporting": ("Sakura AI 正在生成报告", "Sakura AI Generating Report"),
+        "fetching": ("Alver 正在获取变更", "Alver Fetching Changes"),
+        "indexing": ("Alver 正在索引代码", "Alver Indexing Code"),
+        "summary": ("Alver 正在生成总结", "Alver Generating Summary"),
+        "reviewing": ("Alver 正在审查", "Alver Reviewing"),
+        "reporting": ("Alver 正在生成报告", "Alver Generating Report"),
     }
     _STAGE_NAME: dict[str, tuple[str, str]] = {
         "fetching": ("获取变更", "Fetch changes"),
@@ -407,7 +407,7 @@ class CheckRunService:
             return
         try:
             is_en = self._is_english(output_language)
-            title = "Review Queued" if is_en else "Sakura AI 审查已排队"
+            title = "Review Queued" if is_en else "Alver 审查已排队"
             summary = (
                 f"PR #{pr_number} queued"
                 if is_en
@@ -440,7 +440,7 @@ class CheckRunService:
             desc_zh, desc_en = self._STAGE_DESC.get(stage, (stage, stage))
             stage_desc = desc_en if is_en else desc_zh
             title_zh, title_en = self._STAGE_TITLE.get(
-                stage, ("Sakura AI 正在审查", "Sakura AI Reviewing")
+                stage, ("Alver 正在审查", "Alver Reviewing")
             )
             title = title_en if is_en else title_zh
 
@@ -493,9 +493,9 @@ class CheckRunService:
 
             score_str = overall_score if overall_score is not None else "N/A"
             title = (
-                f"Sakura AI Review Completed · {decision_label}"
+                f"Alver Review Completed · {decision_label}"
                 if is_en
-                else f"Sakura AI 审查完成 · {decision_label}"
+                else f"Alver 审查完成 · {decision_label}"
             )
             if is_en:
                 summary = (
@@ -568,7 +568,7 @@ class CheckRunService:
             return
         try:
             is_en = self._is_english(output_language)
-            title = "Sakura AI Review Failed" if is_en else "Sakura AI 审查失败"
+            title = "Alver Review Failed" if is_en else "Alver 审查失败"
             stage_desc = self._failed_stage_label(failed_stage, is_en)
             ref_part = f" · Ref {error_reference}" if error_reference else ""
             ref_part_zh = f" · 故障编号 {error_reference}" if error_reference else ""
@@ -620,7 +620,7 @@ class CheckRunService:
             return
         try:
             is_en = self._is_english(output_language)
-            title = "Sakura AI Review Cancelled" if is_en else "Sakura AI 审查已取消"
+            title = "Alver Review Cancelled" if is_en else "Alver 审查已取消"
             reason_zh, reason_en = self._CANCEL_REASON_TEXT.get(
                 cancel_reason, self._CANCEL_REASON_TEXT["unknown"]
             )
@@ -662,7 +662,7 @@ class CheckRunService:
             return
         try:
             is_en = self._is_english(output_language)
-            title = "Review Skipped" if is_en else "Sakura AI 审查已跳过"
+            title = "Review Skipped" if is_en else "Alver 审查已跳过"
             summary = reason if reason else ("Skipped" if is_en else "已跳过")
             await self._find_or_create(
                 run_key,
@@ -726,9 +726,9 @@ class CheckRunService:
         try:
             is_en = self._is_english(output_language)
             title = (
-                "Sakura AI Tool Analysis In Progress"
+                "Alver Tool Analysis In Progress"
                 if is_en
-                else "Sakura AI 工具分析中"
+                else "Alver 工具分析中"
             )
             ctx_pct = self._context_pct(snapshot)
             summary = (
@@ -769,21 +769,21 @@ class CheckRunService:
             is_en = self._is_english(output_language)
             if conclusion == "success":
                 title = (
-                    "Sakura AI Tool Analysis Completed"
+                    "Alver Tool Analysis Completed"
                     if is_en
-                    else "Sakura AI 工具分析完成"
+                    else "Alver 工具分析完成"
                 )
             elif conclusion == "cancelled":
                 title = (
-                    "Sakura AI Tool Analysis Cancelled"
+                    "Alver Tool Analysis Cancelled"
                     if is_en
-                    else "Sakura AI 工具分析已取消"
+                    else "Alver 工具分析已取消"
                 )
             else:
                 title = (
-                    "Sakura AI Tool Analysis Failed"
+                    "Alver Tool Analysis Failed"
                     if is_en
-                    else "Sakura AI 工具分析失败"
+                    else "Alver 工具分析失败"
                 )
             summary = self._analysis_summary(
                 snapshot, conclusion, cancel_reason, error_reference, is_en
@@ -831,7 +831,7 @@ class CheckRunService:
             return
         try:
             is_en = self._is_english(output_language)
-            title = "Sakura AI Found Some Issues" if is_en else "Sakura AI 发现一些问题"
+            title = "Alver Found Some Issues" if is_en else "Alver 发现一些问题"
             summary = self._findings_summary(severity_counts, total_count, is_en)
             text = self._render_findings(
                 severity_counts=severity_counts,
@@ -878,16 +878,16 @@ class CheckRunService:
         try:
             is_en = self._is_english(output_language)
             if conclusion == "neutral":
-                title = "Sakura AI Found Some Issues" if is_en else "Sakura AI 发现一些问题"
+                title = "Alver Found Some Issues" if is_en else "Alver 发现一些问题"
             elif conclusion == "cancelled":
                 title = (
-                    "Sakura AI Findings Cancelled" if is_en else "Sakura AI 发现已取消"
+                    "Alver Findings Cancelled" if is_en else "Alver 发现已取消"
                 )
             else:
                 title = (
-                    "Sakura AI Findings Failed to Publish"
+                    "Alver Findings Failed to Publish"
                     if is_en
-                    else "Sakura AI 发现发布失败"
+                    else "Alver 发现发布失败"
                 )
             summary = self._findings_summary_final(
                 severity_counts,
@@ -1015,7 +1015,7 @@ class CheckRunService:
             reason_zh, reason_en = self._CANCEL_REASON_TEXT.get(
                 cancel_reason, self._CANCEL_REASON_TEXT["unknown"]
             )
-            title = "Sakura AI Review Cancelled" if is_en else "Sakura AI 审查已取消"
+            title = "Alver Review Cancelled" if is_en else "Alver 审查已取消"
             summary = (
                 f"Review cancelled · {reason_en}"
                 if is_en

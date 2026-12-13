@@ -197,7 +197,7 @@ async def load_issue_comments_for_context(
 
 
 async def load_sakura_memory(repo_owner: str, repo_name: str) -> dict:
-    """加载仓库对应的 Sakura 记忆上下文及 GitHub repo 对象。"""
+    """加载仓库对应的 Alver 记忆上下文及 GitHub repo 对象。"""
     repo_full_name = f"{repo_owner}/{repo_name}"
     result: dict = {"text": "", "github_repo": None, "sakura_ref": None}
     try:
@@ -210,7 +210,7 @@ async def load_sakura_memory(repo_owner: str, repo_name: str) -> dict:
         client = github_app.get_repo_client(repo_owner, repo_name)
         if not client:
             logger.info(
-                "Agent 未注入 Sakura 记忆: 无法获取 GitHub 客户端 ({})",
+                "Agent 未注入 Alver 记忆: 无法获取 GitHub 客户端 ({})",
                 repo_full_name,
             )
             return result
@@ -228,7 +228,7 @@ async def load_sakura_memory(repo_owner: str, repo_name: str) -> dict:
         )
         if not context:
             logger.info(
-                "Agent 未注入 Sakura 记忆: 仓库无可用上下文 ({})", repo_full_name
+                "Agent 未注入 Alver 记忆: 仓库无可用上下文 ({})", repo_full_name
             )
             return result
 
@@ -239,14 +239,14 @@ async def load_sakura_memory(repo_owner: str, repo_name: str) -> dict:
             parts.append(f"### memory.md\n{context['memory_md']}")
 
         logger.info(
-            "Agent 已注入 Sakura 记忆: repo={}, files={}",
+            "Agent 已注入 Alver 记忆: repo={}, files={}",
             repo_full_name,
             ", ".join(context.keys()),
         )
         result["text"] = "\n\n".join(parts)
     except Exception as e:
         logger.warning(
-            "Agent 加载 Sakura 记忆失败: repo={}, error={}", repo_full_name, e
+            "Agent 加载 Alver 记忆失败: repo={}, error={}", repo_full_name, e
         )
     return result
 
@@ -481,7 +481,7 @@ async def _load_pr_review_reference_context(
     repo_full_name: str | None,
     issue_number: int | None,
 ) -> str:
-    """Render persisted Sakura PR Review data as untrusted reference text."""
+    """Render persisted Alver PR Review data as untrusted reference text."""
     review = await db.get(PRReview, source_id) if source_id else None
     if review is None and repo_full_name and issue_number:
         owner, _, name = repo_full_name.partition("/")

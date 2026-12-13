@@ -2,7 +2,7 @@
 
 > Issue 分析如何处理正文、评论和图片，怎样判断 Issue 关系，以及如何配置 PR 与 Issue 的语义关联。
 
-← [文档索引](README.md) · [README](https://github.com/Sakura520222/Sakura-AI#readme)
+← [文档索引](README.md) · [README](https://github.com/Pyabunny/Alver#readme)
 
 ## Issue 分析
 
@@ -102,7 +102,7 @@ MySQL 自动结构迁移会幂等地将 `issue_analyses.issue_relations` 和 `is
 
 ## English summary
 
-Sakura AI adjusts Issue investigation depth to the report's completeness, impact and complexity. Depending on configuration, it can apply high-confidence labels, assign repository collaborators, improve titles and publish analysis comments. Output follows the `<SAKURA_ISSUE_ANALYSIS>` protocol with multi-round repair and safe degradation for invalid results. Comments default to concise Chinese or English conclusions and recommended actions. Custom templates remain supported; `{summary}` and `{feasibility}` are required, while other supported variables are optional. Screenshots in Issue bodies and comments are downloaded using GitHub credentials. Images over 5 MiB are compressed toward 500 KiB. Image analysis requires both the model's image-input capability and the WebUI configuration-center switch. The legacy `/config` entry remains compatible and redirects to the corresponding settings page.
+Alver adjusts Issue investigation depth to the report's completeness, impact and complexity. Depending on configuration, it can apply high-confidence labels, assign repository collaborators, improve titles and publish analysis comments. Output follows the `<SAKURA_ISSUE_ANALYSIS>` protocol with multi-round repair and safe degradation for invalid results. Comments default to concise Chinese or English conclusions and recommended actions. Custom templates remain supported; `{summary}` and `{feasibility}` are required, while other supported variables are optional. Screenshots in Issue bodies and comments are downloaded using GitHub credentials. Images over 5 MiB are compressed toward 500 KiB. Image analysis requires both the model's image-input capability and the WebUI configuration-center switch. The legacy `/config` entry remains compatible and redirects to the corresponding settings page.
 
 Before the main analysis, the relationship workflow checks open Issues for `duplicate`, `related` or `none`. It checks closed Issues for `previously_resolved`, `regression`, `duplicate_closed`, `previously_rejected` or `related` only when no open duplicate has been verified. Similar titles alone cannot make independent workflow events duplicates. Decisions require confidence, a reason, similarities, differences and traceable source quotes. The main model cannot override verification. Results are stored in `issue_relations` and exposed through the API, comments and detail pages; `duplicate_of` remains for compatibility.
 

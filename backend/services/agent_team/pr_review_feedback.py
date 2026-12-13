@@ -1,4 +1,4 @@
-"""Bridge Sakura PR review results back into Agent Team tasks."""
+"""Bridge Alver PR review results back into Agent Team tasks."""
 
 from __future__ import annotations
 
@@ -56,7 +56,7 @@ def parse_blocking_severities(value: Any) -> set[str]:
 
 
 async def schedule_agent_pr_review_iteration(task_id: int, review_id: int) -> Any:
-    """Schedule an Agent Team iteration for Sakura PR review feedback."""
+    """Schedule an Agent Team iteration for Alver PR review feedback."""
     from backend.workers.agent_team_worker import (
         submit_agent_team_pr_review_iteration,
     )
@@ -89,7 +89,7 @@ def classify_agent_pr_review_outcome(
 
 
 class AgentTeamPRReviewFeedbackService:
-    """Apply completed Sakura PR review results to matching Agent Team tasks."""
+    """Apply completed Alver PR review results to matching Agent Team tasks."""
 
     async def handle_review_completed(self, review_id: int) -> bool:
         result = await self.handle_review_completed_with_result(review_id)
@@ -149,7 +149,7 @@ class AgentTeamPRReviewFeedbackService:
                 task_id=task_id,
                 source=AgentTeamFeedbackSource.SAKURA_PR_REVIEW.value,
                 external_id=external_id,
-                author="Sakura PR Review",
+                author="Alver PR Review",
                 content=self._format_feedback(review, comments, outcome),
                 resolved=0,
             )
@@ -170,7 +170,7 @@ class AgentTeamPRReviewFeedbackService:
             if outcome == AgentPRReviewOutcome.WAITING_HUMAN:
                 task.status = AgentTeamTaskStatus.WAITING_HUMAN.value
                 task.current_phase = AgentTeamTaskStatus.WAITING_HUMAN.value
-                task.error_message = "Sakura PR Review 结果需要人工确认。"
+                task.error_message = "Alver PR Review 结果需要人工确认。"
                 await session.commit()
                 return AgentPRReviewFeedbackResult(
                     True,
@@ -331,7 +331,7 @@ class AgentTeamPRReviewFeedbackService:
         outcome: AgentPRReviewOutcome,
     ) -> str:
         lines = [
-            "Sakura PR Review completed.",
+            "Alver PR Review completed.",
             f"Outcome: {outcome.value}",
             f"Review ID: {review.id}",
             f"Decision: {getattr(review, 'decision', None) or 'unknown'}",

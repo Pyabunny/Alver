@@ -2,13 +2,13 @@
 
 > Claude Code Agent 工具系统的 Python 实现参考与最佳实践。
 
-← [文档索引](README.md) · [README](https://github.com/Sakura520222/Sakura-AI#readme)
+← [文档索引](README.md) · [README](https://github.com/Pyabunny/Alver#readme)
 
 ---
 
 本文档提取自当前仓库中 Claude Code Agent 的工具系统，重点覆盖文件读取、文件写入、精确编辑、搜索、命令执行等能力，并整理为可迁移到 Python 项目的完整实现思路与参考代码。
 
-> Sakura 当前行为以[仓库规则与 Skills 使用文档](AGENT_REPOSITORY_CONTEXT.md)为准：Skills 按需加载且只能收窄已有工具范围，正常任务在既有 Sandbox 内自主运行，不新增逐工具人工审批。下文的授权、fork、hooks 等外部实现是研究参考，不代表 Sakura 已实现或需要照搬。
+> Alver 当前行为以[仓库规则与 Skills 使用文档](AGENT_REPOSITORY_CONTEXT.md)为准：Skills 按需加载且只能收窄已有工具范围，正常任务在既有 Sandbox 内自主运行，不新增逐工具人工审批。下文的授权、fork、hooks 等外部实现是研究参考，不代表 Alver 已实现或需要照搬。
 
 > 主要参考源码：
 >
@@ -55,7 +55,7 @@ LLM tool_use
 
 迁移到 Python 项目时，建议保留这个生命周期，而不是把所有逻辑写成简单函数。
 
-### 1.1 Sakura Agent Team 当前工具集
+### 1.1 Alver Agent Team 当前工具集
 
 Agent Team 当前内置工具覆盖代码阅读、编辑、验证、审查和项目知识读取：
 
@@ -370,7 +370,7 @@ def assert_file_not_modified_since_read(
 5. 危险目录或文件需要显式权限，例如 `.git`、`.vscode`、`.idea`、`.claude`、`.gitconfig`、shell rc 文件等。
 6. 读取设备文件如 `/dev/zero`、`/dev/random`、`/dev/stdin` 需禁止，避免阻塞或无限输出。
 
-Sakura Agent Team 在此基础上增加了面向自动修复任务的边界：
+Alver Agent Team 在此基础上增加了面向自动修复任务的边界：
 
 - 工具上下文绑定到 `agent_team_workspace_root` 下的隔离工作区。
 - 文件工具只能访问当前任务工作区内路径。
@@ -379,7 +379,7 @@ Sakura Agent Team 在此基础上增加了面向自动修复任务的边界：
 - `detect_project` 可给出候选依赖安装和验证命令，但不能绕过命令安全策略。
 - `check_changes` 使用 Git diff/status 帮助 Agent 和审查 Agent 理解累计变更。
 - `revert_file` 用于撤销单文件错误修改，降低自动编辑风险。
-- Sakura docs/memory 工具只读访问仓库 `.sakura/` 知识，不提供写入能力。
+- Alver docs/memory 工具只读访问仓库 `.sakura/` 知识，不提供写入能力。
 
 ### 5.2 Python 权限模型
 
@@ -1595,4 +1595,4 @@ print(
 
 ---
 
-*最后更新：2026-09-07 · 发现错误？[提 Issue](https://github.com/Sakura520222/Sakura-AI/issues)*
+*最后更新：2026-09-07 · 发现错误？[提 Issue](https://github.com/Pyabunny/Alver/issues)*

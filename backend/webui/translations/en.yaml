@@ -1,4 +1,4 @@
-# Sakura AI - English Translation File
+# Alver - English Translation File
 # Translation keys use dot-separated hierarchical structure
 
 # Migrated console API action feedback / 控制台 API 操作反馈
@@ -311,7 +311,7 @@ config:
   backup_import_title: "Import Configuration"
   backup_import_desc: "The file is checked for format, allowed keys, value types, connection parameters, and AI endpoint safety before its included categories are restored exactly. Infrastructure settings may require a restart."
   backup_file: "Backup File"
-  backup_file_help: "Only JSON exported by Sakura AI is supported, up to 5 MiB."
+  backup_file_help: "Only JSON exported by Alver is supported, up to 5 MiB."
   backup_replace_ack: "I understand that each included category will be restored exactly, and current settings absent from that category in the backup will be deleted."
   backup_import_confirm: "Import this backup and replace the configuration categories it contains?"
   backup_import_button: "Validate and Import"
@@ -323,7 +323,7 @@ config:
   user_backup_import_title: "Import User Information"
   user_backup_import_desc: "Users are matched by Telegram ID first and GitHub username second. Users in the backup are added or updated; users absent from the backup are not deleted."
   user_backup_import_confirm: "Import this user information backup? Personal configuration and MFA data may replace settings for matched users."
-  user_backup_file_help: "Only user-information JSON exported by Sakura AI is supported, up to 5 MiB."
+  user_backup_file_help: "Only user-information JSON exported by Alver is supported, up to 5 MiB."
   user_backup_replace_ack: "I understand that this file contains sensitive identity and MFA data; personal configuration, two-factor settings, and passkeys for matched users will be imported."
   user_backup_import_button: "Validate and Import User Information"
   ai_subtitle: "Manage AI provider accounts, protocol endpoints, models, and fallback chains."
@@ -350,7 +350,7 @@ config:
   ai_context_models: "Built-in recommended models"
   ai_supported_protocols: "Supported protocols"
   ai_role_bindings: "Role Bindings & Failover"
-  ai_role_bindings_desc: "Use role bindings to choose primary and fallback accounts for main, summary, and Agent Team. On failure Sakura retries, compacts context, and falls back across protocols in order."
+  ai_role_bindings_desc: "Use role bindings to choose primary and fallback accounts for main, summary, and Agent Team. On failure Alver retries, compacts context, and falls back across protocols in order."
   ai_add_fallback: "Add Fallback"
   ai_primary_account: "Primary Account"
   ai_fallback_account: "Fallback Account"
@@ -368,7 +368,7 @@ config:
   ai_fallback_max_candidates: "Max Candidate Models"
   ai_fallback_sticky_candidate: "Sticky Last-Winning Candidate (per role)"
   ai_context_management: "Context Management"
-  ai_context_management_desc: "Each model's advanced configuration determines its context window. When enabled, Sakura summarizes history with the active candidate model as its window approaches capacity."
+  ai_context_management_desc: "Each model's advanced configuration determines its context window. When enabled, Alver summarizes history with the active candidate model as its window approaches capacity."
   ai_observability_capture: "Sensitive observability capture"
   ai_capture_reasoning: "Encrypt provider-exposed reasoning or summaries"
   ai_capture_request_response: "Encrypt effective request and response projections"
@@ -698,7 +698,7 @@ config:
     agent_team_min_priority: "Minimum Issue priority requirement for candidate tasks"
     agent_team_feasibility_keywords: "Keywords for judging if an Issue is auto-fixable (comma-separated)"
     agent_team_draft_pr: "Create PRs in Draft mode, needs manual mark as Ready"
-    agent_team_pr_closed_loop_enabled: "When enabled, Agent-created PRs auto-judge pass/iterate/wait-for-human based on Sakura PR review results"
+    agent_team_pr_closed_loop_enabled: "When enabled, Agent-created PRs auto-judge pass/iterate/wait-for-human based on Alver PR review results"
     agent_team_pr_review_pass_score: "Agent PR review pass score threshold (1-10); below this score the Agent iterates"
     agent_team_pr_review_blocking_severities: "Review severity levels that block Agent PR approval, comma-separated"
     agent_team_run_tests: "Auto-run verification commands before committing"
@@ -1279,7 +1279,7 @@ version_manager:
   preflight_error: "Preflight failed: {error}"
   update_status: "Update status: {state}"
   update_submit_failed: "Failed to submit update: {error}"
-  update_progress_title: "Updating Sakura AI"
+  update_progress_title: "Updating Alver"
   update_progress_preparing: "Preparing update"
   update_progress_description: "Do not shut down the host or change deployment settings while the update runs."
   update_progress_reconnecting: "The service is restarting; reconnecting to the update job..."
@@ -1386,7 +1386,7 @@ system_config:
   time_system: "Detected system timezone"
   time_utc: "Current UTC"
   time_local: "Current application time"
-  time_restart_hint: "This setting only controls Sakura AI logs, pages, notifications, and calendar display; it never changes the host clock or system timezone. Restart the application after saving so every process uses the same zone."
+  time_restart_hint: "This setting only controls Alver logs, pages, notifications, and calendar display; it never changes the host clock or system timezone. Restart the application after saving so every process uses the same zone."
   danger_zone: "Danger Zone"
   database_reset_title: "Permanently Clear Database"
   database_reset_desc: "Permanently remove every persistent object from the current database's default schema and return this deployment to first-run Setup. No backup is created."
@@ -1476,7 +1476,7 @@ system_config:
   key_smtp_from: "SMTP From Address"
   key_smtp_from_desc: "Sender address used for notifications."
   key_smtp_from_name: "SMTP From Name"
-  key_smtp_from_name_desc: "Display name shown in the email From header; defaults to Sakura-AI."
+  key_smtp_from_name_desc: "Display name shown in the email From header; defaults to Alver."
   key_smtp_security: "SMTP Security Mode"
   key_smtp_security_desc: "SSL/TLS (implicit TLS, usually port 465), STARTTLS (usually port 587), or no encryption (trusted internal relays only)."
   smtp_security_ssl: "SSL/TLS (implicit TLS, 465)"
@@ -1705,7 +1705,7 @@ strategy:
   save_pr_summary: "Save PR summary templates"
   scan_section: "Repository Scan Prompt"
   scan_prompt_desc: "Scan system prompt focus (English). Instruction hierarchy, the SAKURA_SCAN envelope protocol, and output-language rules are injected by code; configure the audit focus here only."
-  sakura_memory_section: "Sakura Memory"
+  sakura_memory_section: "Alver Memory"
   sakura_enabled: "Enable memory system"
   sakura_consolidation_interval: "Reflection rounds to trigger consolidation"
   sakura_max_memory_chars: "memory.md max characters"
@@ -1882,7 +1882,7 @@ star_aid:
   repo_enable_failed: "Failed to enable repository"
   not_displayed: "Not displayed"
   status_panel: "My mutual-aid status"
-  status_panel_hint: "After authorization, Sakura AI supports other participants' open-source projects on your behalf."
+  status_panel_hint: "After authorization, Alver supports other participants' open-source projects on your behalf."
   manage_my_repositories: "Manage my repositories"
   displayed_count: "{count} displayed"
   search_my_repositories: "Search my repositories"
@@ -2135,7 +2135,7 @@ config_center:
     medium: "Medium"
     low: "Low"
     search_in_files: "File content search"
-    sakura_memory: "Sakura memory"
+    sakura_memory: "Alver memory"
     initialization: "Initialization"
     git_tools: "Git tools"
     ci_failure_injection: "CI failure context"
@@ -2576,6 +2576,7 @@ webui_v2:
   m_084b62b4ca1f: Last activity
   m_0875453a42ed: Restore this backup?
   m_0878ef3bda47: All features
+  m_08c73609dfb0: Set up Alver
   m_08d238289a05: No credential
   m_09505f8fe7d0: Newest
   m_095ccc8edbd2: Cache write
@@ -2684,6 +2685,7 @@ webui_v2:
   m_1894fae6d3ad: Checkout amount (minor units)
   m_18cf0995f245: Alert threshold (Credits)
   m_18db84d8266d: All activity
+  m_18f8f0bd3051: Restart Alver?
   m_19091cd509ef: Clear completed records
   m_19122d49bba0: Choose model
   m_192ffed7a00f: Legal information
@@ -2995,7 +2997,6 @@ webui_v2:
   m_4645b7255e43: Entry type
   m_46540577aa57: Issue analyses
   m_46d20e8a21a9: Created
-  m_470b613b9ef5: Save configuration and start Sakura AI?
   m_4746510edad3: Analyze this issue again?
   m_476838497525: User authorization GitHub App
   m_4782dc2653f1: Terms of service
@@ -3212,7 +3213,6 @@ webui_v2:
   m_686fee1b5706: Require verification globally
   m_687d91fc8373: Calls
   m_68c1ce795077: Positive adds Credits; negative deducts Credits.
-  m_69111a804bd0: Probe active database/Redis connections, look up GitHub App slugs, restart Sakura AI or reset the database.
   m_6939a2ad1767: Minor
   m_69508886259c: File content
   m_695e6de8da1d: Repository scan
@@ -3263,13 +3263,14 @@ webui_v2:
   m_70a9668db793: Repository status
   m_70abb21f80f0: Management
   m_70f297fbb035: The complete deployment outcome is not verified. Check Host Updater and the running version.
-  m_7116eb963cce: Restart Sakura AI?
+  m_7107bc0670d0: Choose a valid JSON backup exported by Alver.
   m_712da14e1299: Showing the latest 100 sessions you can access.
   m_7161bc9b15d6: Select plan {0}
   m_716fc9ccde94: Plans & pricing
   m_719761aca7bb: Approval & blocking policy
   m_71cf81dc997a: JSON file, up to
   m_72030606ccba: Describe what you would like the Agent to adjust…
+  m_7266922ab5a8: Probe active database/Redis connections, look up GitHub App slugs, restart Alver or reset the database.
   m_7266fee0533a: Discard unsaved changes for this model?
   m_726b0c0ee548: Details
   m_72722cf19fce: Retry failed deliveries
@@ -3390,7 +3391,6 @@ webui_v2:
   m_8552d1d5fe7d: All files
   m_85b4b7eed2d6: Pending reconciliation
   m_85fd3a9a67d8: Activity
-  m_8627635af1a1: Set up Sakura AI
   m_86328ff6d7c2: This repository may no longer be included in your GitHub App installation.
   m_86393d4ce477: Severity
   m_8648fe228267: All roles
@@ -3421,7 +3421,6 @@ webui_v2:
   m_88e1e7b9bdf4: Sign-in OAuth Client Secret
   m_88e43b583283: 'Default: {0}'
   m_89008ab5317f: Reviews will appear here when your GitHub App receives a pull request.
-  m_891db4eff48c: Choose a valid JSON backup exported by Sakura AI.
   m_8958a5748a0c: Use for new version
   m_895edfb232f3: Discard unsaved changes?
   m_8987b3644c19: PR reviews per day
@@ -3632,6 +3631,7 @@ webui_v2:
   m_a717906cbfa6: Call kind
   m_a75042ac2561: Clear failed records?
   m_a76e1280f4f7: Total
+  m_a78693a056f3: Manage the accounts and repositories Alver can access.
   m_a7bd7c2acfd6: Save your recovery codes
   m_a7f5c0e6f13c: Analysis submitted
   m_a7f8e61799e8: Could not load these model settings. Check the model ID.
@@ -4064,6 +4064,7 @@ webui_v2:
   m_e8133076baf0: Source details
   m_e81d1bacf19a: Validation output
   m_e8258905c572: Decision rationale
+  m_e830bc209b6d: Save configuration and start Alver?
   m_e861c71d8b10: This task is not accepting feedback in its current state.
   m_e9d5acf28b04: Private
   m_e9e5c315db2e: Could not load accounts or provider catalog.
@@ -4102,7 +4103,6 @@ webui_v2:
   m_efcab8534ad5: Reported usage meter
   m_f058f39b0f9c: Must be ≤ max interval
   m_f07cfbf0dd72: Plan
-  m_f0844827ffa2: Manage the accounts and repositories Sakura AI can access.
   m_f0e8068d8670: Database reset confirmation
   m_f0f3427759b9: The preflight or update request did not complete. Check the target and Host Updater status.
   m_f0fa89b30224: Loading

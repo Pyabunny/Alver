@@ -359,7 +359,7 @@ def test_guidance_body_is_verbatim_and_ids_are_metadata_only():
 
 
 def test_production_agent_prompt_is_static_english_and_user_builder_is_dynamic():
-    assert "You are Sakura" in IMPLEMENTATION_SYSTEM_PROMPT
+    assert "You are Alver" in IMPLEMENTATION_SYSTEM_PROMPT
     assert "任务" not in IMPLEMENTATION_SYSTEM_PROMPT
     assert "管理员指导" not in IMPLEMENTATION_SYSTEM_PROMPT
     user_message = build_implementation_user_message(
@@ -372,7 +372,7 @@ def test_production_agent_prompt_is_static_english_and_user_builder_is_dynamic()
     assert "<task_request>" in user_message
     assert "Fix parser" in user_message
     assert "review note" in user_message
-    assert "You are Sakura" not in user_message
+    assert "You are Alver" not in user_message
 
 
 def test_agent_prompt_escapes_untrusted_structure_markers():

@@ -24,7 +24,7 @@ const databaseFailure = {
 
 const localizedCopy = {
   en: {
-    setupHeading: "Set up Sakura AI",
+    setupHeading: "Set up Alver",
     workspaceHeading: "Configure your workspace",
     credential: "Setup credential",
     continue: "Continue",
@@ -36,7 +36,7 @@ const localizedCopy = {
     complete: "Setup complete",
   },
   "zh-CN": {
-    setupHeading: "初始化 Sakura AI",
+    setupHeading: "初始化 Alver",
     workspaceHeading: "配置工作空间",
     credential: "初始化凭据",
     continue: "继续",

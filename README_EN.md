@@ -1,8 +1,8 @@
 <div align="center">
 
-# 🌸 Sakura AI
+# Alver
 
-<a href="res/cover-google.png"><img src="res/cover-google.png" alt="Sakura AI cover" width="936" height="468"></a>
+<a href="res/alver.svg"><img src="res/alver.svg" alt="Alver cover" width="936" height="468"></a>
 
 GitHub PR reviews, Issue analysis and Agent-assisted fixes
 
@@ -10,15 +10,17 @@ GitHub PR reviews, Issue analysis and Agent-assisted fixes
 
 **English** | [中文](README.md)
 
-[![Version](https://img.shields.io/badge/Version-3.2.7-blue.svg)](https://github.com/Sakura520222/Sakura-AI/releases)
-[![CI](https://github.com/Sakura520222/Sakura-AI/actions/workflows/ci.yml/badge.svg)](https://github.com/Sakura520222/Sakura-AI/actions/workflows/ci.yml)
+[![Version](https://img.shields.io/badge/Version-3.2.7-blue.svg)](https://github.com/Pyabunny/Alver/releases)
+[![CI](https://github.com/Pyabunny/Alver/actions/workflows/ci.yml/badge.svg)](https://github.com/Pyabunny/Alver/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/Python-3.14+-blue.svg)](https://www.python.org/)
 [![License](https://img.shields.io/badge/License-AGPLv3-yellow.svg)](LICENSE)
-[![Stars](https://img.shields.io/github/stars/Sakura520222/Sakura-AI)](https://github.com/Sakura520222/Sakura-AI/stargazers)
+[![Stars](https://img.shields.io/github/stars/Pyabunny/Alver)](https://github.com/Pyabunny/Alver/stargazers)
+
+[Rename and upgrade guide](docs/alver-migration.md)
 
 </div>
 
-Sakura AI connects to GitHub repositories to help with day-to-day PR and Issue maintenance. During a review, it reads related files, searches code and follows dependencies as needed. You can delegate fixes to an Agent, then review the Draft PR it creates.
+Alver connects to GitHub repositories to help with day-to-day PR and Issue maintenance. During a review, it reads related files, searches code and follows dependencies as needed. You can delegate fixes to an Agent, then review the Draft PR it creates.
 
 Use the [hosted service](https://ai.firefly520.top/) with free trial credits after registration, or deploy your own instance.
 
@@ -66,7 +68,7 @@ The [hosted service](https://ai.firefly520.top/) needs no server setup. A full s
 Read the [deployment requirements](https://sakura-ai.pyabunny.com/quick-start), inspect the installation script and confirm its administrator privileges before running:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Sakura520222/Sakura-AI/main/start.sh | sudo bash -s -- --prod
+curl -fsSL https://raw.githubusercontent.com/Pyabunny/Alver/main/start.sh | sudo bash -s -- --prod
 ```
 
 This installs the stable channel with Web, MySQL, Redis, Host Updater and the Agent sandbox. When installation finishes, follow the script's instructions to open `/setup` and initialize the instance using the verification token from its private local file. The token is never written to application logs.
@@ -88,16 +90,16 @@ Code, documentation and bug reports are welcome. Create feature branches from `d
 
 ## Security and license
 
-Report vulnerabilities through [GitHub Private Vulnerability Reporting](https://github.com/Sakura520222/Sakura-AI/security/advisories/new) or <sakura520222@outlook.com>, rather than public Issues. See the [security policy](SECURITY.md).
+Report vulnerabilities through [GitHub Private Vulnerability Reporting](https://github.com/Pyabunny/Alver/security/advisories/new) or <sakura520222@outlook.com>, rather than public Issues. See the [security policy](SECURITY.md).
 
-Sakura AI is licensed under [GNU AGPLv3](LICENSE). You may use, modify and distribute it; if you run a modified version as a network service, you must provide the corresponding source under the license.
+Alver is licensed under [GNU AGPLv3](LICENSE). You may use, modify and distribute it; if you run a modified version as a network service, you must provide the corresponding source under the license.
 
 ## Star History
 
-<a href="https://star-history.com/#Sakura520222/Sakura-AI&Date">
+<a href="https://star-history.com/#Pyabunny/Alver&Date">
  <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=Sakura520222/Sakura-AI&type=Date&theme=dark" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=Sakura520222/Sakura-AI&type=Date" />
-   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=Sakura520222/Sakura-AI&type=Date" />
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=Pyabunny/Alver&type=Date&theme=dark" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=Pyabunny/Alver&type=Date" />
+   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=Pyabunny/Alver&type=Date" />
  </picture>
 </a>

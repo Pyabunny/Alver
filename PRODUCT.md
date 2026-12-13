@@ -6,7 +6,7 @@
 
 web
 
-本记录覆盖本仓库的 Sakura AI 产品与 React WebUI。独立 Android 客户端不在本次初始化范围内。
+本记录覆盖本仓库的 Alver 产品与 React WebUI。独立 Android 客户端不在本次初始化范围内。
 
 ## Users
 
@@ -33,7 +33,7 @@ GitHub 仓库维护者与自建实例管理员同等重要，界面按角色和�
 
 ## Positioning
 
-Sakura AI 将 GitHub PR 审查、Issue 分析、仓库上下文检索与 Agent 修复衔接起来，并通过 WebUI 提供配置、任务观测和管理。支持在线使用和自建实例，以及多家 AI 提供商、模型分工和回退配置。
+Alver 将 GitHub PR 审查、Issue 分析、仓库上下文检索与 Agent 修复衔接起来，并通过 WebUI 提供配置、任务观测和管理。支持在线使用和自建实例，以及多家 AI 提供商、模型分工和回退配置。
 
 这是产品机制的描述，不构成独家能力、效果领先或性能优越的声明；尚未确认竞争比较与量化收益。
 
@@ -62,7 +62,7 @@ Sakura AI 将 GitHub PR 审查、Issue 分析、仓库上下文检索与 Agent �
 
 ## Brand Commitments
 
-保留现有产品名称 Sakura AI。中文与英文为已确认的产品语言。产品介绍应与实际能力、配置条件和验证证据一致。
+保留现有产品名称 Alver。中文与英文为已确认的产品语言。产品介绍应与实际能力、配置条件和验证证据一致。
 
 本次未确认新的品牌语气或视觉约束；现有界面已经实现，缺少设计文档不表示项目是空白界面，也不授权重新设计。
 
@@ -73,9 +73,9 @@ Sakura AI 将 GitHub PR 审查、Issue 分析、仓库上下文检索与 Agent �
 - `docs/AGENT_HARNESS_RUNTIME.md`：Agent 执行与隔离边界。
 - `docs/configuration-center.md`、`docs/NOTIFICATION_CENTER.md`、`docs/billing-2.md`：配置、通知与账务契约。
 - `web/src/main.tsx`、`web/src/features/`：当前 WebUI 路由及功能实现。
-- `web/src/assets/favicon.svg`、`res/cover-google.png`：已有图标与封面素材。
+- `web/src/assets/favicon.svg`、`res/alver.svg`：已有图标与封面素材。
 - `docs/images/showcase/`：已提交的界面展示图；用于后续设计前需与当前实现核对，不视为当前界面或真实运行结果的证明。
-- [Issue #738](https://github.com/Sakura520222/Sakura-AI/issues/738)：既有 WebUI 回归、权限隔离与管理体验改进任务。用户指出这些改进尚不完善，尤其设置页仍难用。后续设计应先核对该任务及 `origin/feature/738-webui-regressions` 的最新实现，衔接已有工作；不能仅从较旧的 `develop` 界面判断哪些问题尚未修复，也不能把分支验收记录当作整体体验已经达标的证明。
+- [Issue #738](https://github.com/Pyabunny/Alver/issues/738)：既有 WebUI 回归、权限隔离与管理体验改进任务。用户指出这些改进尚不完善，尤其设置页仍难用。后续设计应先核对该任务及 `origin/feature/738-webui-regressions` 的最新实现，衔接已有工作；不能仅从较旧的 `develop` 界面判断哪些问题尚未修复，也不能把分支验收记录当作整体体验已经达标的证明。
 
 本次未确认客户证言、市场数据、性能基准或量化收益，不得为后续页面编造这些内容。
 

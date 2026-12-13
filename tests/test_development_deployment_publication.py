@@ -24,7 +24,7 @@ class Registry:
         return "token"
 
     def _image_reference_sync(self, repository, digest, token, **expected):
-        expected_repos = {**REPOSITORIES, "web": "ghcr.io/pyabunny/sakura-ai"}
+        expected_repos = {**REPOSITORIES, "web": "ghcr.io/pyabunny/alver"}
         component = next(key for key, value in expected_repos.items() if value == repository)
         self.events.append("verify:" + component)
         assert expected["expected_revision"] == REVISION
@@ -43,7 +43,7 @@ class Registry:
 
     def command(self, *argv):
         if argv[:3] == ("docker", "buildx", "imagetools"):
-            assert argv[-2:] == ("ghcr.io/pyabunny/sakura-ai:" + TAG, "ghcr.io/pyabunny/sakura-ai@" + DIGESTS["web"])
+            assert argv[-2:] == ("ghcr.io/pyabunny/alver:" + TAG, "ghcr.io/pyabunny/alver@" + DIGESTS["web"])
             self.events.append("publish:manifest")
             assert all("verify:" + c in self.events for c in DIGESTS)
             value = argv[argv.index("--annotation") + 1].split("=", 1)[1]
@@ -55,8 +55,8 @@ class Registry:
         elif argv[:2] == ("crane", "copy"):
             self.events.append("advance:edge")
             assert self.published is not None
-            assert argv[2] == "ghcr.io/pyabunny/sakura-ai@sha256:" + "d" * 64
-            assert argv[3] == "ghcr.io/pyabunny/sakura-ai:edge"
+            assert argv[2] == "ghcr.io/pyabunny/alver@sha256:" + "d" * 64
+            assert argv[3] == "ghcr.io/pyabunny/alver:edge"
         else:
             raise AssertionError(argv)
         return ""

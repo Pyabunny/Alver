@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Start Sakura AI in local Setup Wizard development mode."""
+"""Start Alver in local Setup Wizard development mode."""
 
 from __future__ import annotations
 
@@ -111,7 +111,7 @@ def main() -> int:
     if args.no_reload:
         command.append("--no-reload")
 
-    print("Sakura AI 本地 Setup Wizard 调试模式")
+    print("Alver 本地 Setup Wizard 调试模式")
     print(f"访问地址: http://{args.host}:{args.port}/setup")
     print(f"连接配置: {config_path}")
     print(

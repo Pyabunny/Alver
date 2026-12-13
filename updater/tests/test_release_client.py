@@ -105,7 +105,7 @@ async def test_release_client_latest_uses_max_strict_stable_semver_not_timestamp
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("repository", ["ghcr.io/sakura520222/sakura-ai", "ghcr.io/pyabunny/sakura-ai"])
+@pytest.mark.parametrize("repository", ["ghcr.io/sakura520222/sakura-ai", "ghcr.io/pyabunny/sakura-ai", "ghcr.io/pyabunny/alver"])
 async def test_resolve_stable_target_rejects_draft_or_prerelease_and_uses_registry_pin(
     monkeypatch, repository,
 ):
@@ -211,7 +211,7 @@ async def test_fetch_sandbox_manifest_requires_same_release_and_official_digests
             {
                 "name": "agent-sandbox-manifest.json",
                 "browser_download_url": (
-                    "https://github.com/sakura520222/Sakura-AI/releases/download/"
+                    "https://github.com/Pyabunny/Alver/releases/download/"
                     "v3.1.0/agent-sandbox-manifest.json"
                 ),
             }

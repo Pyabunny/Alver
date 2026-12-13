@@ -1,4 +1,4 @@
-"""Sakura Agent 基类
+"""Alver Agent 基类
 
 提供 Agent 会话循环、工具执行、文件操作的共享实现。
 合并 Agent 和知识提取 Agent 均继承此基类。

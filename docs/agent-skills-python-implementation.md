@@ -2,7 +2,7 @@
 
 > 从 Claude Code Skills 系统提取的设计说明与 Python 参考实现，覆盖 Skill 加载、调用、搜索、权限与安全边界。
 
-← [文档索引](README.md) · [README](https://github.com/Sakura520222/Sakura-AI#readme)
+← [文档索引](README.md) · [README](https://github.com/Pyabunny/Alver#readme)
 
 ---
 
@@ -10,7 +10,7 @@
 
 Skills 的本质不是“普通 prompt 模板文件”，而是一套建立在 `Command` 与 `Tool` 系统之上的可发现、可授权、可延迟加载、可动态激活、可作为子 Agent 执行的能力扩展机制。
 
-> Sakura 当前行为以[仓库规则与 Skills 使用文档](AGENT_REPOSITORY_CONTEXT.md)为准：Skills 按需加载且只能收窄已有工具范围，正常任务在既有 Sandbox 内自主运行，不新增逐工具人工审批。下文的授权、fork、hooks 等外部实现是研究参考，不代表 Sakura 已实现或需要照搬。
+> Alver 当前行为以[仓库规则与 Skills 使用文档](AGENT_REPOSITORY_CONTEXT.md)为准：Skills 按需加载且只能收窄已有工具范围，正常任务在既有 Sandbox 内自主运行，不新增逐工具人工审批。下文的授权、fork、hooks 等外部实现是研究参考，不代表 Alver 已实现或需要照搬。
 
 > 主要参考源码：
 >
@@ -58,9 +58,9 @@ SKILL.md / bundled / plugin / MCP resource
 6. **支持搜索与预加载**：`DiscoverSkills` 和 turn-zero prefetch 用 TF-IDF 搜索相关技能。
 7. **支持 compaction 保存**：已调用 Skill 的内容保存到 session state，压缩后可恢复。
 
-### 1.1 Sakura Agent Team 当前落地范围
+### 1.1 Alver Agent Team 当前落地范围
 
-Sakura 的 Agent Skills 功能面向超级管理员开放，主要用于增强 Agent Team 的任务执行知识：
+Alver 的 Agent Skills 功能面向超级管理员开放，主要用于增强 Agent Team 的任务执行知识：
 
 - WebUI 上传单个 `SKILL.md`。
 - WebUI 上传 ZIP 技能包。
@@ -71,7 +71,7 @@ Sakura 的 Agent Skills 功能面向超级管理员开放，主要用于增强 A
 - 通过 `agent_team_skills_root` 配置 Skills 本地存储根目录。
 - 内置 `ruff-lint` Skill（展示名 `Ruff Lint & Format`），指导 Agent 使用 `ruff check`、`ruff check --fix` 和 `ruff format`。
 
-Sakura 的 Skills 提供按需说明和工作流约束；Shell 继续经过工作区执行器和 Sandbox。受限命令选择器由确定性代码匹配，元数据不能扩大当前或恢复的历史权限，也不触发人工授权。
+Alver 的 Skills 提供按需说明和工作流约束；Shell 继续经过工作区执行器和 Sandbox。受限命令选择器由确定性代码匹配，元数据不能扩大当前或恢复的历史权限，也不触发人工授权。
 
 ---
 
@@ -1876,4 +1876,4 @@ SKILL.md -> SkillCommand -> SkillRegistry -> SkillTool -> meta user message -> A
 
 ---
 
-*最后更新：2026-8-10 · 发现错误？[提 Issue](https://github.com/Sakura520222/Sakura-AI/issues)*
+*最后更新：2026-8-10 · 发现错误？[提 Issue](https://github.com/Pyabunny/Alver/issues)*

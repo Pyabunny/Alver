@@ -357,7 +357,7 @@ async def test_cleanup_runs_only_after_verified_success_and_is_best_effort(
     assert logs[-1]["level"] == "warning"
     assert ("Docker unavailable" if cleanup_fails else "image in use") in logs[-1]["msg"]
     if not cleanup_fails:
-        assert any("removed unused Sakura image: sha256:old" in log["msg"] for log in logs)
+        assert any("removed unused Alver image: sha256:old" in log["msg"] for log in logs)
 
 
 @pytest.mark.asyncio

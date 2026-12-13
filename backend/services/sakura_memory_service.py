@@ -1,4 +1,4 @@
-"""Sakura 记忆系统服务 / Sakura Memory System Service
+"""Alver 记忆系统服务 / Alver Memory System Service
 
 负责管理 .sakura/ 目录的记忆系统：
 - 自动初始化 .sakura/ 目录 / Auto-initialize .sakura/ directory
@@ -238,7 +238,7 @@ INIT_PROMPT = """你是一个项目分析助手。请根据以下仓库信息，
 
 
 class SakuraMemoryService:
-    """Sakura 记忆系统服务 / Sakura Memory System Service
+    """Alver 记忆系统服务 / Alver Memory System Service
 
     管理 .sakura/ 目录下的项目记忆文件，提供四个核心功能：
     - initialize: 初始化 .sakura/ 目录
@@ -446,7 +446,7 @@ class SakuraMemoryService:
 
             commit_msg = init_config.get(
                 "init_commit_message",
-                "chore: initialize .sakura/ directory for Sakura AI",
+                "chore: initialize .sakura/ directory for Alver",
             )
             logger.info(
                 f"[sakura] 步骤5: 提交文件到仓库 {repo_full_name}, {len(files)} 个文件"
@@ -1463,7 +1463,7 @@ _sakura_memory_service: SakuraMemoryService | None = None
 
 
 def get_sakura_memory_service() -> SakuraMemoryService:
-    """获取 Sakura 记忆服务单例 / Get Sakura memory service singleton"""
+    """获取 Alver 记忆服务单例 / Get Alver memory service singleton"""
     global _sakura_memory_service
     if _sakura_memory_service is None:
         _sakura_memory_service = SakuraMemoryService()

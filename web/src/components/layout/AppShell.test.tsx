@@ -109,7 +109,7 @@ it("requires confirmation before using the existing restart endpoint", async () 
   const user = userEvent.setup();
   mount();
   await user.click(screen.getByRole("button", { name: "Restart application" }));
-  const dialog = screen.getByRole("dialog", { name: "Restart Sakura AI?" });
+  const dialog = screen.getByRole("dialog", { name: "Restart Alver?" });
   expect(
     vi.mocked(api).mock.calls.filter(([path]) => path.includes("/restart")),
   ).toHaveLength(0);

@@ -175,7 +175,7 @@ def create_app(state_path: str, *, orchestrator: Any | None = None) -> FastAPI:
             omitted, status/health remain available but action endpoints return
             503 ``updater_not_ready``.
     """
-    app = FastAPI(title="Sakura AI Updater", version=__version__)
+    app = FastAPI(title="Alver Updater", version=__version__)
     app.state.state_path = state_path
     app.state.orchestrator = orchestrator
 

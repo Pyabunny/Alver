@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Sakura AI 快速启动脚本
+# Alver 快速启动脚本
 #
 # 支持断线续跑：构建/安装步骤在后台 nohup 运行，SSH 断线不中断。
 # 重新运行脚本时会自动跳过已完成的阶段。
@@ -18,7 +18,7 @@
 #   ./start.sh uninstall --purge  # 完全卸载：独立目录仅保留 start.sh
 #
 # 一键部署（无需预下载任何文件，脚本自动安置到 /opt/sakura-ai）:
-#   curl -fsSL https://raw.githubusercontent.com/Sakura520222/Sakura-AI/main/start.sh \
+#   curl -fsSL https://raw.githubusercontent.com/Pyabunny/Alver/main/start.sh \
 #     | sudo bash -s -- --prod
 #
 # Agent sandboxd 由本脚本独立管理（不属于 Compose services）：
@@ -59,8 +59,8 @@ HEALTH_TIMEOUT=90
 # 安置到规范安装位置；SAKURA_DIST_BASE_URL 供镜像源覆盖。未覆盖时 stable
 # 使用 main 分支分发文件，development 使用 develop 分支分发文件。
 SAKURA_INSTALL_ROOT="${SAKURA_INSTALL_ROOT:-/opt/sakura-ai}"
-SAKURA_STABLE_DIST_BASE_URL="https://raw.githubusercontent.com/Sakura520222/Sakura-AI/main"
-SAKURA_DEVELOPMENT_DIST_BASE_URL="https://raw.githubusercontent.com/Sakura520222/Sakura-AI/develop"
+SAKURA_STABLE_DIST_BASE_URL="https://raw.githubusercontent.com/Pyabunny/Alver/main"
+SAKURA_DEVELOPMENT_DIST_BASE_URL="https://raw.githubusercontent.com/Pyabunny/Alver/develop"
 if [[ -n "${SAKURA_DIST_BASE_URL:-}" ]]; then
     SAKURA_DIST_BASE_URL_EXPLICIT=true
 else
@@ -1042,7 +1042,7 @@ init_deployment_env() {
         db_password="$(resolve_new_deployment_db_password)" || return 1
     fi
     {
-        echo "# Sakura AI 部署状态（由 start.sh 初始化；updater 接管后以 atomic write 维护）"
+        echo "# Alver 部署状态（由 start.sh 初始化；updater 接管后以 atomic write 维护）"
         echo "SAKURA_DEPLOY_MODE=$mode"
         echo "SAKURA_SANDBOX_EGRESS_NETWORK=$SANDBOX_EGRESS_NETWORK"
         if [[ "$mode" == "image" ]]; then
@@ -1325,8 +1325,8 @@ sandbox_latest_stable_version() {
         --connect-timeout 5 --max-time 20 \
         -H 'Accept: application/vnd.github+json' \
         -H 'X-GitHub-Api-Version: 2022-11-28' \
-        "https://api.github.com/repos/Sakura520222/Sakura-AI/releases/latest") || {
-        fail "unable to resolve the latest stable Sakura AI Release" >&2
+        "https://api.github.com/repos/Pyabunny/Alver/releases/latest") || {
+        fail "unable to resolve the latest stable Alver Release" >&2
         return 1
     }
     python3 - "$release_json" <<'PY'
@@ -1366,8 +1366,8 @@ sandbox_release_version_from_reference() {
     # manifest digest. Splitting a Docker reference at the first colon is
     # unsafe (the digest itself contains a colon), so match the full grammar
     # in one expression instead.
-    if [[ "$image" =~ ^ghcr\.io/sakura520222/sakura-ai:v((0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*))@sha256:[0-9a-f]{64}$ ]]; then
-        printf '%s\n' "${BASH_REMATCH[1]}"
+    if [[ "$image" =~ ^ghcr\.io/(sakura520222/sakura-ai|pyabunny/sakura-ai|pyabunny/alver):v((0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*))@sha256:[0-9a-f]{64}$ ]]; then
+        printf '%s\n' "${BASH_REMATCH[2]}"
         return 0
     fi
     # An explicit release marker is already a version, not a Docker tag.
@@ -1413,7 +1413,7 @@ sandbox_fetch_release_digests() {
         fail "python3 is required to validate the release sandbox manifest" >&2
         return 1
     }
-    release_url="https://api.github.com/repos/Sakura520222/Sakura-AI/releases/tags/v$version"
+    release_url="https://api.github.com/repos/Pyabunny/Alver/releases/tags/v$version"
     release_json=$(curl --silent --show-error --fail --location \
         --connect-timeout 5 --max-time 20 \
         -H 'Accept: application/vnd.github+json' \
@@ -1441,9 +1441,9 @@ try:
         raise ValueError("sandbox manifest asset is missing or ambiguous")
     url = matches[0].get("browser_download_url") or matches[0].get("url")
     if not isinstance(url, str) or not (
-        url.startswith("https://github.com/Sakura520222/Sakura-AI/releases/download/")
+        url.startswith("https://github.com/Pyabunny/Alver/releases/download/")
         or url.startswith(
-            "https://api.github.com/repos/Sakura520222/Sakura-AI/releases/assets/"
+            "https://api.github.com/repos/Pyabunny/Alver/releases/assets/"
         )
     ):
         raise ValueError("sandbox manifest asset URL is not HTTPS")
@@ -1831,7 +1831,7 @@ PY
 # ownership: a canonical-directory migration can preserve a controller whose
 # instance id came from the previous install root.  The exact fixed name,
 # daemon-only service label, protocol and a syntactically valid instance label
-# still prove that this is a Sakura sandboxd controller.  Start/stop/health
+# still prove that this is an Alver sandboxd controller.  Start/stop/health
 # paths continue to require the current instance id via
 # ``sandbox_container_owned``.
 sandbox_container_has_controller_identity() {
@@ -2109,7 +2109,7 @@ sandbox_pull_or_build_images() {
 }
 
 production_web_reference_is_safe() {
-    [[ "$1" =~ ^ghcr\.io/sakura520222/sakura-ai:v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)@sha256:[0-9a-f]{64}$ ]]
+    [[ "$1" =~ ^ghcr\.io/(sakura520222/sakura-ai|pyabunny/sakura-ai|pyabunny/alver):v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)@sha256:[0-9a-f]{64}$ ]]
 }
 
 # development 频道工具 / development-channel helpers
@@ -2118,7 +2118,7 @@ production_web_reference_is_safe() {
 # development Web 引用：canonical deployment tag（dev-<utc14>-vX.Y.Z-
 # <revision40>）+ immutable OCI index digest。
 production_dev_web_reference_is_safe() {
-    [[ "$1" =~ ^ghcr\.io/sakura520222/sakura-ai:dev-[0-9]{14}-v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)-[0-9a-f]{40}@sha256:[0-9a-f]{64}$ ]]
+    [[ "$1" =~ ^ghcr\.io/(sakura520222/sakura-ai|pyabunny/sakura-ai|pyabunny/alver):dev-[0-9]{14}-v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)-[0-9a-f]{40}@sha256:[0-9a-f]{64}$ ]]
 }
 
 # Bootstrap has no installed Python package. Read the same OCI deployment
@@ -2290,12 +2290,11 @@ import re
 import sys
 from urllib.request import Request, urlopen
 
-repository = "ghcr.io/sakura520222/sakura-ai"
 reference = sys.argv[1]
-prefix = repository + ":"
-if not reference.startswith(prefix):
+repository, _, tag = reference.partition(":")
+if repository not in ("ghcr.io/sakura520222/sakura-ai", "ghcr.io/pyabunny/sakura-ai", "ghcr.io/pyabunny/alver"):
     raise SystemExit("unsupported production Web reference: " + reference)
-tag = reference[len(prefix):]
+package = repository.removeprefix("ghcr.io/")
 if not re.fullmatch(r"latest|v(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)", tag):
     raise SystemExit("invalid stable Web tag: " + tag)
 
@@ -2305,7 +2304,7 @@ def request(url, headers):
 
 try:
     raw, _ = request(
-        "https://ghcr.io/token?service=ghcr.io&scope=repository:sakura520222/sakura-ai:pull",
+        f"https://ghcr.io/token?service=ghcr.io&scope=repository:{package}:pull",
         {},
     )
     token = json.loads(raw)["token"]
@@ -2321,7 +2320,7 @@ try:
         ]),
     }
     raw, response_headers = request(
-        "https://ghcr.io/v2/sakura520222/sakura-ai/manifests/" + tag, headers
+        f"https://ghcr.io/v2/{package}/manifests/" + tag, headers
     )
     digest = "sha256:" + hashlib.sha256(raw).hexdigest()
     reported = response_headers.get("Docker-Content-Digest")
@@ -2338,13 +2337,13 @@ PYSTABLE
 }
 
 production_verify_stable_web_alias() {
-    local version="$1" latest_digest tagged_digest
+    local version="$1" repository="${2:-ghcr.io/sakura520222/sakura-ai}" latest_digest tagged_digest
     [[ "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] || {
         fail "无法验证非严格 stable Web 版本: $version" >&2
         return 1
     }
-    latest_digest=$(production_manifest_digest "ghcr.io/sakura520222/sakura-ai:latest") || return 1
-    tagged_digest=$(production_manifest_digest "ghcr.io/sakura520222/sakura-ai:v${version}") || return 1
+    latest_digest=$(production_manifest_digest "$repository:latest") || return 1
+    tagged_digest=$(production_manifest_digest "$repository:v${version}") || return 1
     if [[ "$latest_digest" != "$tagged_digest" ]]; then
         fail "生产 Web :latest 与官方 v${version} manifest digest 不一致；拒绝部署" >&2
         fail "恢复：等待 GHCR stable alias 收敛后重试，不会 pin 不一致的镜像" >&2
@@ -2395,7 +2394,7 @@ production_prepare_and_pull_images() {
             return 1
         }
         release_version=$(sandbox_release_version) || return 1
-        production_verify_stable_web_alias "$release_version" || return 1
+        production_verify_stable_web_alias "$release_version" "${persisted_web%%:*}" || return 1
         web_ref="$persisted_web"
         sandbox_pull_image "Web" "$web_ref" || return 1
         PRODUCTION_WEB_IMAGE="$web_ref"
@@ -2732,7 +2731,7 @@ sandbox_uninstall() {
                 fail "refusing to remove an unowned sandboxd container" >&2
                 return 1
             }
-            warn "sandboxd 容器属于 Sakura controller，但 instance 与当前安装目录不一致；按迁移模式清理"
+            warn "sandboxd 容器属于 Alver controller，但 instance 与当前安装目录不一致；按迁移模式清理"
         fi
         sandbox_write_identity "$id" "$instance" || return 1
         sandbox_stop_known_container "$id" || return 1
@@ -2906,8 +2905,8 @@ UPDATER_SOURCE_COMPOSE_FILE="$UPDATER_PROJECT_ROOT/docker/docker-compose.yml"
 UPDATER_PROD_COMPOSE_FILE="$UPDATER_PROJECT_ROOT/docker/docker-compose.prod.yml"
 UPDATER_DEPLOYMENT_ENV_FILE="${UPDATER_DEPLOYMENT_ENV_FILE:-$UPDATER_PROJECT_ROOT/$DEPLOYMENT_ENV_FILE}"
 UPDATER_BACKEND_VERSION_FILE="${UPDATER_BACKEND_VERSION_FILE:-$UPDATER_PROJECT_ROOT/backend/__init__.py}"
-UPDATER_RELEASE_BASE_URL="https://github.com/Sakura520222/Sakura-AI/releases/download"
-UPDATER_RELEASE_API_URL="https://api.github.com/repos/Sakura520222/Sakura-AI/releases/latest"
+UPDATER_RELEASE_BASE_URL="https://github.com/Pyabunny/Alver/releases/download"
+UPDATER_RELEASE_API_URL="https://api.github.com/repos/Pyabunny/Alver/releases/latest"
 UPDATER_HEALTH_URL="${UPDATER_HEALTH_URL:-http://localhost:8000/health}"
 # Startup can recover an interrupted three-image transaction before opening the
 # IPC socket. Pass this explicitly so already-published binaries also get enough time.
@@ -3683,8 +3682,8 @@ resolve_updater_app_version() {
                 SAKURA_AI_IMAGE=*)
                     image=${line#SAKURA_AI_IMAGE=}
                     image_version=""
-                    if [[ "$image" =~ ^ghcr\.io/sakura520222/sakura-ai:v([0-9]+\.[0-9]+\.[0-9]+)(@sha256:[0-9a-f]{64})?$ ]]; then
-                        image_version="${BASH_REMATCH[1]}"
+                    if [[ "$image" =~ ^ghcr\.io/(sakura520222/sakura-ai|pyabunny/sakura-ai|pyabunny/alver):v([0-9]+\.[0-9]+\.[0-9]+)(@sha256:[0-9a-f]{64})?$ ]]; then
+                        image_version="${BASH_REMATCH[2]}"
                     elif production_dev_web_reference_is_safe "$image"; then
                         # Select the bootstrap binary, not the running identity.
                         # 开发镜像初装没有 /health 或源码，也可选择 updater 版本。
@@ -3724,7 +3723,7 @@ resolve_updater_app_version() {
         version="$package_version"
     fi
     if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-        fail "cannot determine concrete Sakura AI version for $deploy_mode deployment" >&2
+        fail "cannot determine concrete Alver version for $deploy_mode deployment" >&2
         return 1
     fi
     printf '%s\n' "$version"
@@ -5196,7 +5195,10 @@ require_image_updater_transaction() {
 updater_development_target_body() {
     local image="$1" repository tag digest version revision
     repository=$(image_repo_of "$image")
-    [[ "$repository" == "$DEFAULT_IMAGE_REPOSITORY" ]] || return 1
+    case "$repository" in
+        "$DEFAULT_IMAGE_REPOSITORY"|ghcr.io/pyabunny/sakura-ai|ghcr.io/pyabunny/alver) ;;
+        *) return 1 ;;
+    esac
     tag=$(image_tag_of "$image")
     [[ "$tag" =~ ^dev-[0-9]{14}-v([0-9]+\.[0-9]+\.[0-9]+)-([0-9a-f]{40})$ ]] || return 1
     version="${BASH_REMATCH[1]}"
@@ -5204,9 +5206,12 @@ updater_development_target_body() {
     [[ "$image" == *@* ]] || return 1
     digest="${image##*@}"
     [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]] || return 1
-    printf '{"target":{"channel":"development","version":"%s","revision":"%s","tag":"%s","digest":"%s"}' \
+    printf '{"target":{"channel":"development","version":"%s","revision":"%s","tag":"%s","digest":"%s"' \
         "$version" "$revision" "$tag" "$digest"
-    printf '}\n'
+    if [[ "$repository" != "$DEFAULT_IMAGE_REPOSITORY" ]]; then
+        printf ',"repository":"%s"' "$repository"
+    fi
+    printf '}}\n'
 }
 
 # Keep the complete blocking set: a missing container also leaves its channel
@@ -5642,7 +5647,7 @@ render_main_menu() {
         daemon="未运行"
     fi
 
-    ui_title "Sakura AI 管理菜单"
+    ui_title "Alver 管理菜单"
     ui_blank
     ui_line "  ${DIM}部署模式: ${mode_label}${RESET}"
     if [[ "$mode" == "image" ]]; then
@@ -5669,7 +5674,7 @@ render_main_menu() {
     ui_line "  ${BOLD}[12]${RESET} 查看容器当前日志"
     ui_line "  ${BOLD}[13]${RESET} 查看往期运行日志"
     ui_line "  ${BOLD}[14]${RESET} Updater daemon 管理"
-    ui_line "  ${BOLD}[15]${RESET} 卸载 Sakura AI"
+    ui_line "  ${BOLD}[15]${RESET} 卸载 Alver"
     ui_line "  ${BOLD}[0]${RESET} 退出"
     ui_blank
 }
@@ -5747,7 +5752,7 @@ updater_menu_loop() {
 # Uninstall submenu: standard uninstall keeps volumes and deployment state;
 # full uninstall additionally removes volumes, images, and deployment state.
 render_uninstall_menu() {
-    ui_title "卸载 Sakura AI"
+    ui_title "卸载 Alver"
     ui_blank
     ui_line "  ${BOLD}[1]${RESET} 标准卸载 (保留数据卷和部署状态，可重新部署)"
     ui_line "  ${BOLD}[2]${RESET} 完全卸载 (删除数据、镜像；独立目录仅保留 start.sh)"
@@ -6042,7 +6047,7 @@ confirm_sakura_uninstall() {
             warn "独立安装目录将只保留 start.sh: $UPDATER_PROJECT_ROOT"
         fi
     else
-        warn "即将停止并删除 Sakura AI 容器、网络和 Host Updater。"
+        warn "即将停止并删除 Alver 容器、网络和 Host Updater。"
         info "Docker 数据卷和 .deploy/deployment.env 将保留，可供以后重新部署。"
     fi
     # 标准与完全卸载共用同一确认词，避免引入额外的确认提示词。
@@ -6129,7 +6134,7 @@ purge_sakura_compose_resources() {
     local -a image_refs=()
     listing=$(docker ps -aq --no-trunc \
         --filter "label=com.docker.compose.project=$project" 2>/dev/null) || {
-        fail "无法枚举 Sakura AI Compose 容器" >&2
+        fail "无法枚举 Alver Compose 容器" >&2
         return 1
     }
     while IFS= read -r id || [[ -n "$id" ]]; do
@@ -6166,7 +6171,7 @@ purge_sakura_compose_resources() {
 
     listing=$(docker network ls \
         --filter "label=com.docker.compose.project=$project" --format '{{.Name}}' 2>/dev/null) || {
-        fail "无法枚举 Sakura AI Compose 网络" >&2
+        fail "无法枚举 Alver Compose 网络" >&2
         return 1
     }
     while IFS= read -r name || [[ -n "$name" ]]; do
@@ -6184,7 +6189,7 @@ purge_sakura_compose_resources() {
 
     listing=$(docker volume ls \
         --filter "label=com.docker.compose.project=$project" --format '{{.Name}}' 2>/dev/null) || {
-        fail "无法枚举 Sakura AI Compose 数据卷" >&2
+        fail "无法枚举 Alver Compose 数据卷" >&2
         return 1
     }
     while IFS= read -r name || [[ -n "$name" ]]; do
@@ -6201,8 +6206,8 @@ purge_sakura_compose_resources() {
     done <<< "$listing"
 }
 
-# 完全卸载时删除 Sakura 官方仓库的全部本地镜像 (web/sandboxd/Agent runner)。
-# Remove every local image from the official Sakura repositories during a
+# 完全卸载时删除 Alver 官方仓库的全部本地镜像 (web/sandboxd/Agent runner)。
+# Remove every local image from the official Alver repositories during a
 # full uninstall.  ``compose down --rmi all`` and the persisted references
 # only cover the current release: digest pulls leave untagged images whose
 # identity lives only in RepoDigests, and updater-driven releases keep old
@@ -6304,19 +6309,19 @@ cmd_uninstall() {
     # separate verified lifecycle gate.
     sandbox_uninstall "$purge" || return $?
 
-    info "正在删除 Sakura AI Compose 服务..."
+    info "正在删除 Alver Compose 服务..."
     sakura_compose_uninstall "$purge" || return $?
     cmd_updater_uninstall || return $?
     if [[ "$purge" == "true" ]]; then
         purge_sakura_compose_resources || return $?
-        # 按仓库前缀枚举删除全部本地 Sakura 镜像（含历史版本与 digest-pull
+        # 按仓库前缀枚举删除全部本地 Alver 镜像（含历史版本与 digest-pull
         # 镜像），再清除部署状态。
         purge_sakura_images || return $?
         purge_sakura_deployment_state || return $?
         purge_standalone_install_artifacts || return $?
-        ok "Sakura AI 已完全卸载；数据卷、镜像和部署文件已删除"
+        ok "Alver 已完全卸载；数据卷、镜像和部署文件已删除"
     else
-        ok "Sakura AI 已卸载；Docker 数据卷和部署状态已保留"
+        ok "Alver 已卸载；Docker 数据卷和部署状态已保留"
         info "项目源码/脚本目录未删除，可手动检查后移除: $UPDATER_PROJECT_ROOT"
     fi
 }
@@ -6409,7 +6414,7 @@ do_start() {
     local prod=${2:-false}
 
     echo ""
-    echo -e "${BOLD}Sakura AI 启动脚本${RESET}"
+    echo -e "${BOLD}Alver 启动脚本${RESET}"
     echo -e "${BOLD}==========================${RESET}"
 
     # Check Docker

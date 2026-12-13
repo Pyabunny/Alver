@@ -1923,7 +1923,7 @@ async def create_release_announcement(
     """Create a release announcement using the same lifecycle as manual posts."""
     announcement = await create_announcement(
         db,
-        title=f"Sakura AI {version}",
+        title=f"Alver {version}",
         content=notes,
         announcement_type=AnnouncementType.RELEASE.value,
         created_by=created_by,

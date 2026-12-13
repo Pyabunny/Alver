@@ -44,7 +44,7 @@ permissions:
 
 env:
   REGISTRY: ghcr.io
-  IMAGE_NAME: pyabunny/sakura-ai
+  IMAGE_NAME: pyabunny/alver
   DOCKERHUB_IMAGE_NAME: sakura520222/sakura-ai
 
 jobs:

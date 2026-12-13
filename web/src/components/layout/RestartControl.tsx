@@ -70,7 +70,7 @@ export function RestartControl() {
         onClick={async () => {
           if (
             await confirm({
-              title: t("重启 Sakura AI？", "Restart Sakura AI?"),
+              title: t("重启 Alver？", "Restart Alver?"),
               description: t(
                 "当前实例将暂时停止服务。请先保存你的修改。",
                 "This instance will briefly stop serving requests. Save your changes first.",
