@@ -12,6 +12,7 @@ import subprocess
 
 from sakura_ai_updater.contract import (
     MANIFEST_ANNOTATION,
+    PUBLISH_REPOSITORY,
     REPOSITORIES,
     parse_deployment_manifest,
 )
@@ -27,12 +28,12 @@ def command(*argv):
 
 
 def publish(*, tag, web_digest, sandboxd_digest, runner_digest, run=command, client=None):
-    client = client or RegistryClient()
+    client = client or RegistryClient(PUBLISH_REPOSITORY)
     # The exact canonical tag validates version, revision and every digest.
     version, revision = tag.split("-v", 1)[1].split("-", 1)
     target = parse_development_target({
         "channel": "development", "tag": tag, "version": version,
-        "revision": revision, "digest": web_digest,
+        "revision": revision, "digest": web_digest, "repository": PUBLISH_REPOSITORY,
     })
     manifest = {
         "schema_version": 1, "channel": target.channel, "version": version,
@@ -46,7 +47,7 @@ def publish(*, tag, web_digest, sandboxd_digest, runner_digest, run=command, cli
     # Missing image, wrong component/revision or any platform failure prevents
     # both manifest publication and the head move.
     for component, digest in (("web", web_digest), ("sandboxd", sandboxd_digest), ("runner", runner_digest)):
-        repository = REPOSITORIES[component]
+        repository = target.repository if component == "web" else REPOSITORIES[component]
         token = client._token_sync(repository)
         actual = client._image_reference_sync(
             repository, digest, token, expected_revision=revision,
@@ -55,7 +56,7 @@ def publish(*, tag, web_digest, sandboxd_digest, runner_digest, run=command, cli
         )
         if actual != digest:
             raise ValueError("published component digest mismatch")
-    repository = REPOSITORIES["web"]
+    repository = target.repository
     token = client._token_sync(repository)
     source, _ = client._manifest_response_sync(repository, web_digest, token)
     try:

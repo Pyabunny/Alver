@@ -14,6 +14,7 @@ from sakura_ai_updater import PROTOCOL_VERSION
 from sakura_ai_updater.deployment import DeploymentError, DeploymentStateProvider
 from sakura_ai_updater.job_logs import JobLogStore
 from sakura_ai_updater.registry import (
+    REPOSITORY,
     DevelopmentTarget,
     RegistryClient,
     RegistryTargetError,
@@ -664,7 +665,7 @@ class JobOrchestrator:
             )
             registry_ok = True
             try:
-                await RegistryClient().verify_target(development)
+                await RegistryClient(development.repository).verify_target(development)
             except Exception:
                 registry_ok = False
             checks.append(self._check("registry_digest_matches", registry_ok))
@@ -751,7 +752,7 @@ class JobOrchestrator:
             target_revision = None
             target_identity_check = self._check("target_deployment_identity", True)
             try:
-                target_revision = await RegistryClient().verify_stable_deployment(
+                target_revision = await RegistryClient(stable.repository).verify_stable_deployment(
                     stable, sandbox_manifest.sandboxd_ref, sandbox_manifest.runner_ref)
             except Exception as exc:
                 target_identity_check = self._check("target_deployment_identity", False, str(exc))
@@ -814,7 +815,7 @@ class JobOrchestrator:
             ]
             registry_ok = True
             try:
-                await RegistryClient().verify_target(stable)
+                await RegistryClient(stable.repository).verify_target(stable)
             except Exception:
                 registry_ok = False
             checks.append(self._check("registry_digest_matches", registry_ok))
@@ -1110,6 +1111,8 @@ class JobOrchestrator:
         deployment_snapshot: Any = None
         try:
             self._transition(job, "checking", "checking")
+            # Older jobs may lack target_image. Preserve their original package.
+            repository = job.target_image.split(":", 1)[0] if job.target_image else REPOSITORY
             if job.target_channel == "development":
                 if not all(
                     (
@@ -1124,18 +1127,20 @@ class JobOrchestrator:
                     )
                 target = DevelopmentTarget(
                     channel="development",
+                    repository=repository,
                     version=job.target_version or "",
                     revision=job.target_revision or "",
                     tag=job.target_tag or "",
                     digest=job.target_digest or "",
                 )
-                await RegistryClient().verify_target(target)
+                await RegistryClient(target.repository).verify_target(target)
                 job.target_image = target.image
             elif (
                 job.target_channel == "stable" and job.target_digest and job.target_tag
             ):
                 target = StableTarget(
                     channel="stable",
+                    repository=repository,
                     version=job.target_version or "",
                     tag=job.target_tag,
                     digest=job.target_digest,
@@ -1144,7 +1149,7 @@ class JobOrchestrator:
                     target.version,
                     supplied=target,
                 )
-                await RegistryClient().verify_target(target)
+                await RegistryClient(target.repository).verify_target(target)
                 job.target_image = target.image
             else:
                 raise RegistryTargetError(

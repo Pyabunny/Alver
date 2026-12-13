@@ -15,6 +15,33 @@ def _load(name: str) -> tuple[dict, str]:
     return document, text
 
 
+def test_only_main_ghcr_publications_move_to_pyabunny():
+    publish, text = _load("docker-publish.yml")
+    env = publish["env"]
+    assert env["REGISTRY"] == "ghcr.io"
+    assert env["IMAGE_NAME"] == "pyabunny/sakura-ai"
+    assert env["DOCKERHUB_IMAGE_NAME"] == "sakura520222/sakura-ai"
+    assert "docker.io/${IMAGE_NAME}" not in text
+    assert 'git grep -q "^  IMAGE_NAME: $IMAGE_NAME$" HEAD' in text
+    for name in ("docker-edge.yml", "gitflow-sync-main-to-develop.yml"):
+        _, workflow = _load(name)
+        assert 'crane copy "ghcr.io/pyabunny/sakura-ai@${DEPLOYMENT_DIGEST}"' in workflow
+        assert 'crane tag "docker.io/sakura520222/sakura-ai:${DEPLOYMENT_TAG}" edge' in workflow
+    _, release = _load("release-on-pr-merge.yml")
+    assert 'image="ghcr.io/pyabunny/sakura-ai:v${VERSION}"' in release
+    assert 'io/pyabunny/sakura-ai:v(0|' in release
+    assert 'sandboxd_image="ghcr.io/sakura520222/sakura-ai-sandboxd"' in release
+    assert 'runner_image="ghcr.io/sakura520222/sakura-ai-agent-runner"' in release
+    assert 'git grep -q "^  IMAGE_NAME: pyabunny/sakura-ai$" "refs/tags/v$CURRENT_VERSION"' in release
+    reconcile, _ = _load("docker-reconcile.yml")
+    assert reconcile["env"]["IMAGE_NAME"] == env["IMAGE_NAME"]
+    check = next(step["run"] for step in reconcile["jobs"]["detect"]["steps"] if step.get("id") == "check")
+    guard = check.split("TOKEN=$(curl", 1)[0]
+    assert 'if ! git grep -q "^  IMAGE_NAME: $IMAGE_NAME$" "refs/tags/v$VERSION"' in guard
+    assert "version_missing=false" in guard and "latest_needs_repair=false" in guard
+    assert "exit 0" in guard
+
+
 def test_development_workflow_is_develop_only_and_immutable_source():
     workflow, text = _load("docker-edge.yml")
     trigger = workflow.get("on", workflow.get(True))
@@ -59,7 +86,7 @@ def test_reusable_publish_fails_closed_and_sets_build_identity():
     assert "BUILD_TAG=" not in text
     assert "build_tag=" not in text
     assert (
-        'crane copy "$SOURCE" "docker.io/${IMAGE_NAME}:${{ needs.build-and-publish.outputs.immutable_tag }}"'
+        'crane copy "$SOURCE" "docker.io/${DOCKERHUB_IMAGE_NAME}:${{ needs.build-and-publish.outputs.immutable_tag }}"'
         in text
     )
     assert "ACTUAL_REVISION=$(git rev-parse HEAD)" in text

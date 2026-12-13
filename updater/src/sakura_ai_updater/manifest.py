@@ -14,12 +14,13 @@ from dataclasses import dataclass
 from typing import Any
 
 from . import PROTOCOL_VERSION
+from .contract import REPOSITORIES, WEB_REPOSITORIES
 from .semver import parse_semver
 
 MANIFEST_SCHEMA_VERSION = 1
 MIN_UPGRADE_FROM = "0.0.0"
 RELEASE_CHANNEL = "stable"
-IMAGE_REPOSITORY = "ghcr.io/sakura520222/sakura-ai"
+IMAGE_REPOSITORY = REPOSITORIES["web"]
 UPDATER_ASSET_AMD64 = "sakura-ai-updater-linux-amd64"
 UPDATER_ASSET_ARM64 = "sakura-ai-updater-linux-arm64"
 
@@ -159,10 +160,9 @@ def parse_manifest(
         raise ManifestError("P0 min_upgrade_from must be '0.0.0'")
 
     image = _require_string(root["image"], "image")
-    expected_image = f"{IMAGE_REPOSITORY}:v{version}"
-    if image != expected_image:
+    if image not in tuple(f"{repo}:v{version}" for repo in WEB_REPOSITORIES):
         raise ManifestError(
-            f"image must be the version tag for this release: {expected_image!r}"
+            f"image must be the version tag for this release: v{version}"
         )
 
     updater = _require_mapping(root["updater"], "updater")

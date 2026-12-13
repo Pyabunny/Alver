@@ -44,7 +44,8 @@ permissions:
 
 env:
   REGISTRY: ghcr.io
-  IMAGE_NAME: sakura520222/sakura-ai   # Docker 仓库名必须小写，不能直接用 ${{ github.repository }}
+  IMAGE_NAME: pyabunny/sakura-ai
+  DOCKERHUB_IMAGE_NAME: sakura520222/sakura-ai
 
 jobs:
   build-and-publish:
@@ -99,6 +100,11 @@ jobs:
             stable|development) ;;
             *) echo "unsupported channel: $CHANNEL" >&2; exit 1 ;;
           esac
+          # Refuse pre-migration sources, including an old development publisher.
+          git grep -q "^  IMAGE_NAME: $IMAGE_NAME$" HEAD -- .github/workflows/docker-publish.yml || {
+            echo "source revision does not publish to this GHCR package" >&2
+            exit 1
+          }
           ACTUAL_REVISION=$(git rev-parse HEAD)
           [[ "$ACTUAL_REVISION" =~ ^[0-9a-f]{40}$ ]] || { echo "invalid checked out revision" >&2; exit 1; }
           if [ -n "$REVISION" ] && [[ ! "$REVISION" =~ ^[0-9a-f]{40}$ ]]; then
@@ -278,11 +284,11 @@ jobs:
         run: |
           SOURCE="ghcr.io/${IMAGE_NAME}@${{ needs.build-and-publish.outputs.digest }}"
           if [ "${{ inputs.channel }}" = "stable" ]; then
-            crane copy "$SOURCE" "docker.io/${IMAGE_NAME}:v${{ inputs.version }}"
-            crane tag "docker.io/${IMAGE_NAME}:v${{ inputs.version }}" latest
+            crane copy "$SOURCE" "docker.io/${DOCKERHUB_IMAGE_NAME}:v${{ inputs.version }}"
+            crane tag "docker.io/${DOCKERHUB_IMAGE_NAME}:v${{ inputs.version }}" latest
           elif [ "${{ inputs.channel }}" = "development" ]; then
-            crane copy "$SOURCE" "docker.io/${IMAGE_NAME}:edge"
-            crane copy "$SOURCE" "docker.io/${IMAGE_NAME}:${{ needs.build-and-publish.outputs.immutable_tag }}"
+            crane copy "$SOURCE" "docker.io/${DOCKERHUB_IMAGE_NAME}:edge"
+            crane copy "$SOURCE" "docker.io/${DOCKERHUB_IMAGE_NAME}:${{ needs.build-and-publish.outputs.immutable_tag }}"
           else
             echo "unsupported channel; refusing Docker Hub sync" >&2
             exit 1

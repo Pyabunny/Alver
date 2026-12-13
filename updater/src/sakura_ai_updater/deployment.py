@@ -396,7 +396,7 @@ class DeploymentStateProvider:
     async def _stopped_image_identity(self, image: str | None, image_id: str | None) -> dict[str, Any]:
         """Verify the persisted rollback image independently of a live Web app."""
 
-        from sakura_ai_updater.contract import REPOSITORIES
+        from sakura_ai_updater.contract import WEB_REPOSITORIES
         from sakura_ai_updater.registry import (
             RegistryTargetError,
             parse_development_target,
@@ -406,7 +406,7 @@ class DeploymentStateProvider:
         if self.read_deploy_mode() != "image" or not image or "@" not in image:
             raise DeploymentError("stopped updates require a digest-pinned deployment image")
         repository, tagged = _registry_image_ref(image)
-        if repository != REPOSITORIES["web"]:
+        if repository not in WEB_REPOSITORIES:
             raise DeploymentError("stopped deployment repository is not trusted")
         digest = image.rsplit("@", 1)[1]
         metadata = await self._inspect_image_metadata(image)
@@ -428,7 +428,7 @@ class DeploymentStateProvider:
             or not isinstance(channel, str) or channel not in {"stable", "development"}
             or labels.get("com.sakura-ai.component") != "web"):
             raise DeploymentError("stopped deployment image build identity is invalid")
-        target = {"channel": channel, "version": version, "revision": revision,
+        target = {"repository": repository, "channel": channel, "version": version, "revision": revision,
                   "tag": tagged.rsplit(":", 1)[1], "digest": digest}
         try:
             # A pinned alias is also immutable; its labels supply the build

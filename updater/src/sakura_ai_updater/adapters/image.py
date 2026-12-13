@@ -1192,18 +1192,19 @@ class ImageAdapter:
 
     async def verify_pulled_deployment(self, web, sandboxd, runner, *, version, channel, revision=None):
         """Prove all local immutable digests and build labels before committing env."""
-        from sakura_ai_updater.contract import REPOSITORIES
+        from sakura_ai_updater.contract import REPOSITORIES, WEB_REPOSITORIES
         from sakura_ai_updater.deployment import DeploymentStateProvider
 
         provider = DeploymentStateProvider(self.deployment_env, self.web_container, self.health_url)
         provider._run_docker_command = self._run_command
         expected_revision = revision
         for component, ref in (("web", web), ("sandboxd", sandboxd), ("runner", runner)):
-            repository = REPOSITORIES[component]
             if not isinstance(ref, str) or "@" not in ref:
                 raise ImageAdapterError("complete immutable deployment required")
             name, digest = ref.rsplit("@", 1)
-            if name.split(":", 1)[0] != repository:
+            repository = name.split(":", 1)[0]
+            allowed = WEB_REPOSITORIES if component == "web" else (REPOSITORIES[component],)
+            if repository not in allowed:
                 raise ImageAdapterError("untrusted deployment repository")
             metadata = await provider._inspect_image_metadata(ref)
             provider._select_registry_digest(metadata, expected_repository=repository,

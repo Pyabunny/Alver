@@ -359,7 +359,11 @@ class ReleaseClient:
 
         from sakura_ai_updater.registry import RegistryClient
 
-        return await RegistryClient().resolve_stable_target(
+        # Bind all subsequent checks to the exact package in this release.
+        manifest = await self.fetch_manifest(normalized)
+        if manifest.version != normalized:
+            raise ReleaseClientError("cached manifest belongs to another release")
+        return await RegistryClient(manifest.image.rsplit(":", 1)[0]).resolve_stable_target(
             normalized,
             expected_digest=expected_digest,
         )
@@ -503,7 +507,7 @@ class ReleaseClient:
 
         from sakura_ai_updater.registry import RegistryClient
 
-        return await RegistryClient().resolve_development_sandbox_pair(target)
+        return await RegistryClient(target.repository).resolve_development_sandbox_pair(target)
 
     async def latest_manifest(self) -> Any:
         return await self.fetch_manifest(None)
