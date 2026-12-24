@@ -11,7 +11,7 @@ def test_recommended_readme_deployment_bootstraps_host_updater() -> None:
 
     for text in (readme_zh, readme_en):
         assert "bash -s -- --prod" in text
-        assert "raw.githubusercontent.com/Sakura520222/Sakura-AI/main/start.sh" in text
+        assert "raw.githubusercontent.com/Pyabunny/Alver/main/start.sh" in text
         assert "Host Updater" in text
         assert "](https://sakura-ai.pyabunny.com/DEPLOYMENT)" in text
 

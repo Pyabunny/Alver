@@ -29,9 +29,9 @@ Sakura AI 团队高度重视应用程序、基础设施及用户数据的安全�
 
 我们强烈建议使用 GitHub 内置的私密漏洞上报功能：
 
-1. 访问本仓库的 **Security** 页面：[https://github.com/Sakura520222/Sakura-AI/security](https://github.com/Sakura520222/Sakura-AI/security)
+1. 访问本仓库的 **Security** 页面：[https://github.com/Pyabunny/Alver/security](https://github.com/Pyabunny/Alver/security)
 2. 点击左侧栏的 **"Advisories"**。
-3. 点击 **"Report a vulnerability"** 按钮（或直接访问：[创建安全报告](https://github.com/Sakura520222/Sakura-AI/security/advisories/new)）。
+3. 点击 **"Report a vulnerability"** 按钮（或直接访问：[创建安全报告](https://github.com/Pyabunny/Alver/security/advisories/new)）。
 4. 填写漏洞摘要、受影响版本、危害评估及复现步骤。
 
 这将创建一个私密协作空间，供报告者与仓库维护团队进行安全沟通与补丁验证。

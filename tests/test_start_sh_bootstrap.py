@@ -73,7 +73,7 @@ curl() {
 ensure_prod_compose_file
 test -f "$T/docker/docker-compose.prod.yml"
 grep -q '^services:' "$T/docker/docker-compose.prod.yml"
-grep -Fxq 'https://raw.githubusercontent.com/Sakura520222/Sakura-AI/main/docker/docker-compose.prod.yml' \
+grep -Fxq 'https://raw.githubusercontent.com/Pyabunny/Alver/main/docker/docker-compose.prod.yml' \
   "$T/docker/docker-compose.prod.yml.source"
 '''
     )
@@ -91,7 +91,7 @@ trap 'rm -rf "$T"' EXIT
 UPDATER_PROJECT_ROOT="$T"
 mkdir -p "$T/docker"
 cp docker/docker-compose.prod.yml "$T/docker/docker-compose.prod.yml"
-printf '%s\n' 'https://raw.githubusercontent.com/Sakura520222/Sakura-AI/main/docker/docker-compose.prod.yml' \
+printf '%s\n' 'https://raw.githubusercontent.com/Pyabunny/Alver/main/docker/docker-compose.prod.yml' \
   > "$T/docker/docker-compose.prod.yml.source"
 # 任何 curl 调用都会失败；文件已存在时函数必须不发起下载。
 curl() { return 1; }
@@ -112,7 +112,7 @@ trap 'rm -rf "$T"' EXIT
 UPDATER_PROJECT_ROOT="$T"
 mkdir -p "$T/docker"
 printf 'services:\n  stable-old: {}\n' > "$T/docker/docker-compose.prod.yml"
-printf '%s\n' 'https://raw.githubusercontent.com/Sakura520222/Sakura-AI/main/docker/docker-compose.prod.yml' \
+printf '%s\n' 'https://raw.githubusercontent.com/Pyabunny/Alver/main/docker/docker-compose.prod.yml' \
   > "$T/docker/docker-compose.prod.yml.source"
 curl_log="$T/curl.log"
 curl() {
@@ -130,8 +130,8 @@ curl() {
     printf '# development-new\n' >> "$out"
 }
 SAKURA_DEPLOY_CHANNEL=development ensure_prod_compose_file
-grep -Fxq 'https://raw.githubusercontent.com/Sakura520222/Sakura-AI/develop/docker/docker-compose.prod.yml' "$curl_log"
-grep -Fxq 'https://raw.githubusercontent.com/Sakura520222/Sakura-AI/develop/docker/docker-compose.prod.yml' \
+grep -Fxq 'https://raw.githubusercontent.com/Pyabunny/Alver/develop/docker/docker-compose.prod.yml' "$curl_log"
+grep -Fxq 'https://raw.githubusercontent.com/Pyabunny/Alver/develop/docker/docker-compose.prod.yml' \
   "$T/docker/docker-compose.prod.yml.source"
 grep -q 'development-new' "$T/docker/docker-compose.prod.yml"
 ! grep -q 'stable-old' "$T/docker/docker-compose.prod.yml"
@@ -153,7 +153,7 @@ UPDATER_PROJECT_ROOT="$T"
 mkdir -p "$T/docker"
 target="$T/docker/docker-compose.prod.yml"
 printf 'services:\n  web:\n    volumes:\n      - logs_data:/app/logs\n      - skills_data:/app/Skills\n' > "$target"
-printf '%s\n' 'https://raw.githubusercontent.com/Sakura520222/Sakura-AI/main/docker/docker-compose.prod.yml' > "$target.source"
+printf '%s\n' 'https://raw.githubusercontent.com/Pyabunny/Alver/main/docker/docker-compose.prod.yml' > "$target.source"
 curl() { return 1; }
 ensure_prod_compose_file false  # Existing maintenance commands remain offline.
 ! compose_declares_current_storage image "$target"

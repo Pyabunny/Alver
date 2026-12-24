@@ -224,4 +224,4 @@ python -m pytest sandboxer/tests -q
 
 If you discover a security vulnerability or security-sensitive issue, please **do not** report it via public GitHub issues.
 
-Please refer to our [Security Policy (SECURITY.md)](SECURITY.md) (or [Chinese Version](SECURITY_CN.md)) and report privately via **[GitHub Private Vulnerability Reporting](https://github.com/Sakura520222/Sakura-AI/security/advisories/new)** or by email to <sakura520222@outlook.com>.
+Please refer to our [Security Policy (SECURITY.md)](SECURITY.md) (or [Chinese Version](SECURITY_CN.md)) and report privately via **[GitHub Private Vulnerability Reporting](https://github.com/Pyabunny/Alver/security/advisories/new)** or by email to <sakura520222@outlook.com>.

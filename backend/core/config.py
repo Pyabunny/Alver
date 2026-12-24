@@ -108,7 +108,7 @@ class Settings(BaseSettings):
 
     # 更新检查目标仓库（owner/repo）。默认官方仓库；fork 部署可覆盖。
     sakura_update_repo: str = Field(
-        "Sakura520222/Sakura-AI",
+        "Pyabunny/Alver",
         description="GitHub owner/repo，UpdateChecker 检查此仓库的 Releases",
     )
 

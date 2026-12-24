@@ -1195,7 +1195,7 @@ async def test_email_provider_renders_markdown_type_and_bold_title(monkeypatch):
     assert "<strong>加粗要点</strong>" in html_part
     assert "<li>列表项</li>" in html_part
     # 页脚的 Sakura-AI 可点击跳转（未配置域名时回退开源仓库）
-    assert html_part.count('href="https://github.com/Sakura520222/Sakura-AI"') == 2
+    assert html_part.count('href="https://github.com/Pyabunny/Alver"') == 2
     assert "此邮件由 <a href=" in html_part
 
 
@@ -1217,7 +1217,7 @@ async def test_email_provider_footer_falls_back_when_domain_is_default(monkeypat
 
     message = created["smtp"][0].sent_messages[0]
     html_part = message.get_body(preferencelist=("html",)).get_content()
-    assert html_part.count('href="https://github.com/Sakura520222/Sakura-AI"') == 2
+    assert html_part.count('href="https://github.com/Pyabunny/Alver"') == 2
     plain_part = message.get_body(preferencelist=("plain",)).get_content()
     assert "【版本发布】标题" in plain_part
     assert "# 发布说明" in plain_part

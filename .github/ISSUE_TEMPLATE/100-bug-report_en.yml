@@ -7,7 +7,7 @@ body:
     attributes:
       value: |
         Thanks for taking the time to report an issue! Before submitting, please search the
-        [issue list](https://github.com/Sakura520222/Sakura-AI/issues?q=is%3Aissue)
+        [issue list](https://github.com/Pyabunny/Alver/issues?q=is%3Aissue)
         to make sure it has not been reported before.
 
   - type: markdown
@@ -116,7 +116,7 @@ body:
     attributes:
       label: Checklist
       options:
-        - label: I have searched the [issue list](https://github.com/Sakura520222/Sakura-AI/issues?q=is%3Aissue) and could not resolve this or it has never been reported.
+        - label: I have searched the [issue list](https://github.com/Pyabunny/Alver/issues?q=is%3Aissue) and could not resolve this or it has never been reported.
           required: true
         - label: I confirm the content I am submitting contains no API keys, tokens, connection strings, or other sensitive information.
           required: true

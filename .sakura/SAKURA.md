@@ -4,7 +4,7 @@
 基于 AI 的智能 GitHub PR 代码审查与 Issue 分析机器人，具备主动探索代码库的能力。
 
 ## 2. 仓库信息
-- 仓库名: Sakura520222/Sakura-AI
+- 仓库名: Pyabunny/Alver
 - 语言统计: Python: 12076203, TypeScript: 1168442, Shell: 368927, CSS: 91611, JavaScript: 10789, Dockerfile: 3615, HTML: 511
 - 累计反思 6 次
 

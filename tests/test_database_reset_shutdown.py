@@ -98,7 +98,7 @@ async def test_lifespan_outbox_shutdown_cancels_and_awaits_unresponsive_dispatch
             activity_outbox_shutdown_timeout_seconds=shutdown_timeout,
             app_timezone="system",
             # The lifespan warms the version-matched frontend from this repo.
-            sakura_update_repo="Sakura520222/Sakura-AI",
+            sakura_update_repo="Pyabunny/Alver",
         ),
     )
 

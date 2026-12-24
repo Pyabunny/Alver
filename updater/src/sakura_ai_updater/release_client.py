@@ -202,8 +202,8 @@ class ReleaseClient:
 
     def __init__(
         self,
-        owner: str = "sakura520222",
-        repo: str = "Sakura-AI",
+        owner: str = "Pyabunny",
+        repo: str = "Alver",
         *,
         api_url: str | None = None,
         token: str | None = None,

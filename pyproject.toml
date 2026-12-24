@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "GitHub PR/Issue AI review bot (FastAPI / SQLAlchemy async / MySQL / Redis / ChromaDB)"
 readme = "README.md"
 authors = [
-    { name = "sakura520222", email = "sakura520222@outlook.com" }
+    { name = "CherrySakura0321", email = "sakura520222@outlook.com" }
 ]
 requires-python = ">=3.14"
 # 依赖与 requirements.txt 逐条一致(pip/Docker 构建的权威来源);

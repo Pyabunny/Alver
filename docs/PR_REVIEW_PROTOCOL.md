@@ -2,7 +2,7 @@
 
 > `<SAKURA_REVIEW>` tagged review output contract: envelope, validation, multi-round repair, and safe degradation.
 
-← [Documentation Index](README.md) · [README](https://github.com/Sakura520222/Sakura-AI#readme)
+← [Documentation Index](README.md) · [README](https://github.com/Pyabunny/Alver#readme)
 
 ---
 
@@ -128,4 +128,4 @@ GitHub publication verifies both commits again and attaches the reviewed head.
 
 ---
 
-*Last updated: 2026-8-22 · Found an error? [Submit an Issue](https://github.com/Sakura520222/Sakura-AI/issues)*
+*Last updated: 2026-8-22 · Found an error? [Submit an Issue](https://github.com/Pyabunny/Alver/issues)*

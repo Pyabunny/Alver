@@ -223,4 +223,4 @@ python -m pytest sandboxer/tests -q
 
 如果你发现了安全漏洞或潜在安全风险，请**不要**直接在公开 Issue 中讨论。
 
-请参考我们的 [安全策略 (SECURITY.md)](SECURITY.md) 或 [中文安全策略 (SECURITY_CN.md)](SECURITY_CN.md)，优先通过 **[GitHub Private Vulnerability Reporting](https://github.com/Sakura520222/Sakura-AI/security/advisories/new)** 或发送邮件至维护者邮箱 <sakura520222@outlook.com> 进行私密披露。
+请参考我们的 [安全策略 (SECURITY.md)](SECURITY.md) 或 [中文安全策略 (SECURITY_CN.md)](SECURITY_CN.md)，优先通过 **[GitHub Private Vulnerability Reporting](https://github.com/Pyabunny/Alver/security/advisories/new)** 或发送邮件至维护者邮箱 <sakura520222@outlook.com> 进行私密披露。

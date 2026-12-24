@@ -575,7 +575,7 @@ using tools. Give the conclusion first, then actionable handling advice.
 </details>
 
 ---
-*由 [Sakura AI](https://github.com/Sakura520222/Sakura-AI) 自动分析。*
+*由 [Sakura AI](https://github.com/Pyabunny/Alver) 自动分析。*
 """,
         # 自动评论模板（英文）
         "comment_template_en": """\
@@ -600,7 +600,7 @@ using tools. Give the conclusion first, then actionable handling advice.
 </details>
 
 ---
-*Automatically analyzed by [Sakura AI](https://github.com/Sakura520222/Sakura-AI).*
+*Automatically analyzed by [Sakura AI](https://github.com/Pyabunny/Alver).*
 """,
     },
     # ---- 仓库扫描配置 ----

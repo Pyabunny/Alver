@@ -83,7 +83,7 @@ function PublicFrame({
               <footer>
                 Sakura AI ·{" "}
                 <a
-                  href="https://github.com/Sakura520222/Sakura-AI"
+                  href="https://github.com/Pyabunny/Alver"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
@@ -114,7 +114,7 @@ export function LoginFooter() {
       </select>
       <nav aria-label={t("相关链接", "Useful links")}>
         <a
-          href="https://github.com/Sakura520222/Sakura-AI"
+          href="https://github.com/Pyabunny/Alver"
           target="_blank"
           rel="noreferrer"
         >

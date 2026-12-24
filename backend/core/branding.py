@@ -12,7 +12,7 @@ AI reviewer stack) would silently cost them startup time and memory.
 # 所有发布到 GitHub 的 AI 文案（审查评论、Agent PR 描述、扫描报告）中
 # 品牌词与落款的中英文唯一来源 / Canonical repo URL and zh/en wording
 # of the signature/branding every AI-generated GitHub text carries.
-SAKURA_AI_REPO_URL = "https://github.com/Sakura520222/Sakura-AI"
+SAKURA_AI_REPO_URL = "https://github.com/Pyabunny/Alver"
 
 
 def trim_review_sentence_end(value: str) -> str:

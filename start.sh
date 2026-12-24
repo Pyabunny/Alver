@@ -18,7 +18,7 @@
 #   ./start.sh uninstall --purge  # 完全卸载当前部署，保留旧部署数据
 #
 # 一键部署（无需预下载任何文件，脚本自动安置到 /opt/sakura-ai）:
-#   curl -fsSL https://raw.githubusercontent.com/Sakura520222/Sakura-AI/main/start.sh \
+#   curl -fsSL https://raw.githubusercontent.com/Pyabunny/Alver/main/start.sh \
 #     | sudo bash -s -- --prod
 #
 # Agent sandboxd 由本脚本独立管理（不属于 Compose services）：
@@ -62,8 +62,8 @@ HEALTH_TIMEOUT=90
 # 安置到规范安装位置；SAKURA_DIST_BASE_URL 供镜像源覆盖。未覆盖时 stable
 # 使用 main 分支分发文件，development 使用 develop 分支分发文件。
 SAKURA_INSTALL_ROOT="${SAKURA_INSTALL_ROOT:-/opt/sakura-ai}"
-SAKURA_STABLE_DIST_BASE_URL="https://raw.githubusercontent.com/Sakura520222/Sakura-AI/main"
-SAKURA_DEVELOPMENT_DIST_BASE_URL="https://raw.githubusercontent.com/Sakura520222/Sakura-AI/develop"
+SAKURA_STABLE_DIST_BASE_URL="https://raw.githubusercontent.com/Pyabunny/Alver/main"
+SAKURA_DEVELOPMENT_DIST_BASE_URL="https://raw.githubusercontent.com/Pyabunny/Alver/develop"
 if [[ -n "${SAKURA_DIST_BASE_URL:-}" ]]; then
     SAKURA_DIST_BASE_URL_EXPLICIT=true
 else
@@ -1433,7 +1433,7 @@ sandbox_latest_stable_version() {
         --connect-timeout 5 --max-time 20 \
         -H 'Accept: application/vnd.github+json' \
         -H 'X-GitHub-Api-Version: 2022-11-28' \
-        "https://api.github.com/repos/Sakura520222/Sakura-AI/releases/latest") || {
+        "https://api.github.com/repos/Pyabunny/Alver/releases/latest") || {
         fail "unable to resolve the latest stable Sakura AI Release" >&2
         return 1
     }
@@ -1521,7 +1521,7 @@ sandbox_fetch_release_digests() {
         fail "python3 is required to validate the release sandbox manifest" >&2
         return 1
     }
-    release_url="https://api.github.com/repos/Sakura520222/Sakura-AI/releases/tags/v$version"
+    release_url="https://api.github.com/repos/Pyabunny/Alver/releases/tags/v$version"
     release_json=$(curl --silent --show-error --fail --location \
         --connect-timeout 5 --max-time 20 \
         -H 'Accept: application/vnd.github+json' \
@@ -1549,9 +1549,9 @@ try:
         raise ValueError("sandbox manifest asset is missing or ambiguous")
     url = matches[0].get("browser_download_url") or matches[0].get("url")
     if not isinstance(url, str) or not (
-        url.startswith("https://github.com/Sakura520222/Sakura-AI/releases/download/")
+        url.startswith("https://github.com/Pyabunny/Alver/releases/download/")
         or url.startswith(
-            "https://api.github.com/repos/Sakura520222/Sakura-AI/releases/assets/"
+            "https://api.github.com/repos/Pyabunny/Alver/releases/assets/"
         )
     ):
         raise ValueError("sandbox manifest asset URL is not HTTPS")
@@ -3027,8 +3027,8 @@ UPDATER_SOURCE_COMPOSE_FILE="$UPDATER_PROJECT_ROOT/docker/docker-compose.yml"
 UPDATER_PROD_COMPOSE_FILE="$UPDATER_PROJECT_ROOT/docker/docker-compose.prod.yml"
 UPDATER_DEPLOYMENT_ENV_FILE="${UPDATER_DEPLOYMENT_ENV_FILE:-$UPDATER_PROJECT_ROOT/$DEPLOYMENT_ENV_FILE}"
 UPDATER_BACKEND_VERSION_FILE="${UPDATER_BACKEND_VERSION_FILE:-$UPDATER_PROJECT_ROOT/backend/__init__.py}"
-UPDATER_RELEASE_BASE_URL="https://github.com/Sakura520222/Sakura-AI/releases/download"
-UPDATER_RELEASE_API_URL="https://api.github.com/repos/Sakura520222/Sakura-AI/releases/latest"
+UPDATER_RELEASE_BASE_URL="https://github.com/Pyabunny/Alver/releases/download"
+UPDATER_RELEASE_API_URL="https://api.github.com/repos/Pyabunny/Alver/releases/latest"
 UPDATER_HEALTH_URL="${UPDATER_HEALTH_URL:-http://localhost:8000/health}"
 # Startup can recover an interrupted three-image transaction before opening the
 # IPC socket. Pass this explicitly so already-published binaries also get enough time.

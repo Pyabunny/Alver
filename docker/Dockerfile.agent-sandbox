@@ -40,7 +40,7 @@ ARG SAKURA_BUILD_VERSION=unknown
 ARG SAKURA_BUILD_REVISION=unknown
 ARG SAKURA_BUILD_CREATED=1970-01-01T00:00:00Z
 
-LABEL org.opencontainers.image.source="https://github.com/Sakura520222/Sakura-AI" \
+LABEL org.opencontainers.image.source="https://github.com/Pyabunny/Alver" \
       org.opencontainers.image.revision="${SAKURA_BUILD_REVISION}" \
       org.opencontainers.image.version="${SAKURA_BUILD_VERSION}" \
       org.opencontainers.image.created="${SAKURA_BUILD_CREATED}" \

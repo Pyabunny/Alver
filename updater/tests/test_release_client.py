@@ -203,7 +203,7 @@ async def test_fetch_sandbox_manifest_requires_same_release_and_official_digests
             {
                 "name": "agent-sandbox-manifest.json",
                 "browser_download_url": (
-                    "https://github.com/sakura520222/Sakura-AI/releases/download/"
+                    "https://github.com/Pyabunny/Alver/releases/download/"
                     "v3.1.0/agent-sandbox-manifest.json"
                 ),
             }

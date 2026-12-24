@@ -10,11 +10,11 @@ GitHub PR reviews, Issue analysis and Agent-assisted fixes
 
 **English** | [中文](README.md)
 
-[![Version](https://img.shields.io/badge/Version-3.2.7-blue.svg)](https://github.com/Sakura520222/Sakura-AI/releases)
-[![CI](https://github.com/Sakura520222/Sakura-AI/actions/workflows/ci.yml/badge.svg)](https://github.com/Sakura520222/Sakura-AI/actions/workflows/ci.yml)
+[![Version](https://img.shields.io/badge/Version-3.2.7-blue.svg)](https://github.com/Pyabunny/Alver/releases)
+[![CI](https://github.com/Pyabunny/Alver/actions/workflows/ci.yml/badge.svg)](https://github.com/Pyabunny/Alver/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/Python-3.14+-blue.svg)](https://www.python.org/)
 [![License](https://img.shields.io/badge/License-AGPLv3-yellow.svg)](LICENSE)
-[![Stars](https://img.shields.io/github/stars/Sakura520222/Sakura-AI)](https://github.com/Sakura520222/Sakura-AI/stargazers)
+[![Stars](https://img.shields.io/github/stars/Pyabunny/Alver)](https://github.com/Pyabunny/Alver/stargazers)
 
 </div>
 
@@ -76,7 +76,7 @@ The [hosted service](https://ai.firefly520.top/) needs no server setup. A full s
 Read the [deployment requirements](https://sakura-ai.pyabunny.com/quick-start), inspect the installation script and confirm its administrator privileges before running:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Sakura520222/Sakura-AI/main/start.sh | sudo bash -s -- --prod
+curl -fsSL https://raw.githubusercontent.com/Pyabunny/Alver/main/start.sh | sudo bash -s -- --prod
 ```
 
 This installs the stable channel with Web, PostgreSQL 17, Redis, Host Updater and the Agent sandbox. When installation finishes, follow the script's instructions to open `/setup` and initialize the instance using the verification token from its private local file. The token is never written to application logs.
@@ -102,20 +102,20 @@ See the [deployment guide](https://sakura-ai.pyabunny.com/DEPLOYMENT) for other 
 
 The backend uses Python 3.14 and FastAPI, the frontend uses React and TypeScript, and the Docker deployment uses PostgreSQL 17, Redis and ChromaDB. Browse the [full documentation index](https://sakura-ai.pyabunny.com/README) or its Markdown sources in [docs/](docs/). Most detailed guides are in Chinese; the feature, Issue and development guides include English summaries.
 
-Code, documentation and bug reports are welcome. Create feature branches from `develop` and target PRs at `develop`; see the [contributing guide](CONTRIBUTING_EN.md). An [Android client](https://github.com/Sakura520222/Sakura-AI-APP) is also in development.
+Code, documentation and bug reports are welcome. Create feature branches from `develop` and target PRs at `develop`; see the [contributing guide](CONTRIBUTING_EN.md). An [Android client](https://github.com/CherrySakura0321/Alver-APP) is also in development.
 
 ## Security and license
 
-Report vulnerabilities through [GitHub Private Vulnerability Reporting](https://github.com/Sakura520222/Sakura-AI/security/advisories/new) or <sakura520222@outlook.com>, rather than public Issues. See the [security policy](SECURITY.md).
+Report vulnerabilities through [GitHub Private Vulnerability Reporting](https://github.com/Pyabunny/Alver/security/advisories/new) or <sakura520222@outlook.com>, rather than public Issues. See the [security policy](SECURITY.md).
 
 Sakura AI is licensed under [GNU AGPLv3](LICENSE). You may use, modify and distribute it; if you run a modified version as a network service, you must provide the corresponding source under the license.
 
 ## Star History
 
-<a href="https://star-history.com/#Sakura520222/Sakura-AI&Date">
+<a href="https://star-history.com/#Pyabunny/Alver&Date">
  <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=Sakura520222/Sakura-AI&type=Date&theme=dark" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=Sakura520222/Sakura-AI&type=Date" />
-   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=Sakura520222/Sakura-AI&type=Date" />
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=Pyabunny/Alver&type=Date&theme=dark" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=Pyabunny/Alver&type=Date" />
+   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=Pyabunny/Alver&type=Date" />
  </picture>
 </a>

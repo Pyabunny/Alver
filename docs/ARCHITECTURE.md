@@ -2,7 +2,7 @@
 
 > Sakura AI 的整体架构、技术栈、代码结构与客户端生态。
 
-← [文档索引](README.md) · [README](https://github.com/Sakura520222/Sakura-AI#readme)
+← [文档索引](README.md) · [README](https://github.com/Pyabunny/Alver#readme)
 
 ---
 
@@ -168,7 +168,7 @@ Sakura-AI/
 
 ### 原生 Android App
 
-锐意开发中 → [Sakura-AI-APP](https://github.com/Sakura520222/Sakura-AI-APP)
+锐意开发中 → [Sakura-AI-APP](https://github.com/CherrySakura0321/Alver-APP)
 
 通过 [API v1 接口](api-v1-reference.md) 与 Sakura-AI 后端对接，提供移动端管理体验。
 
@@ -201,4 +201,4 @@ Sakura-AI/
 
 ---
 
-*最后更新：2026-8-16 · 发现错误？[提 Issue](https://github.com/Sakura520222/Sakura-AI/issues)*
+*最后更新：2026-8-16 · 发现错误？[提 Issue](https://github.com/Pyabunny/Alver/issues)*

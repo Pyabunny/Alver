@@ -25,7 +25,7 @@ export function PublicShell({ children }: { children: ReactNode }) {
               <a href="/app/legal/refund">Refunds</a> ·{" "}
               <a href="/app/legal/pricing">Pricing</a> ·{" "}
               <a
-                href="https://github.com/Sakura520222/Sakura-AI"
+                href="https://github.com/Pyabunny/Alver"
                 target="_blank"
                 rel="noreferrer"
               >

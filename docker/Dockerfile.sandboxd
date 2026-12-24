@@ -36,7 +36,7 @@ ENV PYTHONUNBUFFERED=1 \
     LANG=C.UTF-8 \
     LC_ALL=C.UTF-8
 
-LABEL org.opencontainers.image.source="https://github.com/Sakura520222/Sakura-AI" \
+LABEL org.opencontainers.image.source="https://github.com/Pyabunny/Alver" \
       org.opencontainers.image.version="${SAKURA_BUILD_VERSION}" \
       org.opencontainers.image.revision="${SAKURA_BUILD_REVISION}" \
       org.opencontainers.image.created="${SAKURA_BUILD_CREATED}" \

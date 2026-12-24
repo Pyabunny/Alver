@@ -182,7 +182,7 @@ class WebUINotificationProvider(_MessageProviderAdapter):
 
 
 # 部署未配置真实域名（app_domain 缺省为 localhost）时，页脚链接回退开源仓库。
-_REPOSITORY_URL = "https://github.com/Sakura520222/Sakura-AI"
+_REPOSITORY_URL = "https://github.com/Pyabunny/Alver"
 
 
 def _email_site_url(settings: Any) -> str:

@@ -1081,7 +1081,7 @@ async def cmd_repo_subscribe(update: Update, context: ContextTypes.DEFAULT_TYPE)
     if not context.args or len(context.args) < 1:
         await update.message.reply_text(
             "用法: /repo_subscribe <owner/repo>\n\n"
-            "示例: /repo_subscribe Sakura520222/Sakura-AI"
+            "示例: /repo_subscribe Pyabunny/Alver"
         )
         return
 
@@ -1106,7 +1106,7 @@ async def cmd_repo_unsubscribe(update: Update, context: ContextTypes.DEFAULT_TYP
     if not context.args or len(context.args) < 1:
         await update.message.reply_text(
             "用法: /repo_unsubscribe <owner/repo>\n\n"
-            "示例: /repo_unsubscribe Sakura520222/Sakura-AI"
+            "示例: /repo_unsubscribe Pyabunny/Alver"
         )
         return
 

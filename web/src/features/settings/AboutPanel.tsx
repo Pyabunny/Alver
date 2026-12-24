@@ -31,7 +31,7 @@ export default function AboutPanel() {
           aria-label={t("项目链接", "Project links")}
         >
           <a
-            href="https://github.com/Sakura520222/Sakura-AI"
+            href="https://github.com/Pyabunny/Alver"
             target="_blank"
             rel="noreferrer"
           >
@@ -45,7 +45,7 @@ export default function AboutPanel() {
             {t("文档", "Documentation")}
           </a>
           <a
-            href="https://github.com/Sakura520222/Sakura-AI/releases"
+            href="https://github.com/Pyabunny/Alver/releases"
             target="_blank"
             rel="noreferrer"
           >

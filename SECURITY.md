@@ -29,9 +29,9 @@ If you are running an older unsupported version, please upgrade to the latest st
 
 We strongly recommend reporting vulnerabilities using GitHub's built-in private reporting feature:
 
-1. Navigate to the repository's **Security** tab: [https://github.com/Sakura520222/Sakura-AI/security](https://github.com/Sakura520222/Sakura-AI/security)
+1. Navigate to the repository's **Security** tab: [https://github.com/Pyabunny/Alver/security](https://github.com/Pyabunny/Alver/security)
 2. Click **"Advisories"** in the left sidebar.
-3. Click **"Report a vulnerability"** (or use the direct link: [New Security Advisory](https://github.com/Sakura520222/Sakura-AI/security/advisories/new)).
+3. Click **"Report a vulnerability"** (or use the direct link: [New Security Advisory](https://github.com/Pyabunny/Alver/security/advisories/new)).
 4. Provide a detailed summary, affected versions, severity assessment, and reproduction steps.
 
 This creates a private workspace where you can collaborate securely with the repository maintainers.

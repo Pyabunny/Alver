@@ -75,7 +75,7 @@ Sakura AI 将 GitHub PR 审查、Issue 分析、仓库上下文检索与 Agent �
 - `web/src/main.tsx`、`web/src/features/`：当前 WebUI 路由及功能实现。
 - `web/src/assets/favicon.svg`、`res/cover-google.png`：已有图标与封面素材。
 - `docs/images/showcase/`：已提交的界面展示图；用于后续设计前需与当前实现核对，不视为当前界面或真实运行结果的证明。
-- [Issue #738](https://github.com/Sakura520222/Sakura-AI/issues/738)：既有 WebUI 回归、权限隔离与管理体验改进任务。用户指出这些改进尚不完善，尤其设置页仍难用。后续设计应先核对该任务及 `origin/feature/738-webui-regressions` 的最新实现，衔接已有工作；不能仅从较旧的 `develop` 界面判断哪些问题尚未修复，也不能把分支验收记录当作整体体验已经达标的证明。
+- [Issue #738](https://github.com/Pyabunny/Alver/issues/738)：既有 WebUI 回归、权限隔离与管理体验改进任务。用户指出这些改进尚不完善，尤其设置页仍难用。后续设计应先核对该任务及 `origin/feature/738-webui-regressions` 的最新实现，衔接已有工作；不能仅从较旧的 `develop` 界面判断哪些问题尚未修复，也不能把分支验收记录当作整体体验已经达标的证明。
 
 本次未确认客户证言、市场数据、性能基准或量化收益，不得为后续页面编造这些内容。
 

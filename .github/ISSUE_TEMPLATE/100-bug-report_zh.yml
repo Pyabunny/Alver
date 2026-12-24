@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        感谢你抽出时间报告问题！提交前请先在 [Issue 列表](https://github.com/Sakura520222/Sakura-AI/issues?q=is%3Aissue) 中搜索，
+        感谢你抽出时间报告问题！提交前请先在 [Issue 列表](https://github.com/Pyabunny/Alver/issues?q=is%3Aissue) 中搜索，
         确认该问题没有被报告过。
 
   - type: markdown
@@ -113,7 +113,7 @@ body:
     attributes:
       label: 检查清单
       options:
-        - label: 我已在 [Issue 列表](https://github.com/Sakura520222/Sakura-AI/issues?q=is%3Aissue) 中搜索过相关问题，仍无法解决或该问题从未被报告。
+        - label: 我已在 [Issue 列表](https://github.com/Pyabunny/Alver/issues?q=is%3Aissue) 中搜索过相关问题，仍无法解决或该问题从未被报告。
           required: true
         - label: 我已确认提交内容中不包含 API Key、Token、连接串等敏感信息。
           required: true
