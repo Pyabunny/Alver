@@ -106,4 +106,4 @@ def test_development_guide_installs_updater_for_pip_tests() -> None:
 
     for name, fragment in (("README.md", ""), ("README_EN.md", "#english-summary")):
         text = (ROOT / name).read_text(encoding="utf-8")
-        assert f"](https://sakura-ai.pyabunny.com/development{fragment})" in text
+        assert f"](https://alver.pyabunny.com/development{fragment})" in text

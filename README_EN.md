@@ -6,7 +6,7 @@
 
 GitHub PR reviews, Issue analysis and Agent-assisted fixes
 
-[Try it online](https://ai.firefly520.top/) · [Documentation](https://sakura-ai.pyabunny.com/) · [Get started](https://sakura-ai.pyabunny.com/quick-start)
+[Try it online](https://ai.firefly520.top/) · [Documentation](https://alver.pyabunny.com/) · [Get started](https://alver.pyabunny.com/quick-start)
 
 **English** | [中文](README.md)
 
@@ -36,7 +36,7 @@ Use the [hosted service](https://ai.firefly520.top/) with free trial credits aft
 
 You can use multiple AI providers or custom compatible endpoints, choose separate models for reviews, summaries and Agent tasks, and configure fallback chains. Agents support repository instructions, Skills, MCP and Hooks. Production deployments run commands in a separate Linux container sandbox.
 
-See the [feature guide](https://sakura-ai.pyabunny.com/features#english-summary) for details and limitations.
+See the [feature guide](https://alver.pyabunny.com/features#english-summary) for details and limitations.
 
 ## Screenshots
 
@@ -67,7 +67,7 @@ See the [feature guide](https://sakura-ai.pyabunny.com/features#english-summary)
 
 The [hosted service](https://ai.firefly520.top/) needs no server setup. A full self-hosted instance requires Linux x86_64/arm64, glibc ≥ 2.36, Docker and systemd running as PID 1. Debian 12+ or Ubuntu 24.04+ is recommended.
 
-Read the [deployment requirements](https://sakura-ai.pyabunny.com/quick-start), inspect the installation script and confirm its administrator privileges before running:
+Read the [deployment requirements](https://alver.pyabunny.com/quick-start), inspect the installation script and confirm its administrator privileges before running:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/Pyabunny/Alver/main/start.sh | sudo bash -s -- --prod
@@ -75,18 +75,18 @@ curl -fsSL https://raw.githubusercontent.com/Pyabunny/Alver/main/start.sh | sudo
 
 This installs the stable channel with Web, MySQL, Redis, Host Updater and the Agent sandbox. When installation finishes, follow the script's instructions to open `/setup` and initialize the instance using the verification token from its private local file. The token is never written to application logs.
 
-See the [deployment guide](https://sakura-ai.pyabunny.com/DEPLOYMENT) for other installation options, the development channel, upgrades and uninstalling. For source development on Windows/macOS, use the [development guide](https://sakura-ai.pyabunny.com/development#english-summary). A Web-only container does not include the Linux Agent sandbox or Host Updater.
+See the [deployment guide](https://alver.pyabunny.com/DEPLOYMENT) for other installation options, the development channel, upgrades and uninstalling. For source development on Windows/macOS, use the [development guide](https://alver.pyabunny.com/development#english-summary). A Web-only container does not include the Linux Agent sandbox or Host Updater.
 
 ## Documentation and development
 
 | Topic | Links |
 | --- | --- |
-| Features and usage | [Feature guide](https://sakura-ai.pyabunny.com/features#english-summary) · [PR reviews](https://sakura-ai.pyabunny.com/PR_FEATURES_GUIDE) · [Issue analysis](https://sakura-ai.pyabunny.com/issue-analysis#english-summary) |
-| Instance configuration | [Configuration reference](https://sakura-ai.pyabunny.com/CONFIGURATION) · [Configuration centre](https://sakura-ai.pyabunny.com/configuration-center) |
-| Running and extending Agents | [Runtime](https://sakura-ai.pyabunny.com/AGENT_HARNESS_RUNTIME) · [Repository instructions and Skills](https://sakura-ai.pyabunny.com/AGENT_REPOSITORY_CONTEXT) · [Plugins](https://sakura-ai.pyabunny.com/AGENT_PLUGINS) |
-| Contributing or building a client | [Development guide](https://sakura-ai.pyabunny.com/development#english-summary) · [Architecture](https://sakura-ai.pyabunny.com/ARCHITECTURE) · [API](https://sakura-ai.pyabunny.com/api-v1-reference) |
+| Features and usage | [Feature guide](https://alver.pyabunny.com/features#english-summary) · [PR reviews](https://alver.pyabunny.com/PR_FEATURES_GUIDE) · [Issue analysis](https://alver.pyabunny.com/issue-analysis#english-summary) |
+| Instance configuration | [Configuration reference](https://alver.pyabunny.com/CONFIGURATION) · [Configuration centre](https://alver.pyabunny.com/configuration-center) |
+| Running and extending Agents | [Runtime](https://alver.pyabunny.com/AGENT_HARNESS_RUNTIME) · [Repository instructions and Skills](https://alver.pyabunny.com/AGENT_REPOSITORY_CONTEXT) · [Plugins](https://alver.pyabunny.com/AGENT_PLUGINS) |
+| Contributing or building a client | [Development guide](https://alver.pyabunny.com/development#english-summary) · [Architecture](https://alver.pyabunny.com/ARCHITECTURE) · [API](https://alver.pyabunny.com/api-v1-reference) |
 
-The backend uses Python 3.14 and FastAPI, the frontend uses React and TypeScript, and storage uses MySQL, Redis and ChromaDB. Browse the [full documentation index](https://sakura-ai.pyabunny.com/README) or its Markdown sources in [docs/](docs/). Most detailed guides are in Chinese; the feature, Issue and development guides include English summaries.
+The backend uses Python 3.14 and FastAPI, the frontend uses React and TypeScript, and storage uses MySQL, Redis and ChromaDB. Browse the [full documentation index](https://alver.pyabunny.com/README) or its Markdown sources in [docs/](docs/). Most detailed guides are in Chinese; the feature, Issue and development guides include English summaries.
 
 Code, documentation and bug reports are welcome. Create feature branches from `develop` and target PRs at `develop`; see the [contributing guide](CONTRIBUTING_EN.md). An [Android client](https://github.com/Sakura520222/Sakura-AI-APP) is also in development.
 
