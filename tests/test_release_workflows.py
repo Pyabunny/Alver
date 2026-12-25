@@ -4,12 +4,15 @@ from __future__ import annotations
 
 import io
 import json
+import subprocess
 from pathlib import Path
 from unittest.mock import Mock
 from urllib.error import URLError
 
 import pytest
 import yaml
+
+from tests.platform_support import posix_bash
 
 ROOT = Path(__file__).parents[1]
 WORKFLOW_PATH = ROOT / ".github" / "workflows" / "updater-build.yml"
@@ -21,8 +24,8 @@ SANDBOX_PUBLISH_PATH = WORKFLOWS_DIR / "sandbox-publish.yml"
 GITFLOW_SYNC_PATH = WORKFLOWS_DIR / "gitflow-sync-main-to-develop.yml"
 WEBUI_BUILD_PATH = WORKFLOWS_DIR / "webui-build.yml"
 # Release-creation allowlist: release-on-pr-merge.yml stays the single owner
-# of the versioned Release (exactly one `gh release create` / `gh release
-# edit`). webui-build.yml is the one allowed extra creator -- it owns only
+# of the versioned Release (create only). webui-build.yml is the one
+# allowed extra creator -- it owns only
 # the immutable prebuilt-WebUI bundle release (webui-builds-v<version>),
 # whose guard is asserted structurally by
 # test_webui_bundle_release_is_immutable_and_single_purpose.
@@ -182,6 +185,102 @@ def test_publish_is_single_writer_and_uploads_only_two_binaries_and_checksum():
     assert "update-manifest.json" not in text
 
 
+def test_release_token_and_direct_publication_chain():
+    workflow, _ = _load(RELEASE_PATH)
+    jobs = workflow["jobs"]
+    owner = jobs["generate-release"]
+    assert owner["permissions"] == {"contents": "write"}
+    assert "MY_RELEASE_PAT" not in str(owner)
+    checkout = owner["steps"][0]["with"]
+    assert checkout.get("token", "${{ github.token }}") == "${{ github.token }}"
+    for name in ("check_release", "create_release"):
+        step = next(step for step in owner["steps"] if step.get("id") == name)
+        assert step["env"]["GH_TOKEN"] == "${{ github.token }}"
+
+    # A release created by GITHUB_TOKEN cannot trigger another workflow.
+    for job_id, filename in (
+        ("publish-webui-assets", "webui-build.yml"),
+        ("publish-updater-assets", "updater-build.yml"),
+        ("publish-stable-image", "docker-publish.yml"),
+        ("publish-stable-sandbox", "sandbox-publish.yml"),
+    ):
+        caller = jobs[job_id]
+        assert caller["uses"] == f"./.github/workflows/{filename}"
+        needs = caller["needs"]
+        assert "generate-release" in ([needs] if isinstance(needs, str) else needs)
+        called, _ = _load(WORKFLOWS_DIR / filename)
+        assert set(_workflow_triggers(called)) == {"workflow_call"}
+        for job in called["jobs"].values():
+            required = job.get("permissions", called.get("permissions", {}))
+            for scope, level in required.items():
+                allowed = caller["permissions"].get(scope)
+                assert allowed == "write" or allowed == level, (job_id, scope)
+
+
+@pytest.mark.parametrize(
+    "case",
+    ["new", "lag", "published", "denied", "tag", "stale", "post-denied", "wrong-target"],
+)
+def test_release_creation_guards(tmp_path, case):
+    """Run the workflow shell with local doubles, without network or credentials."""
+    workflow, _ = _load(RELEASE_PATH)
+    steps = workflow["jobs"]["generate-release"]["steps"]
+    probe = next(s["run"] for s in steps if s.get("id") == "check_release")
+    create = next(s["run"] for s in steps if 'gh release create "$TAG_NAME"' in s.get("run", ""))
+    script = r"""
+set -euo pipefail
+GITHUB_REPOSITORY=example/repo
+GITHUB_SHA=1111111111111111111111111111111111111111
+GITHUB_OUTPUT=outputs
+RUNNER_TEMP=.
+sleep() { :; }
+git() {
+    [[ "$1 $2" == "ls-remote origin" ]] || exit 91
+    if [[ "$3" == refs/heads/main ]]; then
+        if [[ "$CASE" == stale ]]; then echo old; else echo "$GITHUB_SHA"; fi
+    elif [[ "$3" == refs/tags/v3.2.7 ]]; then
+        if [[ -f created ]]; then
+            if [[ "$CASE" == lag && ! -f delayed ]]; then touch delayed; return 0; fi
+            if [[ "$CASE" == wrong-target ]]; then echo old; else echo "$GITHUB_SHA"; fi
+        elif [[ "$CASE" == tag ]]; then echo old; fi
+    else
+        exit 92
+    fi
+}
+gh() {
+    if [[ "$1" == api ]]; then
+        case "$CASE" in
+            published) return 0 ;;
+            denied) echo 'gh: Forbidden (HTTP 403)' >&2 ;;
+            *) echo 'gh: Not Found (HTTP 404)' >&2 ;;
+        esac
+        return 1
+    fi
+    [[ "$*" == "release create v3.2.7 --target $GITHUB_SHA "* ]] || exit 93
+    [[ "$CASE" != post-denied ]] || return 1
+    echo created >> created
+}
+"""
+    commands = (probe + "\n" + create).replace(
+        "${{ steps.read_version.outputs.current_version }}", "3.2.7"
+    )
+    result = subprocess.run(
+        [posix_bash(), "-c", f"CASE={case}\n" + script + commands],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=10,
+    )
+    success = case in {"new", "lag"}
+    assert result.returncode == (0 if success else 1), result.stderr
+    assert (tmp_path / "outputs").exists() == success
+    if success or case == "wrong-target":
+        assert (tmp_path / "created").read_text() == "created\n"
+    else:
+        assert not (tmp_path / "created").exists()
+
+
 def test_release_workflow_keeps_single_owner_and_source_asset_cleanup_contract():
     release, text = _load(RELEASE_PATH)
     jobs = release["jobs"]
@@ -190,7 +289,7 @@ def test_release_workflow_keeps_single_owner_and_source_asset_cleanup_contract()
     stable = jobs["publish-stable-image"]
 
     assert text.count("gh release create") == 1
-    assert text.count("gh release edit") == 1
+    assert "gh release edit" not in text
     for workflow_path in WORKFLOWS_DIR.glob("*.yml"):
         workflow_text = workflow_path.read_text(encoding="utf-8")
         if workflow_path.name in ALLOWED_RELEASE_CREATORS:
