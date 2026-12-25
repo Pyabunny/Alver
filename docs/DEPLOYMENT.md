@@ -485,7 +485,9 @@ sudo ./start.sh updater reinstall
 
 通过脚本菜单更新镜像或确认切换频道后，`start.sh` 会先查询最新稳定 Release，并同时检查已安装 binary 的 `--identity` 和正在运行的 daemon 身份。比较使用 `build_release`、`build_revision` 与协议能力，不能只比较可能保持不变的 `updater_version`。旧版或缺少有效发布身份的 binary 会通过既有维护门禁、SHA256 校验和原子安装流程升级到刚刚查询的具体 Release；已经安装了更新构建时不会降级。binary 已更新但 daemon 仍运行旧构建时，只重启已安装的 updater。确认运行身份与磁盘构建一致后才提交三镜像更新。Release 查询、下载、校验或维护门禁失败时，本次应用更新会停止，原有应用容器继续运行。
 
-自动同步适用于 stable 和 development 镜像频道，宿主 updater 仍从稳定 Release 获取，不改变应用频道。显式 `SAKURA_UPDATER_DEV=1` 的源码运行保留开发者指定的 updater，不自动替换。手动 `updater install/reinstall` 仍按下文的部署版本选择安装包。
+自动同步适用于 stable 和 development 镜像频道，宿主 updater 仍从稳定 Release 获取，不改变应用频道。显式 `SAKURA_UPDATER_DEV=1` 的源码运行保留开发者指定的 updater，不自动替换。手动安装或不带选项的重装仍按部署版本选择安装包。
+
+从原账号或迁移账号的 v3.2.6 跨仓升级时，应先取得包含此选项的正式版脚本，按[更名与升级指南](alver-migration.md)运行 `sudo ./start.sh updater reinstall --latest-stable`。此命令独立选择最新稳定宿主，最低为 v3.2.7。它在维护停机前拒绝过旧或无法解析的版本，指定版本缺少资产时不回退，并在启动后比对磁盘与运行中的构建身份。该命令本身不会升级应用。
 
 Updater 默认启动等待为 **180 秒**，覆盖开始监听 IPC socket 前恢复中断事务、启动 sandboxd 和收敛 Web 的时间；`start.sh` 会显式传入这一默认值，使已有发布 binary 也生效。需要时可用 `./start.sh updater start --startup-timeout 300` 覆盖。systemd 的 `TimeoutStartSec` 随启动等待自动增加余量，进程停止的 SIGTERM 宽限仍为 5 秒。
 

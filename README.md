@@ -20,6 +20,8 @@ GitHub PR 代码审查、Issue 分析与 Agent 修复
 
 </div>
 
+从 v3.2.6 跨仓升级前，请先按指南使用新版脚本执行 `sudo ./start.sh updater reinstall --latest-stable`，核对宿主与正式发布的构建身份。
+
 Alver 接入 GitHub 仓库，在 PR 和 Issue 中参与日常维护。审查时会按需查阅相关文件、搜索代码和追踪依赖；遇到需要修改的问题，可以委派给 Agent，生成 Draft PR 后继续审阅。
 
 可以直接使用[在线服务](https://ai.firefly520.top/)，注册后领取免费体验额度，也可以部署自己的实例。
