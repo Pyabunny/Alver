@@ -242,10 +242,13 @@ def test_release_workflow_keeps_single_owner_and_source_asset_cleanup_contract()
     assert "runs-on" not in webui
     assert "steps" not in webui
 
-    assert stable["needs"] == ["generate-release", "publish-webui-assets"]
+    assert 'gh release create "$TAG_NAME" --target "$GITHUB_SHA"' in text
+    assert 'git ls-remote origin refs/heads/main' in text
+    assert stable["needs"] == ["generate-release", "publish-webui-assets", "publish-stable-sandbox"]
     assert stable["if"] == (
         "needs.generate-release.result == 'success'"
         " && needs.publish-webui-assets.result == 'success'"
+        " && needs.publish-stable-sandbox.result == 'success'"
     )
     assert stable["with"]["source_ref"] == (
         "refs/tags/v${{ needs.generate-release.outputs.version }}"

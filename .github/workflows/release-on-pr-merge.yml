@@ -43,6 +43,11 @@ jobs:
       - name: 读取当前版本
         id: read_version
         run: |
+          # A queued or manually dispatched old revision must not tag later code.
+          [[ "$GITHUB_REF" == refs/heads/main && "$(git rev-parse HEAD)" == "$GITHUB_SHA" ]] || {
+            echo "Refusing to publish a superseded or non-main revision" >&2
+            exit 1
+          }
           # 读取 backend/__init__.py 中的当前版本号（Python 代码版本号单一来源）
           if [ -f backend/__init__.py ]; then
             CURRENT_VERSION=$(
@@ -567,7 +572,8 @@ jobs:
 
           if [ "$EXISTS" = "false" ]; then
             echo "📝 正在创建 Release ${TAG_NAME}..."
-            gh release create "$TAG_NAME" \
+            [[ "$(git ls-remote origin refs/heads/main | cut -f1)" == "$GITHUB_SHA" ]] || exit 1
+            gh release create "$TAG_NAME" --target "$GITHUB_SHA" \
               --title "Release ${TAG_NAME}" \
               --notes-file release_notes.txt \
               --latest
@@ -944,8 +950,11 @@ jobs:
 
   publish-stable-image:
     name: 发布稳定镜像
-    needs: [generate-release, publish-webui-assets]
-    if: needs.generate-release.result == 'success' && needs.publish-webui-assets.result == 'success'
+    needs: [generate-release, publish-webui-assets, publish-stable-sandbox]
+    if: >-
+      needs.generate-release.result == 'success' &&
+      needs.publish-webui-assets.result == 'success' &&
+      needs.publish-stable-sandbox.result == 'success'
     permissions:
       actions: read
       contents: read
