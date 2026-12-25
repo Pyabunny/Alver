@@ -10,7 +10,7 @@ GitHub PR 代码审查、Issue 分析与 Agent 修复
 
 [English](README_EN.md) | **中文**
 
-[![Version](https://img.shields.io/badge/Version-3.2.6-blue.svg)](https://github.com/Pyabunny/Alver/releases)
+[![Version](https://img.shields.io/badge/Version-3.2.7-blue.svg)](https://github.com/Pyabunny/Alver/releases)
 [![CI](https://github.com/Pyabunny/Alver/actions/workflows/ci.yml/badge.svg)](https://github.com/Pyabunny/Alver/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/Python-3.14+-blue.svg)](https://www.python.org/)
 [![License](https://img.shields.io/badge/License-AGPLv3-yellow.svg)](LICENSE)

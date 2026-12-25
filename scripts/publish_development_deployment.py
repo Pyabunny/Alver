@@ -12,8 +12,8 @@ import subprocess
 
 from sakura_ai_updater.contract import (
     MANIFEST_ANNOTATION,
+    PUBLISH_REPOSITORIES,
     PUBLISH_REPOSITORY,
-    REPOSITORIES,
     parse_deployment_manifest,
 )
 from sakura_ai_updater.registry import (
@@ -38,8 +38,8 @@ def publish(*, tag, web_digest, sandboxd_digest, runner_digest, run=command, cli
     manifest = {
         "schema_version": 1, "channel": target.channel, "version": version,
         "revision": revision, "tag": tag,
-        "sandboxd_image": REPOSITORIES["sandboxd"] + "@" + sandboxd_digest,
-        "runner_image": REPOSITORIES["runner"] + "@" + runner_digest,
+        "sandboxd_image": PUBLISH_REPOSITORIES["sandboxd"] + "@" + sandboxd_digest,
+        "runner_image": PUBLISH_REPOSITORIES["runner"] + "@" + runner_digest,
     }
     annotation = json.dumps(manifest, sort_keys=True, separators=(",", ":"))
     parse_deployment_manifest({"annotations": {MANIFEST_ANNOTATION: annotation}},
@@ -47,7 +47,7 @@ def publish(*, tag, web_digest, sandboxd_digest, runner_digest, run=command, cli
     # Missing image, wrong component/revision or any platform failure prevents
     # both manifest publication and the head move.
     for component, digest in (("web", web_digest), ("sandboxd", sandboxd_digest), ("runner", runner_digest)):
-        repository = target.repository if component == "web" else REPOSITORIES[component]
+        repository = target.repository if component == "web" else PUBLISH_REPOSITORIES[component]
         token = client._token_sync(repository)
         actual = client._image_reference_sync(
             repository, digest, token, expected_revision=revision,
@@ -83,6 +83,9 @@ def publish(*, tag, web_digest, sandboxd_digest, runner_digest, run=command, cli
         # so the workflow can succeed without advancing either registry head.
         return None
     run("crane", "copy", repository + "@" + digest, repository + ":edge")
+    head, headers = client._manifest_response_sync(repository, "edge", token)
+    if client._manifest_digest(headers) != digest or head != published:
+        raise ValueError("published edge does not match the verified deployment")
     return digest
 
 
