@@ -7,7 +7,7 @@ from urllib.parse import urlsplit
 import pytest
 
 ROOT = Path(__file__).parents[1]
-SITE = "https://sakura-ai.pyabunny.com/"
+SITE = "https://alver.pyabunny.com/"
 READMES = ("README.md", "README_EN.md")
 GUIDES = ("features", "issue-analysis", "development")
 

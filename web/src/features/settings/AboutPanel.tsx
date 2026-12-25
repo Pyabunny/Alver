@@ -38,7 +38,7 @@ export default function AboutPanel() {
             GitHub
           </a>
           <a
-            href="https://sakura-ai.pyabunny.com/"
+            href="https://alver.pyabunny.com/"
             target="_blank"
             rel="noreferrer"
           >
