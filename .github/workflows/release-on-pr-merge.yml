@@ -28,14 +28,13 @@ jobs:
       contents: write
     outputs:
       version: ${{ steps.read_version.outputs.current_version }}
-      release_exists: ${{ steps.check_release.outputs.exists }}
-      release_action: ${{ steps.create_or_update_release.outputs.release_action }}
+      release_action: ${{ steps.create_release.outputs.release_action }}
 
     steps:
       - name: 检出代码
         uses: actions/checkout@v7
         with:
-          token: ${{ secrets.MY_RELEASE_PAT || secrets.GITHUB_TOKEN }}
+          token: ${{ github.token }}
           fetch-depth: 0
           fetch-tags: true  # 拉取全部 tag，供 compute_base 列版本号
           ref: main  # 显式指定 main 分支，避免处于 PR ref 导致 push 失败
@@ -158,21 +157,25 @@ jobs:
           done
           echo "敏感文件 diff 数量: ${#sensitive_files[@]}，共 $(wc -c < "$FACTS_DIR/sensitive_diffs.txt") 字节"
 
-      - name: 检查 Release 是否存在
+      - name: 拒绝重复发布已有版本
         id: check_release
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
+          set -euo pipefail
           VERSION="${{ steps.read_version.outputs.current_version }}"
           TAG_NAME="v${VERSION}"
-
-          if gh release view "$TAG_NAME" >/dev/null 2>&1; then
-            echo "exists=true" >> $GITHUB_OUTPUT
-            echo "✅ Release $TAG_NAME 已存在，将刷新说明与附件"
-          else
-            echo "exists=false" >> $GITHUB_OUTPUT
-            echo "ℹ️ Release $TAG_NAME 不存在，将创建新 Release"
+          # Only a confirmed 404 permits creation. Never refresh an existing
+          # release and send its assets through the downstream upload jobs.
+          errors="$RUNNER_TEMP/release-lookup-error"
+          if gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG_NAME" --silent 2>"$errors"; then
+            echo "Release $TAG_NAME already exists. Retry only failed jobs in its original run." >&2
+            exit 1
           fi
-        env:
-          GITHUB_TOKEN: ${{ secrets.MY_RELEASE_PAT || secrets.GITHUB_TOKEN }}
+          grep -Fq '(HTTP 404)' "$errors" || {
+            echo "Could not verify release absence for $TAG_NAME" >&2
+            exit 1
+          }
 
       - name: 检查 LLM 配置
         id: check_llm
@@ -563,38 +566,47 @@ jobs:
           print("\n".join(lines))
           PY
 
-      - name: 创建或更新 Release
-        id: create_or_update_release
+      # The publishers run via needs and workflow_call. They do not rely on
+      # a release or tag event from the repository token.
+      - name: 创建 Release
+        id: create_release
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
+          set -euo pipefail
           VERSION="${{ steps.read_version.outputs.current_version }}"
           TAG_NAME="v${VERSION}"
-          EXISTS="${{ steps.check_release.outputs.exists }}"
-
-          if [ "$EXISTS" = "false" ]; then
+          existing_tag=$(git ls-remote origin "refs/tags/$TAG_NAME")
+          if [[ -z "$existing_tag" ]]; then
             echo "📝 正在创建 Release ${TAG_NAME}..."
             [[ "$(git ls-remote origin refs/heads/main | cut -f1)" == "$GITHUB_SHA" ]] || exit 1
             gh release create "$TAG_NAME" --target "$GITHUB_SHA" \
               --title "Release ${TAG_NAME}" \
               --notes-file release_notes.txt \
               --latest
-            echo "✅ Release ${TAG_NAME} 已创建"
-            echo "release_action=created" >> $GITHUB_OUTPUT
           else
-            echo "📝 正在更新 Release ${TAG_NAME}..."
-            gh release edit "$TAG_NAME" \
-              --notes-file release_notes.txt
-            echo "✅ Release ${TAG_NAME} 已更新"
-            echo "release_action=updated" >> $GITHUB_OUTPUT
+            echo "Refusing to reuse an existing tag: $TAG_NAME" >&2
+            exit 1
           fi
-        env:
-          GITHUB_TOKEN: ${{ secrets.MY_RELEASE_PAT || secrets.GITHUB_TOKEN }}
+          # Wait for tag visibility before any reusable job checks it out.
+          # A different revision is a hard failure, not propagation delay.
+          for attempt in {1..6}; do
+            tag_sha=$(git ls-remote origin "refs/tags/$TAG_NAME" | cut -f1) || tag_sha=""
+            [[ -z "$tag_sha" && "$attempt" != 6 ]] || break
+            sleep 5
+          done
+          [[ "$tag_sha" == "$GITHUB_SHA" ]] || {
+            echo "Published tag does not match the release revision" >&2
+            exit 1
+          }
+          echo "release_action=created" >> "$GITHUB_OUTPUT"
 
       - name: 生成 Release 说明预览摘要
         if: always()
         shell: bash
         run: |
           VERSION="${{ steps.read_version.outputs.current_version }}"
-          ACTION="${{ steps.create_or_update_release.outputs.release_action }}"
+          ACTION="${{ steps.create_release.outputs.release_action }}"
           {
             echo "# Release v${VERSION} 说明"
             echo ""
@@ -719,35 +731,15 @@ jobs:
           echo "TAG_NAME=v${VERSION}" >> $GITHUB_OUTPUT
           echo "当前版本: ${VERSION}"
 
-      - name: 等待 Release 创建并验证 Tag
+      - name: 验证 Release 与源码提交
         id: verify_tag
         run: |
           TAG_NAME="${{ steps.get_version.outputs.TAG_NAME }}"
 
-          echo "⏳ 等待 Release 创建完成..."
-
-          # 等待最多 30 秒，确保 Release 创建完成
-          MAX_RETRIES=6
-          RETRY_COUNT=0
-
-          while [ $RETRY_COUNT -lt $MAX_RETRIES ]; do
-            # 检查 Tag 是否已经生效
-            if git ls-remote --tags origin | grep -q "refs/tags/${TAG_NAME}$"; then
-              echo "✅ Tag ${TAG_NAME} 已确认存在"
-              echo "tag_verified=true" >> $GITHUB_OUTPUT
-              break
-            fi
-
-            RETRY_COUNT=$((RETRY_COUNT + 1))
-            echo "⏳ 等待 Tag 生效... ($RETRY_COUNT/$MAX_RETRIES)"
-            sleep 5
-          done
-
-          if [ $RETRY_COUNT -eq $MAX_RETRIES ]; then
-            echo "❌ 错误: Tag ${TAG_NAME} 未能在预期时间内生效"
-            echo "tag_verified=false" >> $GITHUB_OUTPUT
+          [[ "$(git rev-parse HEAD)" == "$GITHUB_SHA" ]] || {
+            echo "Source archive checkout does not match the release revision" >&2
             exit 1
-          fi
+          }
 
           # 验证 Release 是否存在
           if ! gh release view "$TAG_NAME" >/dev/null 2>&1; then
