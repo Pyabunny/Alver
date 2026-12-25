@@ -15,7 +15,7 @@ def _load(name: str) -> tuple[dict, str]:
     return document, text
 
 
-def test_only_main_ghcr_publications_move_to_pyabunny():
+def test_all_ghcr_publications_move_to_pyabunny_and_keep_existing_mirror():
     publish, text = _load("docker-publish.yml")
     env = publish["env"]
     assert env["REGISTRY"] == "ghcr.io"
@@ -26,12 +26,23 @@ def test_only_main_ghcr_publications_move_to_pyabunny():
     for name in ("docker-edge.yml", "gitflow-sync-main-to-develop.yml"):
         _, workflow = _load(name)
         assert 'crane copy "ghcr.io/pyabunny/alver@${DEPLOYMENT_DIGEST}"' in workflow
-        assert 'crane tag "docker.io/sakura520222/sakura-ai:${DEPLOYMENT_TAG}" edge' in workflow
+        assert 'mirror="docker.io/sakura520222/sakura-ai"' in workflow
+        assert 'crane tag "$mirror:$DEPLOYMENT_TAG" edge' in workflow
+        assert 'crane digest "$mirror:edge"' in workflow
+    sandbox, sandbox_text = _load("sandbox-publish.yml")
+    assert sandbox["env"]["SANDBOXD_REPOSITORY"] == "ghcr.io/pyabunny/alver-sandboxd"
+    assert sandbox["env"]["RUNNER_REPOSITORY"] == "ghcr.io/pyabunny/alver-agent-runner"
+    assert 'git show HEAD:.github/workflows/sandbox-publish.yml | grep -Fx "  $key: ${!key}"' in sandbox_text
+    assert "Refusing to overwrite" in sandbox_text
     _, release = _load("release-on-pr-merge.yml")
     assert 'image="ghcr.io/pyabunny/alver:v${VERSION}"' in release
     assert 'io/pyabunny/alver:v(0|' in release
-    assert 'sandboxd_image="ghcr.io/sakura520222/sakura-ai-sandboxd"' in release
-    assert 'runner_image="ghcr.io/sakura520222/sakura-ai-agent-runner"' in release
+    assert 'sandboxd_image="ghcr.io/pyabunny/alver-sandboxd"' in release
+    assert 'runner_image="ghcr.io/pyabunny/alver-agent-runner"' in release
+    assert 'expected_digest=os.environ["WEB_DIGEST"]' in release
+    assert release.index("await client.verify_stable_deployment") < release.index(
+        'gh release upload "$TAG_NAME" update-manifest.json'
+    )
     assert 'git grep -q "^  IMAGE_NAME: pyabunny/alver$" "refs/tags/v$CURRENT_VERSION"' in release
     reconcile, _ = _load("docker-reconcile.yml")
     assert reconcile["env"]["IMAGE_NAME"] == env["IMAGE_NAME"]
@@ -85,10 +96,9 @@ def test_reusable_publish_fails_closed_and_sets_build_identity():
     )
     assert "BUILD_TAG=" not in text
     assert "build_tag=" not in text
-    assert (
-        'crane copy "$SOURCE" "docker.io/${DOCKERHUB_IMAGE_NAME}:${{ needs.build-and-publish.outputs.immutable_tag }}"'
-        in text
-    )
+    assert 'crane copy "$SOURCE" "$mirror:$tag"' in text
+    assert 'crane digest "$mirror:latest"' in text
+    assert 'crane digest "$mirror:$tag"' in text
     assert "ACTUAL_REVISION=$(git rev-parse HEAD)" in text
     assert 'REVISION" != "$ACTUAL_REVISION"' in text
     assert 'COMMIT_CREATED=$(git show -s --format=%cI "$ACTUAL_REVISION")' in text

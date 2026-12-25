@@ -1350,8 +1350,84 @@ print(tag.removeprefix("v"))
 PY
 }
 
+# The GitHub login moved. Only these historical content identities can
+# use its new personal GHCR transport. Never trust arbitrary tags there.
+HISTORICAL_WEB='ghcr.io/cherrysakura0321/sakura-ai:v3.2.6@sha256:ea5f3e64c0abda2cfa06471a018cc3068e269f4b40edf6f55565b623e91f69d5'
+HISTORICAL_SANDBOXD='ghcr.io/cherrysakura0321/sakura-ai-sandboxd@sha256:45afca8c5794e3be9bdb202cbd7a81e532ad7cee5787e0c9402c77374dde66bf'
+HISTORICAL_RUNNER='ghcr.io/cherrysakura0321/sakura-ai-agent-runner@sha256:111dae661d90630143195685aaea3f47de594413b3801f91fa7648aecd456a28'
+HISTORICAL_DEV_WEB='ghcr.io/cherrysakura0321/sakura-ai:dev-20261130031822-v3.2.7-0144f6ae36338f99125be492ee4e875063bea42d@sha256:f57fc44f130f51aaf09a18fe3f57d54cec9df722d9d5a4e675aef5456e8b4725'
+HISTORICAL_DEV_SANDBOXD='ghcr.io/cherrysakura0321/sakura-ai-sandboxd@sha256:002607081446ec86d9f279fe639093cf0fd5e4b3a8434a17da5aa33fc996d8f5'
+HISTORICAL_DEV_RUNNER='ghcr.io/cherrysakura0321/sakura-ai-agent-runner@sha256:edd67e90c077c34d03b8520b62eb1b31141da1a98e8ed0489ca74f9ccb2c13b2'
+
+# Match a local deployment, never a downloaded target. Return 2 for an
+# unrelated baseline and 1 for a partial, altered or mixed historical set.
+historical_deployment() {
+    local web="$1" daemon="$2" runner="$3" channel name old_web
+    local -a mirror
+    for channel in stable development; do
+        if [[ "$channel" == stable ]]; then
+            mirror=("$HISTORICAL_WEB" "$HISTORICAL_SANDBOXD" "$HISTORICAL_RUNNER")
+        else
+            mirror=("$HISTORICAL_DEV_WEB" "$HISTORICAL_DEV_SANDBOXD" "$HISTORICAL_DEV_RUNNER")
+        fi
+        old_web=${mirror[0]/cherrysakura0321/sakura520222}
+        if [[ "$web" == "${mirror[0]}" && "$daemon" == "${mirror[1]}" && "$runner" == "${mirror[2]}" ]] ||
+           [[ "$web" == "$old_web" && "$daemon" == "${mirror[1]/cherrysakura0321/sakura520222}" &&
+              "$runner" == "${mirror[2]/cherrysakura0321/sakura520222}" ]]; then
+            HISTORICAL_SET=("${mirror[@]}")
+            return 0
+        fi
+        [[ "${web%%@*}" != "${old_web%%@*}" ]] || return 1
+        for name in "$web" "$daemon" "$runner"; do
+            case "${name##*@}" in
+                "${mirror[0]##*@}"|"${mirror[1]##*@}"|"${mirror[2]##*@}") return 1 ;;
+            esac
+        done
+    done
+    for name in "$web" "$daemon" "$runner"; do
+        [[ "$name" != ghcr.io/cherrysakura0321/* ]] || return 1
+    done
+    return 2
+}
+
+# During recovery Docker can be offline. A complete cached set needs no
+# alias lookup. Otherwise switch all three references together, by digest.
+sandbox_restore_historical_set() {
+    local ref digest missing=0
+    local -a selected=("$1" "$2" "$3")
+    for ref in "${selected[@]}"; do
+        if digest=$(image_digest_of "$ref"); then
+            [[ "$digest" == "${ref##*@}" ]] || return 1
+        else
+            missing=1
+        fi
+    done
+    if (( missing )); then
+        selected=("${HISTORICAL_SET[@]}")
+        for ref in "${selected[@]}"; do
+            if digest=$(image_digest_of "$ref"); then
+                [[ "$digest" == "${ref##*@}" ]] || return 1
+            else
+                sandbox_pull_image "historical" "$ref" || return 1
+                [[ "$(image_digest_of "$ref")" == "${ref##*@}" ]] || return 1
+            fi
+        done
+    fi
+    PRODUCTION_WEB_IMAGE=${selected[0]}
+    PRODUCTION_WEB_DIGEST=${PRODUCTION_WEB_IMAGE##*@}
+    SANDBOX_IMAGE_DIGEST=${selected[1]}
+    SANDBOX_RUNNER_DIGEST=${selected[2]}
+    SANDBOX_IMAGE=${SANDBOX_IMAGE_DIGEST%@*}
+    SANDBOX_RUNNER_IMAGE=${SANDBOX_RUNNER_DIGEST%@*}
+    SAKURA_DEPLOY_CHANNEL=$(image_channel_of "$PRODUCTION_WEB_IMAGE")
+}
+
 sandbox_release_version_from_reference() {
     local image="$1"
+    if [[ "$image" == "$HISTORICAL_WEB" ]]; then
+        printf '%s\n' '3.2.6'
+        return 0
+    fi
     # A fresh production deployment starts with the moving Web ``:latest``
     # alias. Resolve it through the official stable Release API before any
     # sandbox image is selected; never pair :latest with an independently
@@ -1474,7 +1550,7 @@ try:
     required = {"schema_version", "manifest", "version", "channel", "sandboxd_image", "runner_image"}
     if set(payload) != required:
         raise ValueError("sandbox manifest keys are not exact")
-    if payload["schema_version"] != 1 or payload["manifest"] != "agent-sandbox":
+    if type(payload["schema_version"]) is not int or payload["schema_version"] != 1 or payload["manifest"] != "agent-sandbox":
         raise ValueError("sandbox manifest schema identity is invalid")
     if payload["version"] != version or payload["channel"] != "stable":
         raise ValueError("sandbox manifest release identity is invalid")
@@ -1483,13 +1559,13 @@ try:
     if (
         not isinstance(sandboxd, str)
         or not re.fullmatch(digest, sandboxd)
-        or not sandboxd.startswith("ghcr.io/sakura520222/sakura-ai-sandboxd@sha256:")
+        or not sandboxd.startswith(("ghcr.io/sakura520222/sakura-ai-sandboxd@", "ghcr.io/pyabunny/alver-sandboxd@"))
     ):
         raise ValueError("sandboxd image digest is invalid")
     if (
         not isinstance(runner, str)
         or not re.fullmatch(digest, runner)
-        or not runner.startswith("ghcr.io/sakura520222/sakura-ai-agent-runner@sha256:")
+        or not runner.startswith(sandboxd.partition("-sandboxd@")[0] + "-agent-runner@")
     ):
         raise ValueError("runner image digest is invalid")
 except (KeyError, IndexError, TypeError, ValueError, json.JSONDecodeError) as exc:
@@ -1534,6 +1610,41 @@ sandbox_pull_image() {
     fi
 }
 
+# Official stable releases through v3.2.6 predate Alver. Later versions
+# must agree with their own manifest before either alias is trusted.
+stable_web_repository() {
+    local version="$1" manifest
+    [[ "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] || return 1
+    if [[ "$version" == "3.2.6" ]]; then
+        printf '%s\n' "${HISTORICAL_WEB%%:*}"
+        return 0
+    fi
+    if [[ "$version" =~ ^([0-2]\.[0-9]+\.[0-9]+|3\.[01]\.[0-9]+|3\.2\.[0-6])$ ]]; then
+        printf '%s\n' 'ghcr.io/sakura520222/sakura-ai'
+        return 0
+    fi
+    manifest=$(curl --silent --show-error --fail --location --connect-timeout 5 --max-time 20 \
+        "https://github.com/Pyabunny/Alver/releases/download/v$version/update-manifest.json") || return 1
+    python3 - "$version" "$manifest" <<'PYWEB'
+import json
+import sys
+
+version = sys.argv[1]
+manifest = json.loads(sys.argv[2])
+repository = "ghcr.io/pyabunny/alver"
+if (not isinstance(manifest, dict)
+        or set(manifest) != {"schema_version", "channel", "version", "min_upgrade_from", "image", "updater"}
+        or type(manifest["schema_version"]) is not int or manifest["schema_version"] != 1
+        or manifest["channel"] != "stable" or manifest["min_upgrade_from"] != "0.0.0"
+        or manifest["updater"] != {"protocol_version": 1, "asset_linux_amd64": "sakura-ai-updater-linux-amd64",
+                                  "asset_linux_arm64": "sakura-ai-updater-linux-arm64"}
+        or type(manifest["updater"]["protocol_version"]) is not int
+        or manifest.get("version") != version or manifest.get("image") != f"{repository}:v{version}"):
+    raise SystemExit("stable release Web manifest does not match the selected version")
+print(repository)
+PYWEB
+}
+
 sandbox_pin_latest_web_image() {
     local persisted="" version="" web_image="" web_digest=""
     PRODUCTION_WEB_IMAGE=""
@@ -1543,8 +1654,12 @@ sandbox_pin_latest_web_image() {
     if [[ ! "$persisted" =~ ^ghcr\.io/sakura520222/sakura-ai:latest(@sha256:[0-9a-f]{64})?$ ]]; then
         return 0
     fi
-    version=$(sandbox_release_version) || return 1
-    web_image="ghcr.io/sakura520222/sakura-ai:v${version}"
+    local repository
+    version="${1:-}"
+    [[ -n "$version" ]] || version=$(sandbox_release_version) || return 1
+    repository="${2:-}"
+    [[ -n "$repository" ]] || repository=$(stable_web_repository "$version") || return 1
+    web_image="$repository:v$version"
     sandbox_pull_image "Web" "$web_image" || return 1
     if ! web_digest=$(image_digest_of "$web_image" 2>/dev/null); then
         fail "无法解析稳定 Web 镜像 digest: $web_image" >&2
@@ -1630,6 +1745,20 @@ sandbox_ensure_production_digests() {
     fi
     local current_release
     current_release=$(sandbox_release_version) || return 1
+    if [[ "$current_release" == "3.2.6" ]]; then
+        # Validate the original Release identities before translating transport.
+        [[ "$fetched_daemon" == "${HISTORICAL_SANDBOXD/cherrysakura0321/sakura520222}" &&
+           "$fetched_runner" == "${HISTORICAL_RUNNER/cherrysakura0321/sakura520222}" ]] || {
+            fail "v3.2.6 sandbox digests disagree with the published release" >&2
+            return 1
+        }
+        if [[ "$existing_daemon" == "$fetched_daemon" && "$existing_runner" == "$fetched_runner" ]]; then
+            existing_daemon="$HISTORICAL_SANDBOXD"
+            existing_runner="$HISTORICAL_RUNNER"
+        fi
+        fetched_daemon="$HISTORICAL_SANDBOXD"
+        fetched_runner="$HISTORICAL_RUNNER"
+    fi
     if [[ "$persisted_release" == "$current_release" ]]; then
         [[ -z "$existing_daemon" || "$existing_daemon" == "$fetched_daemon" ]] || {
             fail "configured sandboxd digest disagrees with the same-release manifest" >&2
@@ -2064,8 +2193,20 @@ sandbox_daemon_reference() {
 
 sandbox_pull_or_build_images() {
     local prod="$1" runner_ref daemon_ref
-    sandbox_load_deployment_config
+    sandbox_load_deployment_config || return 1
     if [[ "$prod" == "true" ]]; then
+        local persisted_web
+        persisted_web=$(read_deployment_value "SAKURA_AI_IMAGE" "$DEPLOYMENT_ENV_FILE" 2>/dev/null || true)
+        if historical_deployment "$persisted_web" "$SANDBOX_IMAGE_DIGEST" "$SANDBOX_RUNNER_DIGEST"; then
+            if [[ -z "${PRODUCTION_WEB_IMAGE:-}" ]]; then
+                sandbox_restore_historical_set "$persisted_web" "$SANDBOX_IMAGE_DIGEST" "$SANDBOX_RUNNER_DIGEST"
+                return $?
+            fi
+            [[ "$PRODUCTION_WEB_IMAGE" == "${HISTORICAL_SET[0]}" ]] || return 1
+        elif [[ $? != 2 ]]; then
+            fail "incomplete or mixed historical deployment" >&2
+            return 1
+        fi
         if [[ -z "${PRODUCTION_WEB_IMAGE:-}" ]]; then
             sandbox_pin_latest_web_image || return 1
         fi
@@ -2109,6 +2250,7 @@ sandbox_pull_or_build_images() {
 }
 
 production_web_reference_is_safe() {
+    [[ "$1" != "$HISTORICAL_WEB" ]] || return 0
     [[ "$1" =~ ^ghcr\.io/(sakura520222/sakura-ai|pyabunny/sakura-ai|pyabunny/alver):v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)@sha256:[0-9a-f]{64}$ ]]
 }
 
@@ -2118,6 +2260,7 @@ production_web_reference_is_safe() {
 # development Web 引用：canonical deployment tag（dev-<utc14>-vX.Y.Z-
 # <revision40>）+ immutable OCI index digest。
 production_dev_web_reference_is_safe() {
+    [[ "$1" != "$HISTORICAL_DEV_WEB" ]] || return 0
     [[ "$1" =~ ^ghcr\.io/(sakura520222/sakura-ai|pyabunny/sakura-ai|pyabunny/alver):dev-[0-9]{14}-v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)-[0-9a-f]{40}@sha256:[0-9a-f]{64}$ ]]
 }
 
@@ -2131,7 +2274,7 @@ import re
 import sys
 from urllib.request import Request, urlopen
 
-repository = "ghcr.io/sakura520222/sakura-ai"
+repository = "ghcr.io/pyabunny/alver"
 reference = sys.argv[1]
 if reference != "edge" and not re.fullmatch(r"sha256:[0-9a-f]{64}", reference):
     raise SystemExit("invalid development manifest reference")
@@ -2141,11 +2284,11 @@ def request(url, headers):
         return response.read(), response.headers
 
 try:
-    raw, _ = request("https://ghcr.io/token?service=ghcr.io&scope=repository:sakura520222/sakura-ai:pull", {})
+    raw, _ = request("https://ghcr.io/token?service=ghcr.io&scope=repository:pyabunny/alver:pull", {})
     token = json.loads(raw)["token"]
     headers = {"Authorization": "Bearer " + token,
                "Accept": "application/vnd.oci.image.index.v1+json"}
-    base = "https://ghcr.io/v2/sakura520222/sakura-ai/manifests/"
+    base = "https://ghcr.io/v2/pyabunny/alver/manifests/"
     raw, response_headers = request(base + reference, headers)
     digest = "sha256:" + hashlib.sha256(raw).hexdigest()
     if response_headers.get("Docker-Content-Digest") != digest or (reference != "edge" and reference != digest):
@@ -2162,9 +2305,9 @@ try:
         if "sha256:" + hashlib.sha256(canonical).hexdigest() != digest:
             raise ValueError("development tag/head mismatch")
     refs = []
-    for component, name in (("sandboxd", "sakura-ai-sandboxd"), ("runner", "sakura-ai-agent-runner")):
+    for component, name in (("sandboxd", "-sandboxd"), ("runner", "-agent-runner")):
         ref = manifest[component + "_image"]
-        if not re.fullmatch("ghcr.io/sakura520222/" + name + r"@sha256:[0-9a-f]{64}", ref):
+        if not re.fullmatch(re.escape(repository + name) + r"@sha256:[0-9a-f]{64}", ref):
             raise ValueError("invalid deployment component digest")
         refs.append(ref)
     print(repository + ":" + tag + "@" + digest)
@@ -2227,6 +2370,14 @@ production_pull_dev_channel_images() {
     persisted_web=$(read_deployment_value "SAKURA_AI_IMAGE" "$DEPLOYMENT_ENV_FILE")
     persisted_daemon=$(read_deployment_value "SAKURA_SANDBOXD_IMAGE_DIGEST" "$DEPLOYMENT_ENV_FILE")
     persisted_runner=$(read_deployment_value "SAKURA_AGENT_RUNNER_IMAGE_DIGEST" "$DEPLOYMENT_ENV_FILE")
+    if historical_deployment "$persisted_web" "$persisted_daemon" "$persisted_runner"; then
+        [[ "${HISTORICAL_SET[0]}" == "$HISTORICAL_DEV_WEB" ]] || return 1
+        persisted_web=${HISTORICAL_SET[0]}
+        persisted_daemon=${HISTORICAL_SET[1]}
+        persisted_runner=${HISTORICAL_SET[2]}
+    elif [[ $? != 2 ]]; then
+        return 1
+    fi
     if production_dev_web_reference_is_safe "$persisted_web" \
         && sandbox_registry_digest_is_safe "$persisted_daemon" \
         && sandbox_registry_digest_is_safe "$persisted_runner"; then
@@ -2245,7 +2396,7 @@ production_pull_dev_channel_images() {
             info "development 频道：按已 pin 且 revision 一致的旧部署拉取三镜像"
             return 0
         fi
-        if [[ "$validation_status" -ne 2 ]]; then
+        if [[ "$validation_status" -ne 2 || "$persisted_web" == "$HISTORICAL_DEV_WEB" ]]; then
             return "$validation_status"
         fi
         warn "已 pin 的旧 development 镜像 revision 不一致；改为解析完整 channel head 自愈" >&2
@@ -2270,63 +2421,70 @@ production_pull_dev_channel_images() {
     info "development 频道完整三镜像已验证: $PRODUCTION_DEV_VALIDATED_REVISION"
 }
 
+# The stable Web image is a multi-arch OCI index.  ``docker manifest inspect
+# --verbose`` surfaces only per-platform manifest digests (a JSON array of
+# descriptors), never the index digest Docker records in RepoDigests after a
+# pull, so pinning could never match on a multi-arch tag.  Read the registry
+# manifest bytes directly -- same bootstrap pattern as the development
+# resolver below -- and derive the top-level digest, the identity updater and
+# deployment.env pin.
 production_manifest_digest() {
-    local reference="$1" payload
+    local reference="$1"
     command -v python3 >/dev/null 2>&1 || {
         fail "python3 is required to verify production Web manifest identity" >&2
         return 1
     }
-    payload=$(docker manifest inspect --verbose "$reference") || {
-        fail "无法读取生产 Web manifest: $reference" >&2
-        return 1
-    }
-    python3 - "$payload" <<'PY'
+    if ! python3 - "$reference" <<'PYSTABLE'
+import hashlib
 import json
 import re
 import sys
+from urllib.request import Request, urlopen
 
-digest_pattern = re.compile(r"^sha256:[0-9a-f]{64}$")
+reference = sys.argv[1]
+repository, _, tag = reference.partition(":")
+if repository not in ("ghcr.io/cherrysakura0321/sakura-ai", "ghcr.io/sakura520222/sakura-ai", "ghcr.io/pyabunny/sakura-ai", "ghcr.io/pyabunny/alver"):
+    raise SystemExit("unsupported production Web reference: " + reference)
+package = repository.removeprefix("ghcr.io/")
+if not re.fullmatch(r"latest|v(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)", tag):
+    raise SystemExit("invalid stable Web tag: " + tag)
+
+def request(url, headers):
+    with urlopen(Request(url, headers=headers), timeout=20) as response:
+        return response.read(), response.headers
 
 try:
-    payload = json.loads(sys.argv[1])
-except (IndexError, json.JSONDecodeError) as exc:
-    print(f"invalid Docker manifest JSON: {exc}", file=sys.stderr)
-    raise SystemExit(1)
-
-
-def direct_descriptor_digest(value):
-    if not isinstance(value, dict):
-        return None
-    for key in ("Descriptor", "descriptor"):
-        descriptor = value.get(key)
-        if isinstance(descriptor, dict) and descriptor.get("digest") is not None:
-            return descriptor.get("digest")
-    digest = value.get("digest")
-    return digest if digest is not None else None
-
-
-digests = []
-if isinstance(payload, dict):
-    direct = direct_descriptor_digest(payload)
-    if direct is not None:
-        digests.append(direct)
-    elif isinstance(payload.get("manifests"), list):
-        for item in payload["manifests"]:
-            digest = direct_descriptor_digest(item)
-            if digest is not None:
-                digests.append(digest)
-elif isinstance(payload, list):
-    for item in payload:
-        digest = direct_descriptor_digest(item)
-        if digest is not None:
-            digests.append(digest)
-
-if not digests or any(not isinstance(item, str) or not digest_pattern.fullmatch(item) for item in digests):
-    print("Docker manifest did not contain a complete sha256 digest", file=sys.stderr)
-    raise SystemExit(1)
-
-print(",".join(sorted(set(digests))))
-PY
+    raw, _ = request(
+        f"https://ghcr.io/token?service=ghcr.io&scope=repository:{package}:pull",
+        {},
+    )
+    token = json.loads(raw)["token"]
+    headers = {
+        "Authorization": "Bearer " + token,
+        # Index media types come first so the digest is the top-level manifest,
+        # matching what ``docker pull`` records in RepoDigests.
+        "Accept": ", ".join([
+            "application/vnd.oci.image.index.v1+json",
+            "application/vnd.docker.distribution.manifest.list.v2+json",
+            "application/vnd.oci.image.manifest.v1+json",
+            "application/vnd.docker.distribution.manifest.v2+json",
+        ]),
+    }
+    raw, response_headers = request(
+        f"https://ghcr.io/v2/{package}/manifests/" + tag, headers
+    )
+    digest = "sha256:" + hashlib.sha256(raw).hexdigest()
+    reported = response_headers.get("Docker-Content-Digest")
+    if reported is not None and reported != digest:
+        raise ValueError("registry-reported digest does not match manifest bytes")
+    print(digest)
+except Exception as exc:
+    raise SystemExit("unable to read production Web manifest: " + str(exc))
+PYSTABLE
+    then
+        fail "无法读取生产 Web manifest: $reference" >&2
+        return 1
+    fi
 }
 
 production_verify_stable_web_alias() {
@@ -2337,6 +2495,12 @@ production_verify_stable_web_alias() {
     }
     latest_digest=$(production_manifest_digest "$repository:latest") || return 1
     tagged_digest=$(production_manifest_digest "$repository:v${version}") || return 1
+    if [[ "$repository" == "${HISTORICAL_WEB%%:*}" ]]; then
+        [[ "$version" == "3.2.6" && "$tagged_digest" == "${HISTORICAL_WEB##*@}" ]] || {
+            fail "v3.2.6 Web digest disagrees with the historical release" >&2
+            return 1
+        }
+    fi
     if [[ "$latest_digest" != "$tagged_digest" ]]; then
         fail "生产 Web :latest 与官方 v${version} manifest digest 不一致；拒绝部署" >&2
         fail "恢复：等待 GHCR stable alias 收敛后重试，不会 pin 不一致的镜像" >&2
@@ -2378,8 +2542,10 @@ production_prepare_and_pull_images() {
     # accepted; a mutable tag can never be carried into the production pull.
     if [[ "$persisted_web" =~ ^ghcr\.io/sakura520222/sakura-ai:latest(@sha256:[0-9a-f]{64})?$ ]]; then
         release_version=$(sandbox_release_version) || return 1
-        production_verify_stable_web_alias "$release_version" || return 1
-        sandbox_pin_latest_web_image || return 1
+        local stable_repository
+        stable_repository=$(stable_web_repository "$release_version") || return 1
+        production_verify_stable_web_alias "$release_version" "$stable_repository" || return 1
+        sandbox_pin_latest_web_image "$release_version" "$stable_repository" || return 1
         web_ref="$PRODUCTION_WEB_IMAGE"
     else
         production_web_reference_is_safe "$persisted_web" || {
@@ -2387,6 +2553,13 @@ production_prepare_and_pull_images() {
             return 1
         }
         release_version=$(sandbox_release_version) || return 1
+        if historical_deployment "$persisted_web" "$SANDBOX_IMAGE_DIGEST" "$SANDBOX_RUNNER_DIGEST"; then
+            [[ "${HISTORICAL_SET[0]}" == "$HISTORICAL_WEB" ]] || return 1
+            persisted_web="$HISTORICAL_WEB"
+        elif [[ $? != 2 ]]; then
+            fail "incomplete or mixed historical deployment" >&2
+            return 1
+        fi
         production_verify_stable_web_alias "$release_version" "${persisted_web%%:*}" || return 1
         web_ref="$persisted_web"
         sandbox_pull_image "Web" "$web_ref" || return 1
@@ -2630,6 +2803,12 @@ sandbox_start_production_transaction() {
         production_restore_env_transaction 1
         return 1
     fi
+    # Validate/pull before taking down the old sidecar. Isolate uninstall's
+    # reload of deployment.env so it cannot undo the selected image set.
+    if [[ "${1:-}" == reinstall ]] && ! (sandbox_uninstall false); then
+        production_restore_env_transaction 1
+        return 1
+    fi
     if ! sandbox_start_container true; then
         # A failed container convergence must not leave the staged release
         # identity as the durable state.  The EXIT trap in the main startup
@@ -2856,13 +3035,13 @@ cmd_sandbox() {
             ;;
         reinstall)
             sandbox_require_root || return $?
-            sandbox_uninstall false || return $?
             if should_use_production_mode false; then
                 prod="true"
             fi
             if [[ "$prod" == "true" ]]; then
-                sandbox_start_production_transaction
+                sandbox_start_production_transaction reinstall
             else
+                sandbox_uninstall false || return $?
                 ensure_sandboxd_running "$prod"
             fi
             ;;
@@ -3541,7 +3720,20 @@ resolve_latest_stable_updater_version() {
         return 1
     fi
     rm -f -- "$headers_file"
-    tag=$(sed -n 's/.*"tag_name"[[:space:]]*:[[:space:]]*"v\([0-9][0-9.]*\)".*$/\1/p' "$payload_file" | head -n 1)
+    tag=$(python3 - "$payload_file" <<'PY'
+import json
+import re
+import sys
+
+with open(sys.argv[1], encoding="utf-8") as stream:
+    release = json.load(stream)
+tag = release.get("tag_name")
+if (release.get("draft", False) is not False or release.get("prerelease", False) is not False
+        or not isinstance(tag, str) or not re.fullmatch(r"v(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}", tag)):
+    raise SystemExit(1)
+print(tag[1:])
+PY
+    ) || tag=""
     rm -f -- "$payload_file"
     if [[ ! "$tag" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
         return 1
@@ -3559,7 +3751,9 @@ resolve_updater_app_version() {
                 SAKURA_AI_IMAGE=*)
                     image=${line#SAKURA_AI_IMAGE=}
                     image_version=""
-                    if [[ "$image" =~ ^ghcr\.io/(sakura520222/sakura-ai|pyabunny/sakura-ai|pyabunny/alver):v([0-9]+\.[0-9]+\.[0-9]+)(@sha256:[0-9a-f]{64})?$ ]]; then
+                    if [[ "$image" == "$HISTORICAL_WEB" ]]; then
+                        image_version="3.2.6"
+                    elif [[ "$image" =~ ^ghcr\.io/(sakura520222/sakura-ai|pyabunny/sakura-ai|pyabunny/alver):v([0-9]+\.[0-9]+\.[0-9]+)(@sha256:[0-9a-f]{64})?$ ]]; then
                         image_version="${BASH_REMATCH[2]}"
                     elif production_dev_web_reference_is_safe "$image"; then
                         # Select the bootstrap binary, not the running identity.
@@ -3723,7 +3917,7 @@ install_updater_binary() {
         binary_http_status="${UPDATER_LAST_HTTP_STATUS:-000}"
         # 目标版本无 Release 资产（development 镜像版本超前 stable 发布）；
         # 回退到最近 stable Release 的 updater binary（updater 随 stable 发布）。
-        if [[ "$binary_http_status" == "404" ]] \
+        if [[ -z "$requested_release" && "$binary_http_status" == "404" ]] \
             && stable_version=$(resolve_latest_stable_updater_version) \
             && [[ "$stable_version" != "$version" ]]; then
             warn "v${version} 无对应 Release 资产（development 构建超前 stable），回退使用最近 stable v${stable_version} 的 updater" >&2
@@ -4060,7 +4254,29 @@ stop_verified_updater() {
 }
 
 cmd_updater_reinstall() {
-    updater_reinstall_release "" "$@"
+    if [[ "${1:-}" != --latest-stable ]]; then
+        updater_reinstall_release "" "$@"
+        return $?
+    fi
+    shift
+    local release installed running
+    updater_require_root || return $?
+    [[ "${SAKURA_UPDATER_DEV:-0}" != 1 ]] || {
+        fail "--latest-stable requires the production host updater" >&2
+        return 1
+    }
+    release=$(resolve_latest_stable_updater_version) || return 1
+    if ! [[ "$release" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)$ ]] ||
+       ! (( BASH_REMATCH[1] > 3 || (BASH_REMATCH[1] == 3 &&
+          (BASH_REMATCH[2] > 2 || (BASH_REMATCH[2] == 2 && BASH_REMATCH[3] >= 7))) )); then
+        fail "跨仓升级需要 v3.2.7 或更新的正式 Host Updater" >&2
+        return 1
+    fi
+    updater_reinstall_release "$release" "$@" || return $?
+    installed=$(updater_installed_identity) || return 1
+    running=$(updater_ipc_get /v1/status) || return 1
+    updater_identity_is_current "$release" "$installed" &&
+        updater_identity_is_current "$release" "$running" "$installed"
 }
 
 updater_reinstall_release() {
@@ -6493,6 +6709,7 @@ main() {
                 echo "  --help      显示帮助"
                 echo "  uninstall [--purge] [--yes]  卸载服务；--purge 删除数据/镜像，独立目录仅保留 start.sh"
                 echo "  生产 Agent 沙箱由独立 sandboxd 管理；生产必须配置 runner immutable digest"
+                echo "  updater reinstall --latest-stable  跨仓升级前安装并核对最新正式宿主更新器"
                 echo "  updater [action]  管理 host updater daemon（含 reinstall/uninstall；生产操作需 root）"
                 echo "  sandboxd [action] 管理 Agent sandboxd（start/stop/restart/reinstall/uninstall/status）"
                 echo ""

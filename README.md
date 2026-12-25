@@ -10,7 +10,7 @@ GitHub PR 代码审查、Issue 分析与 Agent 修复
 
 [English](README_EN.md) | **中文**
 
-[![Version](https://img.shields.io/badge/Version-3.2.6-blue.svg)](https://github.com/Pyabunny/Alver/releases)
+[![Version](https://img.shields.io/badge/Version-3.2.7-blue.svg)](https://github.com/Pyabunny/Alver/releases)
 [![CI](https://github.com/Pyabunny/Alver/actions/workflows/ci.yml/badge.svg)](https://github.com/Pyabunny/Alver/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/Python-3.14+-blue.svg)](https://www.python.org/)
 [![License](https://img.shields.io/badge/License-AGPLv3-yellow.svg)](LICENSE)
@@ -19,6 +19,8 @@ GitHub PR 代码审查、Issue 分析与 Agent 修复
 [更名与升级指南](docs/alver-migration.md)
 
 </div>
+
+从 v3.2.6 跨仓升级前，请先按指南使用新版脚本执行 `sudo ./start.sh updater reinstall --latest-stable`，核对宿主与正式发布的构建身份。
 
 Alver 接入 GitHub 仓库，在 PR 和 Issue 中参与日常维护。审查时会按需查阅相关文件、搜索代码和追踪依赖；遇到需要修改的问题，可以委派给 Agent，生成 Draft PR 后继续审阅。
 

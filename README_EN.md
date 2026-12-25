@@ -10,7 +10,7 @@ GitHub PR reviews, Issue analysis and Agent-assisted fixes
 
 **English** | [中文](README.md)
 
-[![Version](https://img.shields.io/badge/Version-3.2.6-blue.svg)](https://github.com/Pyabunny/Alver/releases)
+[![Version](https://img.shields.io/badge/Version-3.2.7-blue.svg)](https://github.com/Pyabunny/Alver/releases)
 [![CI](https://github.com/Pyabunny/Alver/actions/workflows/ci.yml/badge.svg)](https://github.com/Pyabunny/Alver/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/Python-3.14+-blue.svg)](https://www.python.org/)
 [![License](https://img.shields.io/badge/License-AGPLv3-yellow.svg)](LICENSE)
@@ -19,6 +19,8 @@ GitHub PR reviews, Issue analysis and Agent-assisted fixes
 [Rename and upgrade guide](docs/alver-migration.md)
 
 </div>
+
+Before moving from v3.2.6, follow the guide to run `sudo ./start.sh updater reinstall --latest-stable` with the new script and verify the host build against the stable release.
 
 Alver connects to GitHub repositories to help with day-to-day PR and Issue maintenance. During a review, it reads related files, searches code and follows dependencies as needed. You can delegate fixes to an Agent, then review the Draft PR it creates.
 

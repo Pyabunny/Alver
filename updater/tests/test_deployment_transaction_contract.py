@@ -300,3 +300,40 @@ async def test_stopped_update_keeps_rollback_target_on_failure(transaction, stat
         assert job.activation_started is False
         assert transport.web_status == status
         assert transport.sandbox_running is False
+
+
+@pytest.mark.asyncio
+async def test_alver_recheck_uses_verified_repository(transaction, monkeypatch):
+    from sakura_ai_updater.contract import PUBLISH_REPOSITORIES
+
+    target = dict(TARGET, repository=PUBLISH_REPOSITORIES["web"])
+    images = {key: value.replace(REPOSITORIES[key], PUBLISH_REPOSITORIES[key]) for key, value in NEW.items()}
+    monkeypatch.setitem(NEW, "web", images["web"])
+    monkeypatch.setitem(NEW, "sandboxd", images["sandboxd"])
+    monkeypatch.setitem(NEW, "runner", images["runner"])
+    orchestrator, transport = transaction(OLD)
+    async def verify_alver(client, candidate):
+        assert candidate.repository == PUBLISH_REPOSITORIES["web"]
+        return candidate
+
+    monkeypatch.setattr(RegistryClient, "verify_target", verify_alver)
+    original = transport.metadata
+
+    def metadata(ref):
+        if ref in images.values():
+            key = next(k for k, value in images.items() if value == ref)
+            result = original(OLD[key])
+            result["Config"]["Labels"]["org.opencontainers.image.revision"] = REVISION
+            result["RepoDigests"] = [PUBLISH_REPOSITORIES[key] + "@" + ref.split("@")[1]]
+            return result
+        if ref == "sha256:" + "0" * 64:
+            return metadata(transport.running["web"])
+        if ref == "sha256:" + "1" * 64:
+            return metadata(transport.running["sandboxd"])
+        return original(ref)
+
+    monkeypatch.setattr(transport, "metadata", metadata)
+    assert (await orchestrator.preflight(target))["can_update"]
+    job = await orchestrator.wait_for_job(await orchestrator.submit_update(target))
+    assert job.state == "success", job.error
+    assert transport.running == images

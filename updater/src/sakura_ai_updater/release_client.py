@@ -22,6 +22,7 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
+from sakura_ai_updater.contract import REPOSITORIES, sandbox_repositories
 from sakura_ai_updater.semver import SemVer, parse_semver
 
 
@@ -53,10 +54,10 @@ class SandboxManifestInvalidError(ReleaseClientError):
     """The independent sandbox manifest crossed the trust boundary invalidly."""
 
 
+SANDBOXD_IMAGE_REPOSITORY = REPOSITORIES["sandboxd"]
+RUNNER_IMAGE_REPOSITORY = REPOSITORIES["runner"]
 SANDBOX_MANIFEST_SCHEMA_VERSION = 1
 SANDBOX_MANIFEST_TYPE = "agent-sandbox"
-SANDBOXD_IMAGE_REPOSITORY = "ghcr.io/sakura520222/sakura-ai-sandboxd"
-RUNNER_IMAGE_REPOSITORY = "ghcr.io/sakura520222/sakura-ai-agent-runner"
 _SANDBOX_DIGEST_RE = re.compile(r"^(?P<repository>[^@]+)@sha256:[0-9a-f]{64}$")
 
 
@@ -138,19 +139,14 @@ def parse_sandbox_manifest(
     if data["channel"] != "stable":
         raise SandboxManifestInvalidError("sandbox manifest channel must be stable")
 
-    refs: list[str] = []
-    for field, repository in (
-        ("sandboxd_image", SANDBOXD_IMAGE_REPOSITORY),
-        ("runner_image", RUNNER_IMAGE_REPOSITORY),
-    ):
-        value = data[field]
+    refs = [data["sandboxd_image"], data["runner_image"]]
+    for field, value in zip(("sandboxd_image", "runner_image"), refs, strict=True):
         if not isinstance(value, str) or _SANDBOX_DIGEST_RE.fullmatch(value) is None:
             raise SandboxManifestInvalidError(f"{field} must be a full immutable digest")
-        match = _SANDBOX_DIGEST_RE.fullmatch(value)
-        assert match is not None
-        if match.group("repository") != repository:
-            raise SandboxManifestInvalidError(f"{field} repository is not trusted")
-        refs.append(value)
+    try:
+        sandbox_repositories(*refs)
+    except ValueError as exc:
+        raise SandboxManifestInvalidError("sandbox image repository is not trusted") from exc
     return SandboxManifest(
         schema_version=schema_version,
         manifest=SANDBOX_MANIFEST_TYPE,

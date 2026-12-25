@@ -26,8 +26,17 @@ sudo ./start.sh --status
 sudo docker compose --project-name sakura-ai --env-file .deploy/deployment.env -f docker/docker-compose.prod.yml ps
 ```
 
-3. v3.2.6 仍使用 `ghcr.io/sakura520222/sakura-ai` 及原发布附件。新包公开并验证前，保留当前镜像和更新目录。后续稳定版与开发版的 Web 发布目标为 `ghcr.io/pyabunny/alver`，分别使用 `vX.Y.Z` 与 `latest`、`dev-<UTC时间>-vX.Y.Z-<SHA>` 与 `edge`。辅助镜像和 Docker Hub 命名空间保持不变。版本管理器仅在当前部署已固定到受信任的新包 digest 后使用该包的目录。不可只改 Web 镜像，也不可将旧标签指向新内容。
-4. 跨包升级前，核对[正式发布](https://github.com/Pyabunny/Alver/releases)的 `update-manifest.json`、`agent-sandbox-manifest.json` 和 `SHA256SUMS`。旧版更新器可能只信任原仓库。待支持 Alver 的启动脚本及更新器正式发布后，按[部署指南](DEPLOYMENT.md)在原目录更新脚本和对应架构的更新器，核验校验和，再在版本管理器确认完整三镜像目标。若目录还没有新包、校验失败或缺少匹配的辅助镜像，停留在当前版本。
+3. v3.2.6 的原始清单仍引用 `ghcr.io/sakura520222/sakura-ai`。该地址在账号更名后已无法匿名拉取。保留本地镜像和原发布附件。新版启动脚本只能从 `ghcr.io/cherrysakura0321` 恢复两套已经核对的历史内容，即 v3.2.6 和提交 `0144f6ae` 的旧开发版。脚本按完整摘要匹配三项，不能用该账号的其他标签或自行改写清单。后续稳定版与开发版的 Web 发布目标为 `ghcr.io/pyabunny/alver`，分别使用 `vX.Y.Z` 与 `latest`、`dev-<UTC时间>-vX.Y.Z-<SHA>` 与 `edge`。新辅助镜像为 `ghcr.io/pyabunny/alver-sandboxd` 和 `ghcr.io/pyabunny/alver-agent-runner`。两者按清单中的完整 digest 配对，旧清单原文保持不变。Docker Hub 镜像仍为 `sakura520222/sakura-ai`。版本管理器仅在当前部署已固定到受信任的新包 digest 后使用该包的目录。不可只改 Web 镜像，也不可将旧标签指向新内容。
+4. 跨包升级前，核对[正式发布](https://github.com/Pyabunny/Alver/releases)的 `update-manifest.json`、`agent-sandbox-manifest.json` 和 `SHA256SUMS`。v3.2.6 客户端会拒绝新的 Web 和沙箱路径。等 v3.2.7 正式发布、三个包均可公开拉取且来源与摘要验证通过后，按[部署指南](DEPLOYMENT.md)在原目录安装该正式版的 `start.sh`，保留原脚本与状态文件。不带选项的重装会按原部署版本选包，可能再次安装 v3.2.6。使用新版脚本，在原目录依次执行以下命令，任何一步失败都应停止升级。
+
+   ```bash
+   sudo ./start.sh updater reinstall --latest-stable
+   sudo ./start.sh updater status
+   ```
+
+   核对宿主更新器的构建版本与提交后运行 `sudo ./start.sh`，选 **10 更新镜像（当前频道）**，让宿主更新器先验证三个目标再执行事务。不要在旧客户端中手动粘贴新镜像地址。SHA256SUMS 是完整性校验，不代替签名验证。若目录还没有新包、校验失败或缺少匹配的辅助镜像，停留在当前版本。
+   更新前保留原始部署文件及所有本地镜像。历史三项引用必须同时与同一账号下的一整套已核对摘要相符。缺失配置、混用账号或摘要错误时，请从同一份备份恢复，不能手工补一个标签。原账号三项缓存齐全时可直接用于离线回滚。如果本地少一项，更新器会先核验迁移账号的整套同摘要镜像，只拉取缺件，三项都可用后才允许激活。首次升级仍需联网获取目标及发布元数据。若回滚本身失败，请保留事务日志与回滚副本，修复网络、磁盘或 Docker 后重新启动宿主更新器，让它重试恢复。不要清理镜像或删除事务文件。
+
 5. 核对 `GET /health` 返回的 `status`、`version` 和 `build`，再登录检查「设置 → 关于」、中英文切换及原仓库权限。监控应以 `status` 判定健康，`service` 显示名由 `Sakura AI` 变为 `Alver`。若更新失败，先检查更新器回滚结果，按备份恢复同一批次的部署状态、三个镜像和原脚本。数据库发生变更时配套恢复原备份。
 
 ## 保留的旧标识
@@ -49,4 +58,6 @@ sudo docker compose --project-name sakura-ai --env-file .deploy/deployment.env -
 
 Existing users keep their accounts, login URL, app installation and data. Update the official Git remote as shown above. Keep fork remotes and custom settings. After the rename reaches your branch, fast-forward and run `uv sync --locked` from source. No PyPI installation is required.
 
-Back up the database, volumes, keys, deployment state and pinned image identities together. Keep the v3.2.6 package until a verified Alver release and compatible Host Updater are available. Verify both manifests and checksums, then confirm the complete three-image update. Check `/health`, the About page and access to existing repositories. Restore the previous complete deployment if verification fails. Check names, webhook headers, markers, storage keys, service names, installation paths and updater asset names remain compatible.
+New deployments use the matched `ghcr.io/pyabunny/alver-sandboxd` and `ghcr.io/pyabunny/alver-agent-runner` digests. Historical manifests retain the original pair. Verify that all three packages allow public pulls before switching.
+
+Back up the database, volumes, keys, deployment state and pinned image identities together. Keep the v3.2.6 package until a verified Alver release and compatible Host Updater are available. Verify both manifests and checksums. Use the new stable script in the existing installation directory. Run `sudo ./start.sh updater reinstall --latest-stable` and then `sudo ./start.sh updater status`. Plain reinstall follows the installed application version. Confirm the installed and running controller match the expected stable release (v3.2.7 or later) and revision before using menu option 10. Keep the complete cached set for offline rollback. If an old image is missing, the updater verifies all three exact mirror pins before activation. Restore incomplete or mixed pins from a single backup. If recovery fails, keep the journal and rollback copy, fix the underlying problem and restart the controller to retry. Check `/health`, the About page and access to existing repositories. Restore the previous complete deployment if verification fails. Check names, webhook headers, markers, storage keys, service names, installation paths and updater asset names remain compatible.

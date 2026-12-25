@@ -5,12 +5,12 @@ from __future__ import annotations
 import asyncio
 import inspect
 import os
-import re
 import uuid
 from collections.abc import Mapping
 from typing import Any
 
 from sakura_ai_updater import PROTOCOL_VERSION
+from sakura_ai_updater.contract import PUBLISH_REPOSITORY, sandbox_repositories
 from sakura_ai_updater.deployment import DeploymentError, DeploymentStateProvider
 from sakura_ai_updater.job_logs import JobLogStore
 from sakura_ai_updater.registry import (
@@ -156,12 +156,6 @@ def _sandbox_ref(value: Any, name: str) -> str | None:
     if candidate is None:
         return None
     return candidate if isinstance(candidate, str) and candidate else None
-
-
-_SANDBOX_REF_RE = re.compile(
-    r"^(?:ghcr\.io/sakura520222/sakura-ai-sandboxd|"
-    r"ghcr\.io/sakura520222/sakura-ai-agent-runner)@sha256:[0-9a-f]{64}$"
-)
 
 
 class JobOrchestrator:
@@ -430,21 +424,12 @@ class JobOrchestrator:
             runner = _sandbox_ref(value, "runner_image") or _sandbox_ref(
                 value, "runner_ref"
             )
-        if (
-            sandboxd is None
-            or runner is None
-            or not _SANDBOX_REF_RE.fullmatch(sandboxd)
-            or not _SANDBOX_REF_RE.fullmatch(runner)
-            or not sandboxd.startswith(
-                "ghcr.io/sakura520222/sakura-ai-sandboxd@"
-            )
-            or not runner.startswith(
-                "ghcr.io/sakura520222/sakura-ai-agent-runner@"
-            )
-        ):
+        try:
+            sandbox_repositories(sandboxd, runner)
+        except ValueError as exc:
             raise RegistryTargetError(
                 "development sandbox pair must contain two trusted immutable refs"
-            )
+            ) from exc
         return sandboxd, runner
 
     async def check(self) -> dict[str, Any]:
@@ -452,7 +437,7 @@ class JobOrchestrator:
 
         state, _ = await self._current_state()
         if state.get("current_channel") == "development":
-            target = await RegistryClient().resolve_development_target()
+            target = await RegistryClient(PUBLISH_REPOSITORY).resolve_development_target()
             ready = await self.preflight(target)
             return {**ready, "target": target.to_dict(), "update_ready": ready["can_update"],
                     "update_available": ready["reconcile_required"],
@@ -1157,33 +1142,9 @@ class JobOrchestrator:
                 )
             self._transition(job, "update_available", "update_available")
             self._transition(job, "preflight", "preflight")
-            if job.target_channel == "development":
-                result = await self.preflight(
-                    {
-                        "channel": "development",
-                        "version": job.target_version,
-                        "revision": job.target_revision,
-                        "tag": job.target_tag,
-                        "digest": job.target_digest,
-                    },
-                    confirm_channel_switch=True,
-                )
-            elif (
-                job.target_channel == "stable" and job.target_digest and job.target_tag
-            ):
-                result = await self.preflight(
-                    {
-                        "channel": "stable",
-                        "version": job.target_version,
-                        "tag": job.target_tag,
-                        "digest": job.target_digest,
-                    },
-                    confirm_channel_switch=True,
-                )
-            else:
-                raise RegistryTargetError(
-                    "persisted stable target is incomplete; digest pin is required"
-                )
+            # Keep the verified repository across the second preflight, including
+            # the implicit original package on jobs saved before the move.
+            result = await self.preflight(target.to_dict(), confirm_channel_switch=True)
             if not result["can_update"]:
                 raise PreflightFailedError(result["checks"], result)
             job.target_revision = result.get("target_revision", job.target_revision)
@@ -1267,6 +1228,14 @@ class JobOrchestrator:
                 job.target_image, job.target_sandboxd_image, job.target_runner_image,
                 version=job.target_version, channel=job.target_channel, revision=job.target_revision,
             )
+            baseline_web = job.from_image
+            prepare = getattr(self.adapter, "prepare_rollback_snapshot", None)
+            if prepare is not None and deployment_snapshot is not None:
+                prepared = await prepare(deployment_snapshot)
+                if prepared is not deployment_snapshot:
+                    # Only a verified remapping changes the rollback Web pin.
+                    baseline_web = prepared.values["SAKURA_AI_IMAGE"]
+                    deployment_snapshot = prepared
             # Ensure baseline rollback images exist locally before activation.
             # If any baseline image was pruned/deleted locally, self-heal by pulling it.
             ensure_image = getattr(self.adapter, "ensure_image_present", None)
@@ -1282,8 +1251,8 @@ class JobOrchestrator:
                 if baseline_sandboxd and baseline_runner:
                     await ensure_image(baseline_sandboxd, "baseline sandboxd")
                     await ensure_image(baseline_runner, "baseline agent-runner")
-                if job.from_image:
-                    await ensure_image(job.from_image, "baseline web")
+                if baseline_web:
+                    await ensure_image(baseline_web, "baseline web")
             self._transition(job, "activating", "activating")
             job.activation_started = True
             self._save_job(job)

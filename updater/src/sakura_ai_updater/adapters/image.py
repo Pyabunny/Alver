@@ -25,6 +25,14 @@ from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
+from sakura_ai_updater.contract import (
+    LEGACY_DEVELOPMENT,
+    LEGACY_STABLE,
+    SANDBOX_REPOSITORIES,
+    WEB_REPOSITORIES,
+    sandbox_repositories,
+    validate_local_sandbox_pair,
+)
 from sakura_ai_updater.process_env import host_process_env
 
 
@@ -186,8 +194,6 @@ class HealthCheckVersionMismatch(HealthCheckError):
 
 _COMPOSE_PROJECT_RE = re.compile(r"^[a-z0-9][a-z0-9_-]*$")
 _PRODUCTION_COMPOSE_PROJECT = "sakura-ai"
-_SANDBOXD_REPOSITORY = "ghcr.io/sakura520222/sakura-ai-sandboxd"
-_RUNNER_REPOSITORY = "ghcr.io/sakura520222/sakura-ai-agent-runner"
 # A failed managed uninstall gets the same single retry budget used by the
 # updater's bounded Docker pull recovery. Each attempt is individually capped
 # by ``command_timeout``; rollback never loops until success.
@@ -679,15 +685,6 @@ class ImageAdapter:
             )
         return resolved
 
-    @staticmethod
-    def _sandbox_ref_parts(ref: str, label: str) -> tuple[str, str]:
-        if not isinstance(ref, str) or not re.fullmatch(
-            r"[A-Za-z0-9][A-Za-z0-9._/-]{0,254}@sha256:[0-9a-f]{64}", ref
-        ):
-            raise ImageAdapterError(f"{label} is not a complete immutable image ref")
-        repository, digest = ref.rsplit("@", 1)
-        return repository, digest
-
     async def recover_pending_transaction(self) -> None:
         """Restore containers as well as env before releasing a crashed job gate.
 
@@ -702,6 +699,12 @@ class ImageAdapter:
             return
         snapshot = await asyncio.to_thread(capture_deployment_snapshot, self.deployment_env)
         await self._restore_and_reconverge(snapshot, remove_new_sandbox=True)
+        # Recovery may have converged on the verified mirror. Replaying the
+        # original backup again here would split env from the running set.
+        journal, _ = _transaction_paths(self.deployment_env)
+        data = await asyncio.to_thread(_read_transaction_journal, journal)
+        data["state"] = "committed"
+        await asyncio.to_thread(_write_transaction_journal, journal, data)
         await asyncio.to_thread(recover_pending_deployment_transaction, self.deployment_env)
 
     async def capture_snapshot(
@@ -721,6 +724,7 @@ class ImageAdapter:
             snapshot = _snapshot_with_values(
                 snapshot, {"SAKURA_AI_IMAGE": anchor_image}
             )
+        self._historical_set(snapshot)
         sandboxd, runner = self._snapshot_sandbox_refs(snapshot)
         if (sandboxd is None) != (runner is None):
             from sakura_ai_updater.deployment import DeploymentStateProvider
@@ -736,6 +740,76 @@ class ImageAdapter:
         self._last_snapshot = snapshot
         self._pending_snapshot = snapshot
         return snapshot
+
+    def _historical_set(self, snapshot: DeploymentSnapshot) -> tuple[str, ...] | None:
+        """Recognize exact local baselines only, never a remote update target."""
+        web = snapshot.values.get("SAKURA_AI_IMAGE", "")
+        refs = (web, *self._snapshot_sandbox_refs(snapshot))
+        for mirror in (LEGACY_STABLE, LEGACY_DEVELOPMENT):
+            original = tuple(ref.replace("/cherrysakura0321/", "/sakura520222/") for ref in mirror)
+            if refs in (original, mirror):
+                return mirror
+            digests = {ref.partition("@")[2] for ref in mirror}
+            if web.partition("@")[0] == original[0].partition("@")[0] or any(
+                ref and ref.partition("@")[2] in digests for ref in refs
+            ):
+                raise ImageAdapterError("incomplete or mixed historical deployment")
+        if any(ref and ref.startswith("ghcr.io/cherrysakura0321/") for ref in refs):
+            raise ImageAdapterError("unverified historical deployment")
+        return None
+
+    async def _verified_rollback_snapshot(self, snapshot: DeploymentSnapshot) -> DeploymentSnapshot:
+        mirror = self._historical_set(snapshot)
+        if mirror is None:
+            return snapshot
+        from sakura_ai_updater.deployment import (
+            DeploymentError,
+            DeploymentStateProvider,
+        )
+
+        provider = DeploymentStateProvider(self.deployment_env, self.web_container, self.health_url)
+        provider._run_docker_command = self._run_command
+
+        async def cached(ref: str) -> bool:
+            name, digest = ref.split("@")
+            try:
+                metadata = await provider._inspect_image_metadata(ref)
+                provider._select_registry_digest(
+                    metadata, expected_repository=name.partition(":")[0],
+                    expected_tag="", expected_digest=digest,
+                )
+            except ImageCommandError:
+                return False
+            except DeploymentError as exc:
+                raise ImageAdapterError("historical repository digest mismatch") from exc
+            return True
+
+        web = snapshot.values["SAKURA_AI_IMAGE"]
+        if web != mirror[0]:
+            # Prove the whole original set before choosing it for offline use.
+            original = (web, *self._snapshot_sandbox_refs(snapshot))
+            if all([await cached(ref) for ref in original]):
+                return snapshot
+        for ref in mirror:
+            if not await cached(ref):
+                await self.pull(ref)
+                if not await cached(ref):
+                    raise ImageAdapterError("historical rollback image unavailable")
+        if web == mirror[0]:
+            return snapshot
+        return _snapshot_with_values(snapshot, {
+            "SAKURA_AI_IMAGE": mirror[0],
+            "SAKURA_SANDBOXD_IMAGE": mirror[1].partition("@")[0],
+            "SAKURA_SANDBOXD_IMAGE_DIGEST": mirror[1],
+            "SAKURA_AGENT_RUNNER_IMAGE": mirror[2].partition("@")[0],
+            "SAKURA_AGENT_RUNNER_IMAGE_DIGEST": mirror[2],
+        })
+
+    async def prepare_rollback_snapshot(self, snapshot: DeploymentSnapshot) -> DeploymentSnapshot:
+        """Pin a complete, locally usable baseline before any activation writes."""
+        prepared = await self._verified_rollback_snapshot(snapshot)
+        self._pending_snapshot = self._last_snapshot = prepared
+        return prepared
 
     async def _begin_transaction(self, snapshot: DeploymentSnapshot) -> None:
         """Persist the exact rollback copy before the first env replacement."""
@@ -841,15 +915,10 @@ class ImageAdapter:
             )
         if sandboxd_ref is None:
             return None, None
-        sandboxd_repository, _ = self._sandbox_ref_parts(
-            sandboxd_ref, "sandboxd snapshot"
-        )
-        runner_repository, _ = self._sandbox_ref_parts(runner_ref or "", "runner snapshot")
-        if (
-            sandboxd_repository != _SANDBOXD_REPOSITORY
-            or runner_repository != _RUNNER_REPOSITORY
-        ):
-            raise ImageAdapterError("deployment snapshot sandbox repository is not trusted")
+        try:
+            validate_local_sandbox_pair(sandboxd_ref, runner_ref)
+        except ValueError as exc:
+            raise ImageAdapterError("deployment snapshot sandbox repository is not trusted") from exc
         return sandboxd_ref, runner_ref
 
     async def _run_sandboxd_uninstall(self) -> None:
@@ -889,6 +958,7 @@ class ImageAdapter:
         immediately and leaves Web stopped for a safe retry.
         """
 
+        snapshot = await self._verified_rollback_snapshot(snapshot)
         await asyncio.to_thread(restore_deployment_snapshot, snapshot)
         sandboxd_ref, runner_ref = self._validate_snapshot_sandbox_refs(snapshot)
         if sandboxd_ref is not None:
@@ -1060,9 +1130,17 @@ class ImageAdapter:
     async def _cleanup_unused_sakura_images(
         self, current_images: tuple[str, str, str]
     ) -> tuple[list[str], list[str]]:
-        from sakura_ai_updater.contract import REPOSITORIES
-
-        repositories = tuple(REPOSITORIES.values())
+        # Cleanup is limited to the running deployment's repositories.
+        # In particular a package migration must not discard the old rollback set.
+        if len(current_images) != 3 or not isinstance(current_images[0], str):
+            raise ImageAdapterError("complete official deployment required for image cleanup")
+        web_repository = current_images[0].partition("@")[0].partition(":")[0]
+        if web_repository not in WEB_REPOSITORIES:
+            raise ImageAdapterError("complete official deployment required for image cleanup")
+        try:
+            repositories = (web_repository, *sandbox_repositories(*current_images[1:]))
+        except ValueError as exc:
+            raise ImageAdapterError("complete official deployment required for image cleanup") from exc
 
         def is_official_ref(ref: str) -> bool:
             return any(
@@ -1192,18 +1270,21 @@ class ImageAdapter:
 
     async def verify_pulled_deployment(self, web, sandboxd, runner, *, version, channel, revision=None):
         """Prove all local immutable digests and build labels before committing env."""
-        from sakura_ai_updater.contract import REPOSITORIES, WEB_REPOSITORIES
         from sakura_ai_updater.deployment import DeploymentStateProvider
 
         provider = DeploymentStateProvider(self.deployment_env, self.web_container, self.health_url)
         provider._run_docker_command = self._run_command
         expected_revision = revision
+        try:
+            sandbox_repositories(sandboxd, runner)
+        except ValueError as exc:
+            raise ImageAdapterError("untrusted deployment repository") from exc
         for component, ref in (("web", web), ("sandboxd", sandboxd), ("runner", runner)):
             if not isinstance(ref, str) or "@" not in ref:
                 raise ImageAdapterError("complete immutable deployment required")
             name, digest = ref.rsplit("@", 1)
             repository = name.split(":", 1)[0]
-            allowed = WEB_REPOSITORIES if component == "web" else (REPOSITORIES[component],)
+            allowed = WEB_REPOSITORIES if component == "web" else SANDBOX_REPOSITORIES[component]
             if repository not in allowed:
                 raise ImageAdapterError("untrusted deployment repository")
             metadata = await provider._inspect_image_metadata(ref)
@@ -1292,12 +1373,10 @@ class ImageAdapter:
         if ":dev-" in target_image:
             values["SAKURA_SANDBOX_RELEASE_VERSION"] = ""
         if sandboxd_image is not None and runner_image is not None:
-            sandboxd_repository, _ = self._sandbox_ref_parts(sandboxd_image, "sandboxd image")
-            runner_repository, _ = self._sandbox_ref_parts(runner_image, "runner image")
-            if sandboxd_repository != _SANDBOXD_REPOSITORY:
-                raise ImageAdapterError("sandboxd image repository is not trusted")
-            if runner_repository != _RUNNER_REPOSITORY:
-                raise ImageAdapterError("runner image repository is not trusted")
+            try:
+                sandboxd_repository, runner_repository = sandbox_repositories(sandboxd_image, runner_image)
+            except ValueError as exc:
+                raise ImageAdapterError("sandbox image repository is not trusted") from exc
             values.update(
                 {
                     "SAKURA_SANDBOXD_IMAGE": sandboxd_repository,
