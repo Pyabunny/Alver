@@ -43,6 +43,11 @@ jobs:
       - name: 读取当前版本
         id: read_version
         run: |
+          # A queued or manually dispatched old revision must not tag later code.
+          [[ "$GITHUB_REF" == refs/heads/main && "$(git rev-parse HEAD)" == "$GITHUB_SHA" ]] || {
+            echo "Refusing to publish a superseded or non-main revision" >&2
+            exit 1
+          }
           # 读取 backend/__init__.py 中的当前版本号（Python 代码版本号单一来源）
           if [ -f backend/__init__.py ]; then
             CURRENT_VERSION=$(
@@ -567,7 +572,8 @@ jobs:
 
           if [ "$EXISTS" = "false" ]; then
             echo "📝 正在创建 Release ${TAG_NAME}..."
-            gh release create "$TAG_NAME" \
+            [[ "$(git ls-remote origin refs/heads/main | cut -f1)" == "$GITHUB_SHA" ]] || exit 1
+            gh release create "$TAG_NAME" --target "$GITHUB_SHA" \
               --title "Release ${TAG_NAME}" \
               --notes-file release_notes.txt \
               --latest
@@ -944,8 +950,11 @@ jobs:
 
   publish-stable-image:
     name: 发布稳定镜像
-    needs: [generate-release, publish-webui-assets]
-    if: needs.generate-release.result == 'success' && needs.publish-webui-assets.result == 'success'
+    needs: [generate-release, publish-webui-assets, publish-stable-sandbox]
+    if: >-
+      needs.generate-release.result == 'success' &&
+      needs.publish-webui-assets.result == 'success' &&
+      needs.publish-stable-sandbox.result == 'success'
     permissions:
       actions: read
       contents: read
@@ -998,10 +1007,15 @@ jobs:
         with:
           ref: refs/tags/v${{ needs.generate-release.outputs.version }}
 
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+
       - name: 生成并上传 update-manifest.json
         env:
           VERSION: ${{ needs.generate-release.outputs.version }}
           RELEASE_ACTION: ${{ needs.generate-release.outputs.release_action }}
+          WEB_DIGEST: ${{ needs.publish-stable-image.outputs.digest }}
           SANDBOXD_DIGEST: ${{ needs.publish-stable-sandbox.outputs.sandboxd_digest }}
           RUNNER_DIGEST: ${{ needs.publish-stable-sandbox.outputs.runner_digest }}
           GH_TOKEN: ${{ github.token }}
@@ -1030,8 +1044,8 @@ jobs:
           # Created and refresh releases both require the concrete stable image
           # tag to exist before the manifest can become authoritative.
           image="ghcr.io/pyabunny/alver:v${VERSION}"
-          sandboxd_image="ghcr.io/sakura520222/sakura-ai-sandboxd"
-          runner_image="ghcr.io/sakura520222/sakura-ai-agent-runner"
+          sandboxd_image="ghcr.io/pyabunny/alver-sandboxd"
+          runner_image="ghcr.io/pyabunny/alver-agent-runner"
           [[ "$SANDBOXD_DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]] || {
             echo "invalid published sandboxd digest: $SANDBOXD_DIGEST" >&2
             exit 1
@@ -1046,6 +1060,10 @@ jobs:
             echo "stable image not found: $image (release_action=$RELEASE_ACTION)" >&2
             exit 1
           }
+
+          # Check public access before advertising an installable deployment.
+          docker manifest inspect "$sandboxd_ref" >/dev/null
+          docker manifest inspect "$runner_ref" >/dev/null
 
           # Keep the updater's strict v1 manifest byte-for-byte compatible.
           # Agent sandbox identities are published as a separate asset so the
@@ -1075,10 +1093,37 @@ jobs:
             and .manifest == "agent-sandbox"
             and .version == $version
             and .channel == "stable"
-            and (.sandboxd_image | test("^ghcr\\.io/sakura520222/sakura-ai-sandboxd@sha256:[0-9a-f]{64}$"))
-            and (.runner_image | test("^ghcr\\.io/sakura520222/sakura-ai-agent-runner@sha256:[0-9a-f]{64}$"))
+            and (.sandboxd_image | test("^ghcr\\.io/pyabunny/alver-sandboxd@sha256:[0-9a-f]{64}$"))
+            and (.runner_image | test("^ghcr\\.io/pyabunny/alver-agent-runner@sha256:[0-9a-f]{64}$"))
             and (keys | sort == ["channel","manifest","runner_image","sandboxd_image","schema_version","version"])
           ' agent-sandbox-manifest.json >/dev/null
+
+          # Verify public access and every platform before either upload.
+          PYTHONPATH=updater/src python - "$(git rev-parse HEAD)" <<'PY'
+          import asyncio
+          import json
+          import os
+          import sys
+          from pathlib import Path
+          from sakura_ai_updater.contract import PUBLISH_REPOSITORY
+          from sakura_ai_updater.manifest import parse_manifest
+          from sakura_ai_updater.registry import RegistryClient
+          from sakura_ai_updater.release_client import parse_sandbox_manifest
+
+          async def verify():
+              version = os.environ["VERSION"]
+              web = parse_manifest(json.loads(Path("update-manifest.json").read_text()), expected_version=version)
+              pair = parse_sandbox_manifest(json.loads(Path("agent-sandbox-manifest.json").read_text()), expected_version=version)
+              client = RegistryClient(PUBLISH_REPOSITORY)
+              target = await client.resolve_stable_target(version, expected_digest=os.environ["WEB_DIGEST"])
+              if web.image != f"{target.repository}:{target.tag}":
+                  raise ValueError("release image mismatch")
+              revision = await client.verify_stable_deployment(target, pair.sandboxd_ref, pair.runner_ref)
+              if revision != sys.argv[1]:
+                  raise ValueError("release revision mismatch")
+
+          asyncio.run(verify())
+          PY
 
           TAG_NAME="v${VERSION}"
           gh release view "$TAG_NAME" >/dev/null

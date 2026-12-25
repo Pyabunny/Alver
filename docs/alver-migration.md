@@ -26,8 +26,8 @@ sudo ./start.sh --status
 sudo docker compose --project-name sakura-ai --env-file .deploy/deployment.env -f docker/docker-compose.prod.yml ps
 ```
 
-3. v3.2.6 仍使用 `ghcr.io/sakura520222/sakura-ai` 及原发布附件。新包公开并验证前，保留当前镜像和更新目录。后续稳定版与开发版的 Web 发布目标为 `ghcr.io/pyabunny/alver`，分别使用 `vX.Y.Z` 与 `latest`、`dev-<UTC时间>-vX.Y.Z-<SHA>` 与 `edge`。辅助镜像和 Docker Hub 命名空间保持不变。版本管理器仅在当前部署已固定到受信任的新包 digest 后使用该包的目录。不可只改 Web 镜像，也不可将旧标签指向新内容。
-4. 跨包升级前，核对[正式发布](https://github.com/Pyabunny/Alver/releases)的 `update-manifest.json`、`agent-sandbox-manifest.json` 和 `SHA256SUMS`。旧版更新器可能只信任原仓库。待支持 Alver 的启动脚本及更新器正式发布后，按[部署指南](DEPLOYMENT.md)在原目录更新脚本和对应架构的更新器，核验校验和，再在版本管理器确认完整三镜像目标。若目录还没有新包、校验失败或缺少匹配的辅助镜像，停留在当前版本。
+3. v3.2.6 的原始清单仍引用 `ghcr.io/sakura520222/sakura-ai`。该地址在账号更名后已无法匿名拉取。保留本地镜像和原发布附件。新版启动脚本只能从 `ghcr.io/cherrysakura0321` 恢复两套已经核对的历史内容，即 v3.2.6 和提交 `0144f6ae` 的旧开发版。脚本按完整摘要匹配三项，不能用该账号的其他标签或自行改写清单。后续稳定版与开发版的 Web 发布目标为 `ghcr.io/pyabunny/alver`，分别使用 `vX.Y.Z` 与 `latest`、`dev-<UTC时间>-vX.Y.Z-<SHA>` 与 `edge`。新辅助镜像为 `ghcr.io/pyabunny/alver-sandboxd` 和 `ghcr.io/pyabunny/alver-agent-runner`。两者按清单中的完整 digest 配对，旧清单原文保持不变。Docker Hub 镜像仍为 `sakura520222/sakura-ai`。版本管理器仅在当前部署已固定到受信任的新包 digest 后使用该包的目录。不可只改 Web 镜像，也不可将旧标签指向新内容。
+4. 跨包升级前，核对[正式发布](https://github.com/Pyabunny/Alver/releases)的 `update-manifest.json`、`agent-sandbox-manifest.json` 和 `SHA256SUMS`。v3.2.6 客户端会拒绝新的 Web 和沙箱路径。等 v3.2.7 正式发布、三个包均可公开拉取且来源与摘要验证通过后，按[部署指南](DEPLOYMENT.md)在原目录安装该正式版的 `start.sh`，保留原脚本与状态文件。在原目录运行 `sudo ./start.sh updater reinstall` 和 `sudo ./start.sh updater status`。核对宿主更新器的构建版本与提交后运行 `sudo ./start.sh`，选 **10 更新镜像（当前频道）**，让宿主更新器先验证三个目标再执行事务。不要在旧客户端中手动粘贴新镜像地址。SHA256SUMS 是完整性校验，不代替签名验证。若目录还没有新包、校验失败或缺少匹配的辅助镜像，停留在当前版本。
 5. 核对 `GET /health` 返回的 `status`、`version` 和 `build`，再登录检查「设置 → 关于」、中英文切换及原仓库权限。监控应以 `status` 判定健康，`service` 显示名由 `Sakura AI` 变为 `Alver`。若更新失败，先检查更新器回滚结果，按备份恢复同一批次的部署状态、三个镜像和原脚本。数据库发生变更时配套恢复原备份。
 
 ## 保留的旧标识
@@ -48,5 +48,7 @@ sudo docker compose --project-name sakura-ai --env-file .deploy/deployment.env -
 ## English summary
 
 Existing users keep their accounts, login URL, app installation and data. Update the official Git remote as shown above. Keep fork remotes and custom settings. After the rename reaches your branch, fast-forward and run `uv sync --locked` from source. No PyPI installation is required.
+
+New deployments use the matched `ghcr.io/pyabunny/alver-sandboxd` and `ghcr.io/pyabunny/alver-agent-runner` digests. Historical manifests retain the original pair. Verify that all three packages allow public pulls before switching.
 
 Back up the database, volumes, keys, deployment state and pinned image identities together. Keep the v3.2.6 package until a verified Alver release and compatible Host Updater are available. Verify both manifests and checksums, then confirm the complete three-image update. Check `/health`, the About page and access to existing repositories. Restore the previous complete deployment if verification fails. Check names, webhook headers, markers, storage keys, service names, installation paths and updater asset names remain compatible.

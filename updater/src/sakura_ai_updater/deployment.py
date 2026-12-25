@@ -396,7 +396,11 @@ class DeploymentStateProvider:
     async def _stopped_image_identity(self, image: str | None, image_id: str | None) -> dict[str, Any]:
         """Verify the persisted rollback image independently of a live Web app."""
 
-        from sakura_ai_updater.contract import WEB_REPOSITORIES
+        from sakura_ai_updater.contract import (
+            LEGACY_DEVELOPMENT,
+            LEGACY_STABLE,
+            WEB_REPOSITORIES,
+        )
         from sakura_ai_updater.registry import (
             RegistryTargetError,
             parse_development_target,
@@ -406,7 +410,8 @@ class DeploymentStateProvider:
         if self.read_deploy_mode() != "image" or not image or "@" not in image:
             raise DeploymentError("stopped updates require a digest-pinned deployment image")
         repository, tagged = _registry_image_ref(image)
-        if repository not in WEB_REPOSITORIES:
+        historical = image in (LEGACY_STABLE[0], LEGACY_DEVELOPMENT[0])
+        if not historical and repository not in WEB_REPOSITORIES:
             raise DeploymentError("stopped deployment repository is not trusted")
         digest = image.rsplit("@", 1)[1]
         metadata = await self._inspect_image_metadata(image)
@@ -430,6 +435,11 @@ class DeploymentStateProvider:
             raise DeploymentError("stopped deployment image build identity is invalid")
         target = {"repository": repository, "channel": channel, "version": version, "revision": revision,
                   "tag": tagged.rsplit(":", 1)[1], "digest": digest}
+        if historical:
+            # Only normalize the transport after exact pin and local digest checks.
+            target["repository"] = "ghcr.io/sakura520222/sakura-ai"
+            if (channel == "stable") != (image == LEGACY_STABLE[0]):
+                raise DeploymentError("historical deployment channel mismatch")
         try:
             # A pinned alias is also immutable; its labels supply the build
             # identity. Canonical tags must additionally agree with those labels.
@@ -532,15 +542,14 @@ class DeploymentStateProvider:
             if ("--runner-image-digest" not in argv
                 or argv[argv.index("--runner-image-digest") + 1] != runner):
                 raise DeploymentError("sandbox runner argument/label mismatch")
+            from sakura_ai_updater.contract import validate_local_sandbox_pair
+
+            validate_local_sandbox_pair(config.get("Image"), runner)
             for component, ref, local in (
                 ("sandboxd", config.get("Image"), container["Image"]),
                 ("runner", runner, runner),
             ):
-                from sakura_ai_updater.contract import REPOSITORIES
-
-                repository = REPOSITORIES[component]
-                if not isinstance(ref, str) or not re.fullmatch(re.escape(repository) + r"@sha256:[0-9a-f]{64}", ref):
-                    raise DeploymentError("sandbox runtime immutable ref missing")
+                repository = ref.partition("@")[0]
                 metadata = await self._inspect_image_metadata(local)
                 digest = self._select_registry_digest(metadata, expected_repository=repository,
                     expected_tag="", expected_digest=ref.rsplit("@", 1)[1])

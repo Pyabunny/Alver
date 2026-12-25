@@ -3,7 +3,7 @@
 import json
 
 import pytest
-from sakura_ai_updater.contract import MANIFEST_ANNOTATION, REPOSITORIES
+from sakura_ai_updater.contract import MANIFEST_ANNOTATION, PUBLISH_REPOSITORIES
 from sakura_ai_updater.registry import RegistryClient, RegistryTargetError
 
 from scripts.publish_development_deployment import publish
@@ -24,7 +24,7 @@ class Registry:
         return "token"
 
     def _image_reference_sync(self, repository, digest, token, **expected):
-        expected_repos = {**REPOSITORIES, "web": "ghcr.io/pyabunny/alver"}
+        expected_repos = PUBLISH_REPOSITORIES
         component = next(key for key, value in expected_repos.items() if value == repository)
         self.events.append("verify:" + component)
         assert expected["expected_revision"] == REVISION
@@ -33,6 +33,8 @@ class Registry:
         return digest
 
     def _manifest_response_sync(self, repository, ref, token):
+        if ref == "edge" and self.failure == "edge":
+            return self.published, {"docker-content-digest": "sha256:" + "f" * 64}
         if ref == DIGESTS["web"]:
             return self.source, {}
         if self.published is None:
@@ -89,8 +91,13 @@ def test_manifest_publishes_before_head_and_rerun_preserves_immutable_target():
     attempt(registry)
     assert "publish:manifest" not in registry.events
     manifest = json.loads(registry.published["annotations"][MANIFEST_ANNOTATION])
-    assert manifest["sandboxd_image"].endswith(DIGESTS["sandboxd"])
-    assert manifest["runner_image"].endswith(DIGESTS["runner"])
+    assert manifest["sandboxd_image"] == "ghcr.io/pyabunny/alver-sandboxd@" + DIGESTS["sandboxd"]
+    assert manifest["runner_image"] == "ghcr.io/pyabunny/alver-agent-runner@" + DIGESTS["runner"]
+
+
+def test_edge_must_read_back_the_published_digest():
+    with pytest.raises(ValueError, match="published edge"):
+        attempt(Registry("edge"))
 
 
 def test_rerun_cannot_overwrite_a_different_deployment_contract():
@@ -98,7 +105,7 @@ def test_rerun_cannot_overwrite_a_different_deployment_contract():
     attempt(registry)
     registry.events.clear()
     manifest = json.loads(registry.published["annotations"][MANIFEST_ANNOTATION])
-    manifest["runner_image"] = REPOSITORIES["runner"] + "@sha256:" + "f" * 64
+    manifest["runner_image"] = PUBLISH_REPOSITORIES["runner"] + "@sha256:" + "f" * 64
     registry.published["annotations"][MANIFEST_ANNOTATION] = json.dumps(manifest)
     with pytest.raises(ValueError, match="different contract"):
         attempt(registry)
@@ -117,8 +124,8 @@ def test_standalone_bootstrap_consumes_the_same_complete_manifest(monkeypatch, c
 
     manifest = {"schema_version": 1, "channel": "development", "version": "3.2.0",
                 "revision": REVISION, "tag": TAG,
-                "sandboxd_image": REPOSITORIES["sandboxd"] + "@" + DIGESTS["sandboxd"],
-                "runner_image": REPOSITORIES["runner"] + "@" + DIGESTS["runner"]}
+                "sandboxd_image": PUBLISH_REPOSITORIES["sandboxd"] + "@" + DIGESTS["sandboxd"],
+                "runner_image": PUBLISH_REPOSITORIES["runner"] + "@" + DIGESTS["runner"]}
     if mutation == "missing-pair":
         del manifest["runner_image"]
     if mutation == "revision":
@@ -148,5 +155,5 @@ def test_standalone_bootstrap_consumes_the_same_complete_manifest(monkeypatch, c
         assert capsys.readouterr().out == ""
     else:
         runpy.run_path(str(parser), run_name="__main__")
-        assert capsys.readouterr().out.splitlines() == [REPOSITORIES["web"] + ":" + TAG + "@" + digest,
+        assert capsys.readouterr().out.splitlines() == [PUBLISH_REPOSITORIES["web"] + ":" + TAG + "@" + digest,
             manifest["sandboxd_image"], manifest["runner_image"]]

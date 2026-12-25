@@ -241,6 +241,7 @@ jobs:
               exit 1
             fi
             crane tag "$IMMUTABLE" latest
+            [[ "$(crane digest "${REGISTRY}/${IMAGE_NAME}:latest")" == "$PUBLISHED_DIGEST" ]]
           else
             echo "unsupported channel; refusing alias materialization" >&2
             exit 1
@@ -284,11 +285,20 @@ jobs:
         run: |
           SOURCE="ghcr.io/${IMAGE_NAME}@${{ needs.build-and-publish.outputs.digest }}"
           if [ "${{ inputs.channel }}" = "stable" ]; then
-            crane copy "$SOURCE" "docker.io/${DOCKERHUB_IMAGE_NAME}:v${{ inputs.version }}"
-            crane tag "docker.io/${DOCKERHUB_IMAGE_NAME}:v${{ inputs.version }}" latest
-          elif [ "${{ inputs.channel }}" = "development" ]; then
-            crane copy "$SOURCE" "docker.io/${DOCKERHUB_IMAGE_NAME}:edge"
-            crane copy "$SOURCE" "docker.io/${DOCKERHUB_IMAGE_NAME}:${{ needs.build-and-publish.outputs.immutable_tag }}"
+            mirror="docker.io/${DOCKERHUB_IMAGE_NAME}"
+            tag="v${{ inputs.version }}"
+            digest="${SOURCE##*@}"
+            errors=$(mktemp)
+            if existing=$(crane digest "$mirror:$tag" 2>"$errors"); then
+              [[ "$existing" == "$digest" ]] || exit 1
+            else
+              grep -Eiq 'manifest unknown|manifest_unknown' "$errors" || { cat "$errors" >&2; exit 1; }
+              crane copy "$SOURCE" "$mirror:$tag"
+            fi
+            [[ "$(crane digest "$mirror:$tag")" == "$digest" ]]
+            [[ "$(crane digest "ghcr.io/${IMAGE_NAME}:latest")" == "$digest" ]]
+            crane tag "$mirror:$tag" latest
+            [[ "$(crane digest "$mirror:latest")" == "$digest" ]]
           else
             echo "unsupported channel; refusing Docker Hub sync" >&2
             exit 1

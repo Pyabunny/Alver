@@ -25,6 +25,12 @@ from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
+from sakura_ai_updater.contract import (
+    SANDBOX_REPOSITORIES,
+    WEB_REPOSITORIES,
+    sandbox_repositories,
+    validate_local_sandbox_pair,
+)
 from sakura_ai_updater.process_env import host_process_env
 
 
@@ -186,8 +192,6 @@ class HealthCheckVersionMismatch(HealthCheckError):
 
 _COMPOSE_PROJECT_RE = re.compile(r"^[a-z0-9][a-z0-9_-]*$")
 _PRODUCTION_COMPOSE_PROJECT = "sakura-ai"
-_SANDBOXD_REPOSITORY = "ghcr.io/sakura520222/sakura-ai-sandboxd"
-_RUNNER_REPOSITORY = "ghcr.io/sakura520222/sakura-ai-agent-runner"
 # A failed managed uninstall gets the same single retry budget used by the
 # updater's bounded Docker pull recovery. Each attempt is individually capped
 # by ``command_timeout``; rollback never loops until success.
@@ -679,15 +683,6 @@ class ImageAdapter:
             )
         return resolved
 
-    @staticmethod
-    def _sandbox_ref_parts(ref: str, label: str) -> tuple[str, str]:
-        if not isinstance(ref, str) or not re.fullmatch(
-            r"[A-Za-z0-9][A-Za-z0-9._/-]{0,254}@sha256:[0-9a-f]{64}", ref
-        ):
-            raise ImageAdapterError(f"{label} is not a complete immutable image ref")
-        repository, digest = ref.rsplit("@", 1)
-        return repository, digest
-
     async def recover_pending_transaction(self) -> None:
         """Restore containers as well as env before releasing a crashed job gate.
 
@@ -841,15 +836,10 @@ class ImageAdapter:
             )
         if sandboxd_ref is None:
             return None, None
-        sandboxd_repository, _ = self._sandbox_ref_parts(
-            sandboxd_ref, "sandboxd snapshot"
-        )
-        runner_repository, _ = self._sandbox_ref_parts(runner_ref or "", "runner snapshot")
-        if (
-            sandboxd_repository != _SANDBOXD_REPOSITORY
-            or runner_repository != _RUNNER_REPOSITORY
-        ):
-            raise ImageAdapterError("deployment snapshot sandbox repository is not trusted")
+        try:
+            validate_local_sandbox_pair(sandboxd_ref, runner_ref)
+        except ValueError as exc:
+            raise ImageAdapterError("deployment snapshot sandbox repository is not trusted") from exc
         return sandboxd_ref, runner_ref
 
     async def _run_sandboxd_uninstall(self) -> None:
@@ -1060,9 +1050,17 @@ class ImageAdapter:
     async def _cleanup_unused_sakura_images(
         self, current_images: tuple[str, str, str]
     ) -> tuple[list[str], list[str]]:
-        from sakura_ai_updater.contract import REPOSITORIES
-
-        repositories = tuple(REPOSITORIES.values())
+        # Cleanup is limited to the running deployment's repositories.
+        # In particular a package migration must not discard the old rollback set.
+        if len(current_images) != 3 or not isinstance(current_images[0], str):
+            raise ImageAdapterError("complete official deployment required for image cleanup")
+        web_repository = current_images[0].partition("@")[0].partition(":")[0]
+        if web_repository not in WEB_REPOSITORIES:
+            raise ImageAdapterError("complete official deployment required for image cleanup")
+        try:
+            repositories = (web_repository, *sandbox_repositories(*current_images[1:]))
+        except ValueError as exc:
+            raise ImageAdapterError("complete official deployment required for image cleanup") from exc
 
         def is_official_ref(ref: str) -> bool:
             return any(
@@ -1192,18 +1190,21 @@ class ImageAdapter:
 
     async def verify_pulled_deployment(self, web, sandboxd, runner, *, version, channel, revision=None):
         """Prove all local immutable digests and build labels before committing env."""
-        from sakura_ai_updater.contract import REPOSITORIES, WEB_REPOSITORIES
         from sakura_ai_updater.deployment import DeploymentStateProvider
 
         provider = DeploymentStateProvider(self.deployment_env, self.web_container, self.health_url)
         provider._run_docker_command = self._run_command
         expected_revision = revision
+        try:
+            sandbox_repositories(sandboxd, runner)
+        except ValueError as exc:
+            raise ImageAdapterError("untrusted deployment repository") from exc
         for component, ref in (("web", web), ("sandboxd", sandboxd), ("runner", runner)):
             if not isinstance(ref, str) or "@" not in ref:
                 raise ImageAdapterError("complete immutable deployment required")
             name, digest = ref.rsplit("@", 1)
             repository = name.split(":", 1)[0]
-            allowed = WEB_REPOSITORIES if component == "web" else (REPOSITORIES[component],)
+            allowed = WEB_REPOSITORIES if component == "web" else SANDBOX_REPOSITORIES[component]
             if repository not in allowed:
                 raise ImageAdapterError("untrusted deployment repository")
             metadata = await provider._inspect_image_metadata(ref)
@@ -1292,12 +1293,10 @@ class ImageAdapter:
         if ":dev-" in target_image:
             values["SAKURA_SANDBOX_RELEASE_VERSION"] = ""
         if sandboxd_image is not None and runner_image is not None:
-            sandboxd_repository, _ = self._sandbox_ref_parts(sandboxd_image, "sandboxd image")
-            runner_repository, _ = self._sandbox_ref_parts(runner_image, "runner image")
-            if sandboxd_repository != _SANDBOXD_REPOSITORY:
-                raise ImageAdapterError("sandboxd image repository is not trusted")
-            if runner_repository != _RUNNER_REPOSITORY:
-                raise ImageAdapterError("runner image repository is not trusted")
+            try:
+                sandboxd_repository, runner_repository = sandbox_repositories(sandboxd_image, runner_image)
+            except ValueError as exc:
+                raise ImageAdapterError("sandbox image repository is not trusted") from exc
             values.update(
                 {
                     "SAKURA_SANDBOXD_IMAGE": sandboxd_repository,

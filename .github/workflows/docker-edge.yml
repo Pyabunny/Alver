@@ -119,5 +119,15 @@ jobs:
             exit 0
           fi
           echo "$DOCKERHUB_TOKEN" | crane auth login -u "$DOCKERHUB_USERNAME" --password-stdin docker.io
-          crane copy "ghcr.io/pyabunny/alver@${DEPLOYMENT_DIGEST}" "docker.io/sakura520222/sakura-ai:${DEPLOYMENT_TAG}"
-          crane tag "docker.io/sakura520222/sakura-ai:${DEPLOYMENT_TAG}" edge
+          mirror="docker.io/sakura520222/sakura-ai"
+          errors=$(mktemp)
+          if existing=$(crane digest "$mirror:$DEPLOYMENT_TAG" 2>"$errors"); then
+            [[ "$existing" == "$DEPLOYMENT_DIGEST" ]] || exit 1
+          else
+            grep -Eiq 'manifest unknown|manifest_unknown' "$errors" || { cat "$errors" >&2; exit 1; }
+            crane copy "ghcr.io/pyabunny/alver@${DEPLOYMENT_DIGEST}" "$mirror:$DEPLOYMENT_TAG"
+          fi
+          [[ "$(crane digest "$mirror:$DEPLOYMENT_TAG")" == "$DEPLOYMENT_DIGEST" ]]
+          [[ "$(crane digest ghcr.io/pyabunny/alver:edge)" == "$DEPLOYMENT_DIGEST" ]]
+          crane tag "$mirror:$DEPLOYMENT_TAG" edge
+          [[ "$(crane digest "$mirror:edge")" == "$DEPLOYMENT_DIGEST" ]]

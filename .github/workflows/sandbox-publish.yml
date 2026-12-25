@@ -29,8 +29,8 @@ permissions:
 
 env:
   REGISTRY: ghcr.io
-  SANDBOXD_REPOSITORY: ghcr.io/sakura520222/sakura-ai-sandboxd
-  RUNNER_REPOSITORY: ghcr.io/sakura520222/sakura-ai-agent-runner
+  SANDBOXD_REPOSITORY: ghcr.io/pyabunny/alver-sandboxd
+  RUNNER_REPOSITORY: ghcr.io/pyabunny/alver-agent-runner
 
 jobs:
   publish:
@@ -56,6 +56,12 @@ jobs:
         run: |
           set -euo pipefail
           actual=$(git rev-parse HEAD)
+          for key in SANDBOXD_REPOSITORY RUNNER_REPOSITORY; do
+            git show HEAD:.github/workflows/sandbox-publish.yml | grep -Fx "  $key: ${!key}" >/dev/null || {
+              echo "source revision predates this sandbox namespace" >&2
+              exit 1
+            }
+          done
           [[ "$actual" =~ ^[0-9a-f]{40}$ ]] || exit 1
           if [[ -n "$REVISION" && "$REVISION" != "$actual" ]]; then
             echo "requested revision does not match checked out source" >&2
@@ -195,10 +201,28 @@ jobs:
           IMMUTABLE: ${{ steps.tags.outputs.immutable }}
         run: |
           set -euo pipefail
-          crane copy "${SANDBOXD_REPOSITORY}@${SANDBOXD_DIGEST}" "${SANDBOXD_REPOSITORY}:${PRIMARY}"
-          crane copy "${SANDBOXD_REPOSITORY}@${SANDBOXD_DIGEST}" "${SANDBOXD_REPOSITORY}:${IMMUTABLE}"
-          crane copy "${RUNNER_REPOSITORY}@${RUNNER_DIGEST}" "${RUNNER_REPOSITORY}:${PRIMARY}"
-          crane copy "${RUNNER_REPOSITORY}@${RUNNER_DIGEST}" "${RUNNER_REPOSITORY}:${IMMUTABLE}"
+          # Never retarget a previously materialized release or commit tag.
+          publish_tag() {
+            local repository="$1" digest="$2" tag="$3" existing errors
+            errors=$(mktemp)
+            if existing=$(crane digest "$repository:$tag" 2>"$errors"); then
+              [[ "$existing" == "$digest" ]] || {
+                echo "Refusing to overwrite $repository:$tag" >&2
+                return 1
+              }
+              return 0
+            fi
+            grep -Eiq 'manifest unknown|manifest_unknown' "$errors" || {
+              cat "$errors" >&2
+              return 1
+            }
+            crane copy "$repository@$digest" "$repository:$tag"
+            [[ "$(crane digest "$repository:$tag")" == "$digest" ]]
+          }
+          for tag in "$IMMUTABLE" "$PRIMARY"; do
+            publish_tag "$SANDBOXD_REPOSITORY" "$SANDBOXD_DIGEST" "$tag"
+            publish_tag "$RUNNER_REPOSITORY" "$RUNNER_DIGEST" "$tag"
+          done
 
       - name: Upload immutable sandbox digest record
         uses: actions/upload-artifact@v7

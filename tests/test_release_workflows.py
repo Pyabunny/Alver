@@ -242,10 +242,13 @@ def test_release_workflow_keeps_single_owner_and_source_asset_cleanup_contract()
     assert "runs-on" not in webui
     assert "steps" not in webui
 
-    assert stable["needs"] == ["generate-release", "publish-webui-assets"]
+    assert 'gh release create "$TAG_NAME" --target "$GITHUB_SHA"' in text
+    assert 'git ls-remote origin refs/heads/main' in text
+    assert stable["needs"] == ["generate-release", "publish-webui-assets", "publish-stable-sandbox"]
     assert stable["if"] == (
         "needs.generate-release.result == 'success'"
         " && needs.publish-webui-assets.result == 'success'"
+        " && needs.publish-stable-sandbox.result == 'success'"
     )
     assert stable["with"]["source_ref"] == (
         "refs/tags/v${{ needs.generate-release.outputs.version }}"
@@ -346,15 +349,14 @@ def test_docker_hub_stable_sync_tags_the_copied_docker_hub_image():
     sync = workflow["jobs"]["sync-dockerhub"]
     run_text = _job_run_text(sync)
 
-    assert (
-        'crane copy "$SOURCE" "docker.io/${DOCKERHUB_IMAGE_NAME}:v${{ inputs.version }}"'
-        in run_text
-    )
-    assert (
-        'crane tag "docker.io/${DOCKERHUB_IMAGE_NAME}:v${{ inputs.version }}" latest' in run_text
-    )
+    assert 'mirror="docker.io/${DOCKERHUB_IMAGE_NAME}"' in run_text
+    assert 'tag="v${{ inputs.version }}"' in run_text
+    assert 'crane copy "$SOURCE" "$mirror:$tag"' in run_text
+    assert 'crane tag "$mirror:$tag" latest' in run_text
     assert 'crane tag "$SOURCE" latest' not in run_text
-    assert 'crane copy "$SOURCE" "docker.io/${DOCKERHUB_IMAGE_NAME}:edge"' in run_text
+    assert 'crane digest "$mirror:latest"' in run_text
+    assert 'crane digest "$mirror:$tag"' in run_text
+    assert 'existing" == "$digest' in run_text
 
 
 def test_development_web_and_sandbox_tags_share_the_full_revision_identity():
@@ -497,7 +499,9 @@ def test_gitflow_token_fallback_publishes_complete_deployment():
         "DEPLOYMENT_DIGEST: ${{ needs.publish-synchronized-development-deployment.outputs.digest }}"
         in text
     )
-    assert 'crane tag "docker.io/sakura520222/sakura-ai:${DEPLOYMENT_TAG}" edge' in text
+    assert 'mirror="docker.io/sakura520222/sakura-ai"' in text
+    assert 'crane tag "$mirror:$DEPLOYMENT_TAG" edge' in text
+    assert 'crane digest "$mirror:edge"' in text
     assert web["with"]["sync_dockerhub"] is False
 
 
