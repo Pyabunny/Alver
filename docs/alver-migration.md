@@ -1,6 +1,6 @@
 # 从 Sakura AI 升级到 Alver
 
-GitHub 上的同一仓库现为 [Pyabunny/Alver](https://github.com/Pyabunny/Alver)，仓库 ID 仍为 `1170480489`。在线用户沿用[原登录入口](https://ai.firefly520.top/app/login)和[文档域名](https://sakura-ai.pyabunny.com/)。无需重新注册、解绑 GitHub 或重新配对认证器。
+GitHub 上的同一仓库现为 [Pyabunny/Alver](https://github.com/Pyabunny/Alver)，仓库 ID 仍为 `1170480489`。在线用户沿用[原登录入口](https://ai.firefly520.top/app/login)。文档已迁至 [alver.pyabunny.com](https://alver.pyabunny.com/)。无需重新注册、解绑 GitHub 或重新配对认证器。
 
 ## 源码部署
 
