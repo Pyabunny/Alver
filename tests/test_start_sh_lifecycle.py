@@ -1062,9 +1062,9 @@ printf 'PINNED:%s\n' "$PRODUCTION_WEB_IMAGE"
     )
 
     assert result.returncode == 0, result.stdout + result.stderr
-    assert "PULLED:ghcr.io/sakura520222/sakura-ai:v3.2.6" in result.stdout
+    assert "PULLED:ghcr.io/cherrysakura0321/sakura-ai:v3.2.6" in result.stdout
     assert (
-        f"PINNED:ghcr.io/sakura520222/sakura-ai:v3.2.6@{index_digest}"
+        f"PINNED:ghcr.io/cherrysakura0321/sakura-ai:v3.2.6@{index_digest}"
         in result.stdout
     )
 

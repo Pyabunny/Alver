@@ -17,8 +17,10 @@ from urllib.request import Request, urlopen
 
 from sakura_ai_updater.contract import (
     REPOSITORIES,
+    SANDBOX_REPOSITORIES,
     WEB_REPOSITORIES,
     parse_deployment_manifest,
+    sandbox_repositories,
 )
 
 REPOSITORY = REPOSITORIES["web"]
@@ -251,8 +253,8 @@ class RegistryClient:
 
         if repository not in {
             self.repository,
-            SANDBOXD_REPOSITORY,
-            RUNNER_REPOSITORY,
+            *SANDBOX_REPOSITORIES["sandboxd"],
+            *SANDBOX_REPOSITORIES["runner"],
         }:
             raise RegistryTargetError("registry repository is not trusted")
         registry, path = repository.split("/", 1)
@@ -271,8 +273,8 @@ class RegistryClient:
 
         if repository not in {
             self.repository,
-            SANDBOXD_REPOSITORY,
-            RUNNER_REPOSITORY,
+            *SANDBOX_REPOSITORIES["sandboxd"],
+            *SANDBOX_REPOSITORIES["runner"],
         }:
             raise RegistryTargetError("registry repository is not trusted")
         if not _DIGEST_RE.fullmatch(digest):
@@ -440,8 +442,8 @@ class RegistryClient:
 
         if repository not in {
             self.repository,
-            SANDBOXD_REPOSITORY,
-            RUNNER_REPOSITORY,
+            *SANDBOX_REPOSITORIES["sandboxd"],
+            *SANDBOX_REPOSITORIES["runner"],
         }:
             raise RegistryTargetError("registry repository is not trusted")
         registry, path = repository.split("/", 1)
@@ -463,6 +465,8 @@ class RegistryClient:
         Validate each referenced image's platform labels against the contract.
         """
         parsed = parse_development_target(target.to_dict())
+        if parsed.repository != self.repository:
+            raise RegistryTargetError("target repository mismatch")
         token = await asyncio.to_thread(self._token_sync, self.repository)
         payload, headers = await asyncio.to_thread(
             self._manifest_response_sync, self.repository, parsed.digest, token
@@ -475,9 +479,9 @@ class RegistryClient:
             )
         except ValueError as exc:
             raise RegistryTargetError(str(exc)) from exc
-        for component, repository in (("sandboxd", SANDBOXD_REPOSITORY), ("runner", RUNNER_REPOSITORY)):
+        for component in ("sandboxd", "runner"):
             ref = manifest[component + "_image"]
-            digest = ref.rsplit("@", 1)[1]
+            repository, digest = ref.rsplit("@", 1)
             component_token = await asyncio.to_thread(self._token_sync, repository)
             actual = await asyncio.to_thread(
                 self._image_reference_sync, repository, digest, component_token,
@@ -515,10 +519,16 @@ class RegistryClient:
 
     async def verify_stable_deployment(self, target, sandboxd, runner):
         """Bind the existing stable release descriptors by full build revision."""
+        if target.repository != self.repository:
+            raise RegistryTargetError("target repository mismatch")
         token = await asyncio.to_thread(self._token_sync, self.repository)
         revision = await asyncio.to_thread(self._revision_sync, self.repository, target.digest, token)
+        try:
+            daemon_repo, runner_repo = sandbox_repositories(sandboxd, runner)
+        except ValueError as exc:
+            raise RegistryTargetError(str(exc)) from exc
         for repository, ref, component in ((self.repository, target.image, "web"),
-                (SANDBOXD_REPOSITORY, sandboxd, "sandboxd"), (RUNNER_REPOSITORY, runner, "agent-runner")):
+                (daemon_repo, sandboxd, "sandboxd"), (runner_repo, runner, "agent-runner")):
             digest = ref.rsplit("@", 1)[1]
             token = await asyncio.to_thread(self._token_sync, repository)
             actual = await asyncio.to_thread(self._image_reference_sync, repository, digest, token,
