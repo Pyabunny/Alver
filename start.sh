@@ -1359,6 +1359,69 @@ HISTORICAL_DEV_WEB='ghcr.io/cherrysakura0321/sakura-ai:dev-20261130031822-v3.2.7
 HISTORICAL_DEV_SANDBOXD='ghcr.io/cherrysakura0321/sakura-ai-sandboxd@sha256:002607081446ec86d9f279fe639093cf0fd5e4b3a8434a17da5aa33fc996d8f5'
 HISTORICAL_DEV_RUNNER='ghcr.io/cherrysakura0321/sakura-ai-agent-runner@sha256:edd67e90c077c34d03b8520b62eb1b31141da1a98e8ed0489ca74f9ccb2c13b2'
 
+# Match a local deployment, never a downloaded target. Return 2 for an
+# unrelated baseline and 1 for a partial, altered or mixed historical set.
+historical_deployment() {
+    local web="$1" daemon="$2" runner="$3" channel name old_web
+    local -a mirror
+    for channel in stable development; do
+        if [[ "$channel" == stable ]]; then
+            mirror=("$HISTORICAL_WEB" "$HISTORICAL_SANDBOXD" "$HISTORICAL_RUNNER")
+        else
+            mirror=("$HISTORICAL_DEV_WEB" "$HISTORICAL_DEV_SANDBOXD" "$HISTORICAL_DEV_RUNNER")
+        fi
+        old_web=${mirror[0]/cherrysakura0321/sakura520222}
+        if [[ "$web" == "${mirror[0]}" && "$daemon" == "${mirror[1]}" && "$runner" == "${mirror[2]}" ]] ||
+           [[ "$web" == "$old_web" && "$daemon" == "${mirror[1]/cherrysakura0321/sakura520222}" &&
+              "$runner" == "${mirror[2]/cherrysakura0321/sakura520222}" ]]; then
+            HISTORICAL_SET=("${mirror[@]}")
+            return 0
+        fi
+        [[ "${web%%@*}" != "${old_web%%@*}" ]] || return 1
+        for name in "$web" "$daemon" "$runner"; do
+            case "${name##*@}" in
+                "${mirror[0]##*@}"|"${mirror[1]##*@}"|"${mirror[2]##*@}") return 1 ;;
+            esac
+        done
+    done
+    for name in "$web" "$daemon" "$runner"; do
+        [[ "$name" != ghcr.io/cherrysakura0321/* ]] || return 1
+    done
+    return 2
+}
+
+# During recovery Docker can be offline. A complete cached set needs no
+# alias lookup. Otherwise switch all three references together, by digest.
+sandbox_restore_historical_set() {
+    local ref digest missing=0
+    local -a selected=("$1" "$2" "$3")
+    for ref in "${selected[@]}"; do
+        if digest=$(image_digest_of "$ref"); then
+            [[ "$digest" == "${ref##*@}" ]] || return 1
+        else
+            missing=1
+        fi
+    done
+    if (( missing )); then
+        selected=("${HISTORICAL_SET[@]}")
+        for ref in "${selected[@]}"; do
+            if digest=$(image_digest_of "$ref"); then
+                [[ "$digest" == "${ref##*@}" ]] || return 1
+            else
+                sandbox_pull_image "historical" "$ref" || return 1
+                [[ "$(image_digest_of "$ref")" == "${ref##*@}" ]] || return 1
+            fi
+        done
+    fi
+    PRODUCTION_WEB_IMAGE=${selected[0]}
+    PRODUCTION_WEB_DIGEST=${PRODUCTION_WEB_IMAGE##*@}
+    SANDBOX_IMAGE_DIGEST=${selected[1]}
+    SANDBOX_RUNNER_DIGEST=${selected[2]}
+    SANDBOX_IMAGE=${SANDBOX_IMAGE_DIGEST%@*}
+    SANDBOX_RUNNER_IMAGE=${SANDBOX_RUNNER_DIGEST%@*}
+    SAKURA_DEPLOY_CHANNEL=$(image_channel_of "$PRODUCTION_WEB_IMAGE")
+}
+
 sandbox_release_version_from_reference() {
     local image="$1"
     if [[ "$image" == "$HISTORICAL_WEB" ]]; then
@@ -2130,8 +2193,20 @@ sandbox_daemon_reference() {
 
 sandbox_pull_or_build_images() {
     local prod="$1" runner_ref daemon_ref
-    sandbox_load_deployment_config
+    sandbox_load_deployment_config || return 1
     if [[ "$prod" == "true" ]]; then
+        local persisted_web
+        persisted_web=$(read_deployment_value "SAKURA_AI_IMAGE" "$DEPLOYMENT_ENV_FILE" 2>/dev/null || true)
+        if historical_deployment "$persisted_web" "$SANDBOX_IMAGE_DIGEST" "$SANDBOX_RUNNER_DIGEST"; then
+            if [[ -z "${PRODUCTION_WEB_IMAGE:-}" ]]; then
+                sandbox_restore_historical_set "$persisted_web" "$SANDBOX_IMAGE_DIGEST" "$SANDBOX_RUNNER_DIGEST"
+                return $?
+            fi
+            [[ "$PRODUCTION_WEB_IMAGE" == "${HISTORICAL_SET[0]}" ]] || return 1
+        elif [[ $? != 2 ]]; then
+            fail "incomplete or mixed historical deployment" >&2
+            return 1
+        fi
         if [[ -z "${PRODUCTION_WEB_IMAGE:-}" ]]; then
             sandbox_pin_latest_web_image || return 1
         fi
@@ -2295,16 +2370,13 @@ production_pull_dev_channel_images() {
     persisted_web=$(read_deployment_value "SAKURA_AI_IMAGE" "$DEPLOYMENT_ENV_FILE")
     persisted_daemon=$(read_deployment_value "SAKURA_SANDBOXD_IMAGE_DIGEST" "$DEPLOYMENT_ENV_FILE")
     persisted_runner=$(read_deployment_value "SAKURA_AGENT_RUNNER_IMAGE_DIGEST" "$DEPLOYMENT_ENV_FILE")
-    if [[ "$persisted_web" == "${HISTORICAL_DEV_WEB/cherrysakura0321/sakura520222}" ]]; then
-        [[ "$persisted_daemon" == "${HISTORICAL_DEV_SANDBOXD/cherrysakura0321/sakura520222}" &&
-           "$persisted_runner" == "${HISTORICAL_DEV_RUNNER/cherrysakura0321/sakura520222}" ]] || return 1
-        persisted_web="$HISTORICAL_DEV_WEB"
-        persisted_daemon="$HISTORICAL_DEV_SANDBOXD"
-        persisted_runner="$HISTORICAL_DEV_RUNNER"
-    fi
-    if [[ "$persisted_web" == "$HISTORICAL_DEV_WEB" ]]; then
-        [[ "$persisted_daemon" == "$HISTORICAL_DEV_SANDBOXD" &&
-           "$persisted_runner" == "$HISTORICAL_DEV_RUNNER" ]] || return 1
+    if historical_deployment "$persisted_web" "$persisted_daemon" "$persisted_runner"; then
+        [[ "${HISTORICAL_SET[0]}" == "$HISTORICAL_DEV_WEB" ]] || return 1
+        persisted_web=${HISTORICAL_SET[0]}
+        persisted_daemon=${HISTORICAL_SET[1]}
+        persisted_runner=${HISTORICAL_SET[2]}
+    elif [[ $? != 2 ]]; then
+        return 1
     fi
     if production_dev_web_reference_is_safe "$persisted_web" \
         && sandbox_registry_digest_is_safe "$persisted_daemon" \
@@ -2324,7 +2396,7 @@ production_pull_dev_channel_images() {
             info "development 频道：按已 pin 且 revision 一致的旧部署拉取三镜像"
             return 0
         fi
-        if [[ "$validation_status" -ne 2 ]]; then
+        if [[ "$validation_status" -ne 2 || "$persisted_web" == "$HISTORICAL_DEV_WEB" ]]; then
             return "$validation_status"
         fi
         warn "已 pin 的旧 development 镜像 revision 不一致；改为解析完整 channel head 自愈" >&2
@@ -2481,10 +2553,11 @@ production_prepare_and_pull_images() {
             return 1
         }
         release_version=$(sandbox_release_version) || return 1
-        if [[ "$persisted_web" == "${HISTORICAL_WEB/cherrysakura0321/sakura520222}" ]]; then
+        if historical_deployment "$persisted_web" "$SANDBOX_IMAGE_DIGEST" "$SANDBOX_RUNNER_DIGEST"; then
+            [[ "${HISTORICAL_SET[0]}" == "$HISTORICAL_WEB" ]] || return 1
             persisted_web="$HISTORICAL_WEB"
-        elif [[ "$persisted_web" == ghcr.io/sakura520222/sakura-ai:v3.2.6@* ]]; then
-            fail "v3.2.6 Web digest disagrees with the historical release" >&2
+        elif [[ $? != 2 ]]; then
+            fail "incomplete or mixed historical deployment" >&2
             return 1
         fi
         production_verify_stable_web_alias "$release_version" "${persisted_web%%:*}" || return 1
@@ -2730,6 +2803,12 @@ sandbox_start_production_transaction() {
         production_restore_env_transaction 1
         return 1
     fi
+    # Validate/pull before taking down the old sidecar. Isolate uninstall's
+    # reload of deployment.env so it cannot undo the selected image set.
+    if [[ "${1:-}" == reinstall ]] && ! (sandbox_uninstall false); then
+        production_restore_env_transaction 1
+        return 1
+    fi
     if ! sandbox_start_container true; then
         # A failed container convergence must not leave the staged release
         # identity as the durable state.  The EXIT trap in the main startup
@@ -2956,13 +3035,13 @@ cmd_sandbox() {
             ;;
         reinstall)
             sandbox_require_root || return $?
-            sandbox_uninstall false || return $?
             if should_use_production_mode false; then
                 prod="true"
             fi
             if [[ "$prod" == "true" ]]; then
-                sandbox_start_production_transaction
+                sandbox_start_production_transaction reinstall
             else
+                sandbox_uninstall false || return $?
                 ensure_sandboxd_running "$prod"
             fi
             ;;
@@ -3757,7 +3836,20 @@ resolve_latest_stable_updater_version() {
         return 1
     fi
     rm -f -- "$headers_file"
-    tag=$(sed -n 's/.*"tag_name"[[:space:]]*:[[:space:]]*"v\([0-9][0-9.]*\)".*$/\1/p' "$payload_file" | head -n 1)
+    tag=$(python3 - "$payload_file" <<'PY'
+import json
+import re
+import sys
+
+with open(sys.argv[1], encoding="utf-8") as stream:
+    release = json.load(stream)
+tag = release.get("tag_name")
+if (release.get("draft", False) is not False or release.get("prerelease", False) is not False
+        or not isinstance(tag, str) or not re.fullmatch(r"v(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}", tag)):
+    raise SystemExit(1)
+print(tag[1:])
+PY
+    ) || tag=""
     rm -f -- "$payload_file"
     if [[ ! "$tag" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
         return 1
@@ -3775,7 +3867,9 @@ resolve_updater_app_version() {
                 SAKURA_AI_IMAGE=*)
                     image=${line#SAKURA_AI_IMAGE=}
                     image_version=""
-                    if [[ "$image" =~ ^ghcr\.io/(sakura520222/sakura-ai|pyabunny/sakura-ai|pyabunny/alver):v([0-9]+\.[0-9]+\.[0-9]+)(@sha256:[0-9a-f]{64})?$ ]]; then
+                    if [[ "$image" == "$HISTORICAL_WEB" ]]; then
+                        image_version="3.2.6"
+                    elif [[ "$image" =~ ^ghcr\.io/(sakura520222/sakura-ai|pyabunny/sakura-ai|pyabunny/alver):v([0-9]+\.[0-9]+\.[0-9]+)(@sha256:[0-9a-f]{64})?$ ]]; then
                         image_version="${BASH_REMATCH[2]}"
                     elif production_dev_web_reference_is_safe "$image"; then
                         # Select the bootstrap binary, not the running identity.
@@ -3939,7 +4033,7 @@ install_updater_binary() {
         binary_http_status="${UPDATER_LAST_HTTP_STATUS:-000}"
         # 目标版本无 Release 资产（development 镜像版本超前 stable 发布）；
         # 回退到最近 stable Release 的 updater binary（updater 随 stable 发布）。
-        if [[ "$binary_http_status" == "404" ]] \
+        if [[ -z "$requested_release" && "$binary_http_status" == "404" ]] \
             && stable_version=$(resolve_latest_stable_updater_version) \
             && [[ "$stable_version" != "$version" ]]; then
             warn "v${version} 无对应 Release 资产（development 构建超前 stable），回退使用最近 stable v${stable_version} 的 updater" >&2
@@ -4285,7 +4379,29 @@ stop_verified_updater() {
 }
 
 cmd_updater_reinstall() {
-    updater_reinstall_release "" "$@"
+    if [[ "${1:-}" != --latest-stable ]]; then
+        updater_reinstall_release "" "$@"
+        return $?
+    fi
+    shift
+    local release installed running
+    updater_require_root || return $?
+    [[ "${SAKURA_UPDATER_DEV:-0}" != 1 ]] || {
+        fail "--latest-stable requires the production host updater" >&2
+        return 1
+    }
+    release=$(resolve_latest_stable_updater_version) || return 1
+    if ! [[ "$release" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)$ ]] ||
+       ! (( BASH_REMATCH[1] > 3 || (BASH_REMATCH[1] == 3 &&
+          (BASH_REMATCH[2] > 2 || (BASH_REMATCH[2] == 2 && BASH_REMATCH[3] >= 7))) )); then
+        fail "跨仓升级需要 v3.2.7 或更新的正式 Host Updater" >&2
+        return 1
+    fi
+    updater_reinstall_release "$release" "$@" || return $?
+    installed=$(updater_installed_identity) || return 1
+    running=$(updater_ipc_get /v1/status) || return 1
+    updater_identity_is_current "$release" "$installed" &&
+        updater_identity_is_current "$release" "$running" "$installed"
 }
 
 updater_reinstall_release() {
@@ -6729,6 +6845,7 @@ main() {
                 echo "  --help      显示帮助"
                 echo "  uninstall [--purge] [--yes]  卸载服务；--purge 删除数据/镜像，独立目录仅保留 start.sh"
                 echo "  生产 Agent 沙箱由独立 sandboxd 管理；生产必须配置 runner immutable digest"
+                echo "  updater reinstall --latest-stable  跨仓升级前安装并核对最新正式宿主更新器"
                 echo "  updater [action]  管理 host updater daemon（含 reinstall/uninstall；生产操作需 root）"
                 echo "  sandboxd [action] 管理 Agent sandboxd（start/stop/restart/reinstall/uninstall/status）"
                 echo ""
