@@ -1142,33 +1142,9 @@ class JobOrchestrator:
                 )
             self._transition(job, "update_available", "update_available")
             self._transition(job, "preflight", "preflight")
-            if job.target_channel == "development":
-                result = await self.preflight(
-                    {
-                        "channel": "development",
-                        "version": job.target_version,
-                        "revision": job.target_revision,
-                        "tag": job.target_tag,
-                        "digest": job.target_digest,
-                    },
-                    confirm_channel_switch=True,
-                )
-            elif (
-                job.target_channel == "stable" and job.target_digest and job.target_tag
-            ):
-                result = await self.preflight(
-                    {
-                        "channel": "stable",
-                        "version": job.target_version,
-                        "tag": job.target_tag,
-                        "digest": job.target_digest,
-                    },
-                    confirm_channel_switch=True,
-                )
-            else:
-                raise RegistryTargetError(
-                    "persisted stable target is incomplete; digest pin is required"
-                )
+            # Keep the verified repository across the second preflight, including
+            # the implicit original package on jobs saved before the move.
+            result = await self.preflight(target.to_dict(), confirm_channel_switch=True)
             if not result["can_update"]:
                 raise PreflightFailedError(result["checks"], result)
             job.target_revision = result.get("target_revision", job.target_revision)
@@ -1252,6 +1228,14 @@ class JobOrchestrator:
                 job.target_image, job.target_sandboxd_image, job.target_runner_image,
                 version=job.target_version, channel=job.target_channel, revision=job.target_revision,
             )
+            baseline_web = job.from_image
+            prepare = getattr(self.adapter, "prepare_rollback_snapshot", None)
+            if prepare is not None and deployment_snapshot is not None:
+                prepared = await prepare(deployment_snapshot)
+                if prepared is not deployment_snapshot:
+                    # Only a verified remapping changes the rollback Web pin.
+                    baseline_web = prepared.values["SAKURA_AI_IMAGE"]
+                    deployment_snapshot = prepared
             # Ensure baseline rollback images exist locally before activation.
             # If any baseline image was pruned/deleted locally, self-heal by pulling it.
             ensure_image = getattr(self.adapter, "ensure_image_present", None)
@@ -1267,8 +1251,8 @@ class JobOrchestrator:
                 if baseline_sandboxd and baseline_runner:
                     await ensure_image(baseline_sandboxd, "baseline sandboxd")
                     await ensure_image(baseline_runner, "baseline agent-runner")
-                if job.from_image:
-                    await ensure_image(job.from_image, "baseline web")
+                if baseline_web:
+                    await ensure_image(baseline_web, "baseline web")
             self._transition(job, "activating", "activating")
             job.activation_started = True
             self._save_job(job)

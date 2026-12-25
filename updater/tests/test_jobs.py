@@ -744,3 +744,30 @@ async def test_update_ensures_repaired_sandbox_rollback_pair_before_activation(
     assert job.state == "success"
     assert ("ensure", sandboxd, "baseline sandboxd") in adapter.calls
     assert ("ensure", runner, "baseline agent-runner") in adapter.calls
+
+
+@pytest.mark.asyncio
+async def test_second_preflight_keeps_verified_alver_stable_repository(tmp_path):
+    from sakura_ai_updater.contract import PUBLISH_REPOSITORIES
+
+    class AlverRelease(_Release):
+        async def resolve_stable_target(self, *args, **kwargs):
+            target = await super().resolve_stable_target(*args, **kwargs)
+            return dict(target, repository=PUBLISH_REPOSITORIES["web"])
+
+        async def fetch_sandbox_manifest(self, version):
+            manifest = await super().fetch_sandbox_manifest(version)
+            for key in ("sandboxd", "runner"):
+                field = key + "_image"
+                manifest[field] = PUBLISH_REPOSITORIES[key] + "@" + manifest[field].split("@")[1]
+            return manifest
+
+    release = AlverRelease("3.2.7")
+    release.manifest["image"] = PUBLISH_REPOSITORIES["web"] + ":v3.2.7"
+    orchestrator = JobOrchestrator(
+        str(tmp_path / "state.json"), _Adapter(), release, _Deployment(current="3.2.6"),
+        disk_space_threshold=1,
+    )
+    job = await orchestrator.wait_for_job(await orchestrator.submit_update(None))
+    assert job.state == "success", job.error
+    assert job.target_image == release.manifest["image"] + "@sha256:" + "c" * 64

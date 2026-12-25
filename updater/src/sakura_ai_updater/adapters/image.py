@@ -26,6 +26,8 @@ from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 from sakura_ai_updater.contract import (
+    LEGACY_DEVELOPMENT,
+    LEGACY_STABLE,
     SANDBOX_REPOSITORIES,
     WEB_REPOSITORIES,
     sandbox_repositories,
@@ -697,6 +699,12 @@ class ImageAdapter:
             return
         snapshot = await asyncio.to_thread(capture_deployment_snapshot, self.deployment_env)
         await self._restore_and_reconverge(snapshot, remove_new_sandbox=True)
+        # Recovery may have converged on the verified mirror. Replaying the
+        # original backup again here would split env from the running set.
+        journal, _ = _transaction_paths(self.deployment_env)
+        data = await asyncio.to_thread(_read_transaction_journal, journal)
+        data["state"] = "committed"
+        await asyncio.to_thread(_write_transaction_journal, journal, data)
         await asyncio.to_thread(recover_pending_deployment_transaction, self.deployment_env)
 
     async def capture_snapshot(
@@ -716,6 +724,7 @@ class ImageAdapter:
             snapshot = _snapshot_with_values(
                 snapshot, {"SAKURA_AI_IMAGE": anchor_image}
             )
+        self._historical_set(snapshot)
         sandboxd, runner = self._snapshot_sandbox_refs(snapshot)
         if (sandboxd is None) != (runner is None):
             from sakura_ai_updater.deployment import DeploymentStateProvider
@@ -731,6 +740,76 @@ class ImageAdapter:
         self._last_snapshot = snapshot
         self._pending_snapshot = snapshot
         return snapshot
+
+    def _historical_set(self, snapshot: DeploymentSnapshot) -> tuple[str, ...] | None:
+        """Recognize exact local baselines only, never a remote update target."""
+        web = snapshot.values.get("SAKURA_AI_IMAGE", "")
+        refs = (web, *self._snapshot_sandbox_refs(snapshot))
+        for mirror in (LEGACY_STABLE, LEGACY_DEVELOPMENT):
+            original = tuple(ref.replace("/cherrysakura0321/", "/sakura520222/") for ref in mirror)
+            if refs in (original, mirror):
+                return mirror
+            digests = {ref.partition("@")[2] for ref in mirror}
+            if web.partition("@")[0] == original[0].partition("@")[0] or any(
+                ref and ref.partition("@")[2] in digests for ref in refs
+            ):
+                raise ImageAdapterError("incomplete or mixed historical deployment")
+        if any(ref and ref.startswith("ghcr.io/cherrysakura0321/") for ref in refs):
+            raise ImageAdapterError("unverified historical deployment")
+        return None
+
+    async def _verified_rollback_snapshot(self, snapshot: DeploymentSnapshot) -> DeploymentSnapshot:
+        mirror = self._historical_set(snapshot)
+        if mirror is None:
+            return snapshot
+        from sakura_ai_updater.deployment import (
+            DeploymentError,
+            DeploymentStateProvider,
+        )
+
+        provider = DeploymentStateProvider(self.deployment_env, self.web_container, self.health_url)
+        provider._run_docker_command = self._run_command
+
+        async def cached(ref: str) -> bool:
+            name, digest = ref.split("@")
+            try:
+                metadata = await provider._inspect_image_metadata(ref)
+                provider._select_registry_digest(
+                    metadata, expected_repository=name.partition(":")[0],
+                    expected_tag="", expected_digest=digest,
+                )
+            except ImageCommandError:
+                return False
+            except DeploymentError as exc:
+                raise ImageAdapterError("historical repository digest mismatch") from exc
+            return True
+
+        web = snapshot.values["SAKURA_AI_IMAGE"]
+        if web != mirror[0]:
+            # Prove the whole original set before choosing it for offline use.
+            original = (web, *self._snapshot_sandbox_refs(snapshot))
+            if all([await cached(ref) for ref in original]):
+                return snapshot
+        for ref in mirror:
+            if not await cached(ref):
+                await self.pull(ref)
+                if not await cached(ref):
+                    raise ImageAdapterError("historical rollback image unavailable")
+        if web == mirror[0]:
+            return snapshot
+        return _snapshot_with_values(snapshot, {
+            "SAKURA_AI_IMAGE": mirror[0],
+            "SAKURA_SANDBOXD_IMAGE": mirror[1].partition("@")[0],
+            "SAKURA_SANDBOXD_IMAGE_DIGEST": mirror[1],
+            "SAKURA_AGENT_RUNNER_IMAGE": mirror[2].partition("@")[0],
+            "SAKURA_AGENT_RUNNER_IMAGE_DIGEST": mirror[2],
+        })
+
+    async def prepare_rollback_snapshot(self, snapshot: DeploymentSnapshot) -> DeploymentSnapshot:
+        """Pin a complete, locally usable baseline before any activation writes."""
+        prepared = await self._verified_rollback_snapshot(snapshot)
+        self._pending_snapshot = self._last_snapshot = prepared
+        return prepared
 
     async def _begin_transaction(self, snapshot: DeploymentSnapshot) -> None:
         """Persist the exact rollback copy before the first env replacement."""
@@ -879,6 +958,7 @@ class ImageAdapter:
         immediately and leaves Web stopped for a safe retry.
         """
 
+        snapshot = await self._verified_rollback_snapshot(snapshot)
         await asyncio.to_thread(restore_deployment_snapshot, snapshot)
         sandboxd_ref, runner_ref = self._validate_snapshot_sandbox_refs(snapshot)
         if sandboxd_ref is not None:

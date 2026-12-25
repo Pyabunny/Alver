@@ -20,6 +20,8 @@ GitHub PR reviews, Issue analysis and Agent-assisted fixes
 
 </div>
 
+Before moving from v3.2.6, follow the guide to run `sudo ./start.sh updater reinstall --latest-stable` with the new script and verify the host build against the stable release.
+
 Alver connects to GitHub repositories to help with day-to-day PR and Issue maintenance. During a review, it reads related files, searches code and follows dependencies as needed. You can delegate fixes to an Agent, then review the Draft PR it creates.
 
 Use the [hosted service](https://ai.firefly520.top/) with free trial credits after registration, or deploy your own instance.
